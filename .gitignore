@@ -1,0 +1,8 @@
+target/
+.bsp/
+.metals/
+.DS_Store
+*.class
+*.jar
+*.sqlite*
+node_modules/
