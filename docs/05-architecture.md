@@ -2,6 +2,8 @@
 
 [项目首页](../README.md) · [复现实验](04-experiments.md)
 
+详细依据见 [版本与平台](07-stack.md)、[推荐链路](08-recommendation.md)、[服务与展示](09-serving.md) 和 [整套成本](10-cost-validation.md)。文中的 3.5.7 为原始源码核查版本，实际构建组合见 07。
+
 ## 1. 三条可复现的路径
 
 共用 Scala / Spark、HDFS Parquet、ALS 因子、ItemCF 邻居、电影类型画像、统一评估和追踪记录。先用单机或现有集群核对正确性，再按同样负载比较。下表是选型依据，实际优劣待测。

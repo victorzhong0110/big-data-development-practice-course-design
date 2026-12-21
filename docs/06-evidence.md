@@ -35,7 +35,18 @@
 3. **验证回放局限。** 打开 [Agent-R 表 10](https://arxiv.org/html/2612.01134v1)，查看其缓存回放的说明，再检查输出过滤与实际跳过通道是否产生相同列表。后半项是计划中的实证检查。
 4. **验证指标与反例。** 按 03 手算理想折损累计增益，再按 03 的摊销公式检查固定开销何时抵平。它们是设计检查，均非真实运行。
 
-## 四、后续留痕规则
+## 四、专项选型核查记录
+
+| 问题 | 核对位置 | 对设计的影响 |
+| --- | --- | --- |
+| Spark 3.5 与 4 的依赖能否互换 | [3.5.10 POM](https://github.com/apache/spark/blob/v3.5.10/pom.xml#L80-L320) 与 [4.3.0 POM](https://github.com/apache/spark/blob/v4.3.0/pom.xml#L80-L320) 的 scala.version、scala.binary.version、hadoop.version | [07](07-stack.md) 按部署环境给两套组合，服务与批作业独立打包 |
+| ALS 计算路径是否改动 | [3.5.10](https://github.com/apache/spark/blob/v3.5.10/mllib/src/main/scala/org/apache/spark/ml/recommendation/ALS.scala#L470-L493) 与 [4.3.0](https://github.com/apache/spark/blob/v4.3.0/mllib/src/main/scala/org/apache/spark/ml/recommendation/ALS.scala#L468-L493) 分块、crossJoin 与 sgemv；已核对两版 300–660 行内相关调用 | 两版均保留分块内积路径。[08](08-recommendation.md) 的补取成本需实际计入 |
+| 向量查询是否保持排序 | [pgvector 操作符](https://github.com/pgvector/pgvector) 与 [JVM HNSW](https://github.com/jelmerk/hnswlib) 距离列表 | [09](09-serving.md) 用二维反例验收，检索误差与推荐质量分开测 |
+| 候选存储能否省略 | [10](10-cost-validation.md) 按用户数、候选深度和字段宽度推导 | 区分只存 100、存 500 和完整原始通道，逐项说明可交互范围 |
+
+核对时点为 2026-12-22。GitHub 源码取发布标签，其他项目 README 与官方站点可能更新。版本与容量仍须通过目标环境的构建、载入和基准测试确认。
+
+## 五、后续留痕规则
 
 关键判断变化、完成实验或排查异常时记录依据。已有提交、论文札记或运行清单直接链接。
 
