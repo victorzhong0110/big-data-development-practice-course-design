@@ -16,7 +16,7 @@ MASK = {"S": 2, "D": 1, "DS": 3, "B": 7}
 
 def compact(z):
     ok = np.flatnonzero(np.isfinite(z))
-    return ok[best(z[ok])]
+    return ok[best(z[ok])].astype("i4")
 
 
 def union(pools):
