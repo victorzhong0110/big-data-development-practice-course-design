@@ -31,10 +31,13 @@ assert len(u) == 32000204 and (u[1:] >= u[:-1]).all()
 assert np.all((u[1:] != u[:-1]) | (m[1:] > m[:-1]))
 del table
 for k, cut, end in [
+    (50, 1272560297, 1422823574),
     (60, 1422823574, 1476381981),
     (70, 1476381981, 1538547585),
     (80, 1538547585, 1604590052),
 ]:
+    if k == 50 and not sys.argv[3:]:
+        continue
     if sys.argv[3:] and str(k) not in sys.argv[3:]:
         continue
     dest = out / str(k)
@@ -43,6 +46,7 @@ for k, cut, end in [
     users = np.unique(u[past])
     ids = np.unique(m[past])
     assert (past.sum(), len(users), len(ids)) == {
+        50: (15998843, 112387, 13229),
         60: (19199817, 134387, 23350),
         70: (22400672, 154617, 36529),
         80: (25599988, 170489, 50977),
@@ -65,6 +69,7 @@ for k, cut, end in [
     pos = future & (r >= 4)
     np.savez(dest / "labels.npz", uid=u[pos], mid=m[pos], active=np.unique(u[future]))
     assert (len(np.unique(u[pos])), pos.sum()) == {
+        50: (5151, 247810),
         60: (4061, 148669),
         70: (6299, 222908),
         80: (6542, 226357),

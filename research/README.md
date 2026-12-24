@@ -37,3 +37,18 @@ PLUS_EASE=1 python3 research/fusion.py work 42 17 73
 4. ease.py 在按训练评分数量选出的同一万部电影上重训两路。full_ease.py 只剔除二元全零列，分块构造 Gram，检查 LAPACK 内存地址、返回码和抽样逆矩阵残差。catalog.py 用原分母比较两个目录。
 5. fusion.py 仅在 60 窗选固定动作并拟合路由。compare.py 输出同用户配对区间和去重预算分解。所有结果均为开发验证。不要依据这些脚本提前结算正式测试集。
 6. decay.py 重算一万片解，以三档查询权重做对照。仅在 t60 选择，t70/t80 的无衰减榜与 ease.py 比较前 10、100、200 名的位置差异，要求总错位率低于千分之一且两个指标绝对偏差均小于 0.0001。lists.py 从已保存的前十榜补算覆盖、类型距离、历史分层和一次固定打乱的配对差。无对应文件的可选策略会跳过，检查汇总中应包含 EASE、Half365 和两套路由。
+
+## 第二轮 · 时间加权 EASE、路由与精排对照
+
+在上述 run.sh 完成的工作区内执行，保留 ML32、SPARK_HOME 与虚拟环境变量。对照约定见 [protocol.md](protocol.md)。两份新入口均以仓库根目录为当前目录。
+
+```bash
+python3 -m pip install lightgbm==4.6.0
+set -o pipefail
+bash research/controls.sh 2>&1 | tee work/controls.log
+```
+
+- early.sh 使用旧版 Spark 日志中的 t50 秒级边界，单独创建 work/early/50，若已存在就退出。应为 15,998,843 条历史、112,387 人、13,229 部电影、5,151 名有效用户及 247,810 个未来高分。早期快照已存在时可以直接从 controls.sh 的 action_cache.py 行开始分步执行。
+- action_cache.py 生成每人每动作的榜单和指标。原 17 组前十、NDCG 和 Recall 必须与上一轮输出一致。policies.py 仅输入历史特征，执行 22 动作和 3 动作森林及分配对照。
+- rank_control.py 在 t50 训练三套 LightGBM LambdaRank 模型，t60 选择榜单，t70、t80 回放。test_control.py 覆盖同分、无候选、只有补充通道候选和前十集合保护。
+- contribution.py 在固定 W 权重下枚举另外三路的全部子集并验证边际贡献可加。tail_replay.py 的两个长尾策略分别用平均损失和分组损失区间筛选。后两项为追加探索。控制实验脚本分步实测，未在另一台机器从源文件串行重跑整套流程。

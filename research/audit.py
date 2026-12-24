@@ -32,7 +32,9 @@ def audit(d):
         )
     # Text profiles are derived only from tags visible before the cutoff.
     tags = pd.read_csv(source / "tags.csv", keep_default_na=False)
-    cut = {60: 1422823574, 70: 1476381981, 80: 1538547585}[int(d.d.name)]
+    cut = {50: 1272560297, 60: 1422823574, 70: 1476381981, 80: 1538547585}[
+        int(d.d.name)
+    ]
     tags = tags[(tags.timestamp < cut) & tags.movieId.isin(d.ids)].copy()
     clean = tags.tag.str.normalize("NFKC").str.strip().str.casefold()
     cols, vocab = pd.factorize(clean)

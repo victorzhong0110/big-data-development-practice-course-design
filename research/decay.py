@@ -67,6 +67,10 @@ def run(d):
 
 
 root = Path(sys.argv[1])
+if sys.argv[2:]:
+    for win in sys.argv[2:]:
+        run(Data(root / win))
+    sys.exit()
 choice = run(Data(root / "60"))[0].mean(0).argmax()
 print("CHOSEN", choice)
 for win in ["70", "80"]:

@@ -10,8 +10,10 @@ from compare import delta
 from sklearn.ensemble import RandomForestRegressor
 
 
-def replay(d, seed, paths=None):
-    cutoff = {"60": 1422823574, "70": 1476381981, "80": 1538547585}[d.d.name]
+def actions(d, seed, plus, weighted=False):
+    cutoff = {"50": 1272560297, "60": 1422823574, "70": 1476381981, "80": 1538547585}[
+        d.d.name
+    ]
 
     def load(k):
         return np.load(d.d / (k + ".npy"))
@@ -44,7 +46,7 @@ def replay(d, seed, paths=None):
             ],
         ]
     )
-    if os.getenv("PLUS_EASE"):
+    if plus:
         lists.append(load("EASE"))
         names += ["EASE", "ED", "EST", "EDST", "E2DST", "E4DST"]
         weights = np.vstack(
@@ -58,6 +60,18 @@ def replay(d, seed, paths=None):
                     [0, 1, 0, 1, 1, 2],
                     [0, 1, 0, 1, 1, 4],
                 ],
+            ]
+        )
+    if weighted:
+        assert plus
+        lists.extend(load(k) for k in ("Half365", "Uniform", "Half90"))
+        names += ["W", "U", "H90", "WD", "W4DST"]
+        weights = np.vstack(
+            [
+                np.pad(weights, ((0, 0), (0, 3))),
+                np.eye(9)[6:],
+                [0, 1, 0, 0, 0, 0, 1, 0, 0],
+                [0, 1, 0, 1, 1, 0, 4, 0, 0],
             ]
         )
     # Fixed date gates do not use future activity. Only compare the top 100.
@@ -117,6 +131,11 @@ def replay(d, seed, paths=None):
     n = np.stack(n, 1)
     r = np.stack(r, 1)
     x = np.array(ctx)
+    return names, n, r, x, outputs
+
+
+def replay(d, seed, paths=None):
+    names, n, r, x, outputs = actions(d, seed, bool(os.getenv("PLUS_EASE")))
     if paths is None:
         global_idx = n.mean(0).argmax()
         model = RandomForestRegressor(
