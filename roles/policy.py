@@ -76,6 +76,13 @@ class Policy:
         )
 
     def pick(self, key, x):
+        if key in ("split", "guard", "split75", "guard75"):
+            if (
+                not x[5]
+                or self.g.value(x) >= self.g.cut[75 if key.endswith("75") else 50]
+            ):
+                return "PB" if key.startswith("guard") else "B"
+            return ACTIONS[self.als[self.models["joint"].value(x)[self.als].argmax()]]
         if key in ("oldGate", "mix"):
             return (
                 "B"

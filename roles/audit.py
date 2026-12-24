@@ -6,7 +6,7 @@ import numpy as np
 from gate import read
 from policy import ACTIONS, Policy, load
 
-KEYS = "mix binary quota lateOnly restricted history joint late recall free mid cheap".split()
+KEYS = "split75 guard75 split guard mix binary quota lateOnly restricted history joint late recall free mid cheap".split()
 
 
 def audit(p, w, s):
@@ -53,6 +53,10 @@ def audit(p, w, s):
             sum(tt[:, 0] < 0),
         )
         if key in [
+            "split75",
+            "guard75",
+            "split",
+            "guard",
             "joint",
             "late",
             "history",
