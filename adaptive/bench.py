@@ -14,7 +14,7 @@ clock = time.perf_counter_ns
 cpu = time.thread_time_ns
 
 
-def run(w, size, reps):
+def run(w, size, reps, budget=50):
     e = Engine(w)
     gates = {k: Gate(k) for k in ["history", "primary", "probe"]}
     models = {
@@ -25,9 +25,11 @@ def run(w, size, reps):
     rng = np.random.default_rng(341)
     users = rng.choice(e.d.n, size, replace=False)
     arms = ["W", *models, "globalW", *gates, "random"]
+    if budget != 50:
+        arms = ["full", "primary", "history", "probe"]
     ctx = read(w, "local")["ctx"]
     expand = {
-        k: (g.batch(ctx) >= g.cut[50]) | (ctx[:, 5] == 0) for k, g in gates.items()
+        k: (g.batch(ctx) >= g.cut[budget]) | (ctx[:, 5] == 0) for k, g in gates.items()
     }
     rand = np.zeros(e.d.n, bool)
     rand[users] = rng.permutation(expand["primary"][users])
@@ -45,7 +47,7 @@ def run(w, size, reps):
             if k == "probe":
                 cached = e.local(q)
                 z = np.r_[z, cached[2]]
-            k = "full" if not len(q[5]) or g.value(z) >= g.cut[50] else "DST"
+            k = "full" if not len(q[5]) or g.value(z) >= g.cut[budget] else "DST"
         elif k == "random":
             k = "full" if rand[i] else "DST"
         b = clock()
@@ -97,7 +99,7 @@ def run(w, size, reps):
             v = np.array(rows)
             us = v[:, :6] / 1000
             print(
-                "TIME",
+                "TIME" if budget == 50 else f"TIME{budget}",
                 w,
                 rep,
                 arm,

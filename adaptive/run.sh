@@ -4,6 +4,7 @@ set -euo pipefail
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 export PYTHONPATH="research${PYTHONPATH:+:$PYTHONPATH}"
 test -f work/early/50/Half365.npy && test -f work/80/Signed73.npy || { echo "Prepare P3 snapshots first"; exit 1; }
+python3 adaptive/test_paths.py
 mkdir work/ad
 g++ -std=c++17 -O3 -march=native -Wall -Wextra -fPIC -shared adaptive/score.cpp -o work/ad/score.so
 OPENBLAS_NUM_THREADS=2 python3 adaptive/index.py "$ML32" work/early/50 work/60 work/70 work/80
@@ -18,3 +19,4 @@ python3 adaptive/gate.py
 for w in 70 80; do python3 -u adaptive/bench.py "$w" 512 3; done
 python3 -u adaptive/tail.py
 python3 adaptive/conditional.py
+for w in 70 80; do python3 -u adaptive/bench.py "$w" 512 1 75; done
