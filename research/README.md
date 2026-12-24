@@ -1,0 +1,38 @@
+# P3 独立离线复现实验
+
+用于[召回互补性研究](../docs/15-recall.md)。保留课程主工程的 Scala、HDFS、Spark 路径。这里直接从 CSV 构造本地快照，Scala 调用 Spark MLlib 训练两种隐式 ALS，Python 做离线回放，C++ 实现 BPR 内循环。独立目录不连展示服务。不要把数据、逐人预测、因子或数据库提交到 Git。
+
+## 从空工作目录启动
+
+在独立检出根目录执行。Linux x86_64，OpenJDK 21，Spark 4.3.0（含 scala-compiler 与 MLlib 的发行包），g++ 支持 C++17，Python 3.12.16。为原始输入和运算留足空间，建议可用磁盘 15 GiB 以上。最大临时矩阵单独需要 4.47 GiB，另有稀疏矩阵、索引、JVM 和页缓存。默认串行运行各阶段。不要用 python -O 关闭校验。
+
+从 GroupLens 获取并解压 [ml-32m](https://grouplens.org/datasets/movielens/32m/) 和可选的 [ml-latest](https://grouplens.org/datasets/movielens/latest/)，遵守各自 README。后者会更新，若校验失败请跳过该副实验或另立版本。将路径替换为本地数据及 Spark 路径。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 pyarrow==25.0.1 scikit-learn==1.8.0
+export SPARK_HOME=/path/to/spark
+export ML32=/path/to/ml-32m
+export ML_LATEST=/path/to/ml-latest
+set -o pipefail
+bash research/run.sh 2>&1 | tee replay.log
+```
+
+入口按分步实测命令整理，尚未在另一台机器整套复跑。已有 work/ 时拒绝覆盖。只复跑评估可直接执行下列命令。Spark 的第二、三种子日志在 work/ 下。
+
+```bash
+python3 research/test_ease.py
+python3 research/compare.py work/70 work/80
+python3 research/catalog.py work/70 work/80
+python3 research/fusion.py work 42 17 73
+PLUS_EASE=1 python3 research/fusion.py work 42 17 73
+```
+
+## 核对顺序
+
+1. prepare.py 锁定四份 CSV 的 SHA-256、时间窗计数和用户内电影唯一性。sensitivity.py 对另一版评分独立建索引。标签保留未来窗口内全部高分，包括当时没有历史的电影。
+2. temporal.py 的 I 必须与既有 M4 两窗指标相差小于 1e-7。audit.py 仅使用截止前可见标签。common.py 检查去重和历史排除，输出文件存原始 movieId，用 -1 补空位。
+3. spark.sh 内置小矩阵检查，latent.py 核对因子 ID 映射、BPR 训练样本数并分批全目录打分。跨机器的浮点归约及 C++ 随机数分布可能略有差异。
+4. ease.py 在按训练评分数量选出的同一万部电影上重训两路。full_ease.py 只剔除二元全零列，分块构造 Gram，检查 LAPACK 内存地址、返回码和抽样逆矩阵残差。catalog.py 用原分母比较两个目录。
+5. fusion.py 仅在 60 窗选固定动作并拟合路由。compare.py 输出同用户配对区间和去重预算分解。所有结果均为开发验证。不要依据这些脚本提前结算正式测试集。

@@ -6,3 +6,9 @@ target/
 *.jar
 *.sqlite*
 node_modules/
+/work/
+/.venv/
+/replay.log
+/research/__pycache__/
+/ml-32m/
+/ml-latest/
