@@ -35,3 +35,4 @@
 | [11 M4 复现计划](docs/11-m4-roadmap.md) | 实机预算、数据升档条件和七阶段里程碑 |
 | [12 开发任务](docs/12-development-tasks.md) | 32 张任务卡、前置依赖和验收证据 |
 | [13 部署与迁移](docs/13-portability.md) | 本机部署边界与后续多机接管流程 |
+| [14 动态召回和排序](docs/14-routing.md) | [全量双窗实验](docs/runs/P3-routing.md)如何区分配额、排序与用户分配的收益？ |

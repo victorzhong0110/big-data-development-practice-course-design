@@ -251,7 +251,7 @@ def evaluate(w, fitted):
         h = w.hit[top].sum(1)
         print('ROW', w.k, name, f'{scores[name].mean():.7f}', f'{pools[name].mean():.7f}',
               f'{(h/w.truth).mean():.7f}', h.sum(), (top!=w.end).sum(),
-              (pool!=w.end).sum(), np.unique(top[top!=w.end]).size, flush=True)
+              (pool!=w.end).sum(), np.unique(w.ids[top[top!=w.end]]).size, flush=True)
     def apply(name, action):
         a = np.broadcast_to(action,(w.n,))
         m = w.pool(choices[a//3])
