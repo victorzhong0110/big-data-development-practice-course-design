@@ -17,3 +17,4 @@ python3 adaptive/diagnose.py
 python3 adaptive/gate.py
 for w in 70 80; do python3 -u adaptive/bench.py "$w" 512 3; done
 python3 -u adaptive/tail.py
+python3 adaptive/conditional.py
