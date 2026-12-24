@@ -216,7 +216,7 @@ class Engine:
             ctx.extend([0] * 8)
         return np.asarray(ctx, "f4")
 
-    def local(self, q, num=0):
+    def local(self, q, num=0, mask=7):
         ids = q[5]
         # Unique native lookup, even when a reference movie is already a candidate.
         if num:
@@ -225,7 +225,7 @@ class Engine:
             allids, rev = np.unique(np.r_[ids, refs], return_inverse=True)
             raw = np.column_stack(self.aux(q, allids))[rev]
         else:
-            raw = np.column_stack(self.aux(q, ids))
+            raw = np.column_stack(self.aux(q, ids, mask))
         x = raw[: len(ids)]
         r = np.empty_like(x)
         for j in range(3):
