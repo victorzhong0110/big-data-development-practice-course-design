@@ -60,5 +60,6 @@
 | 2026-12-24 | 用户级配额与排序能否跨期迁移 | 32M t50/60/70/80 | [文献及实现](14-routing.md)、打乱对照、重排损失预算 | [双窗验证](runs/P3-routing.md) | 短历史分支值得确认，保留正式测试窗 |
 | 2026-12-25 | 短历史能否代表新用户、新通道如何公平比较 | 32M 与 latest 官方说明、Spark 与 RecBole | [样本限制、容量推算和实验约定](15-recall.md) | 资料核查完成，训练见下一行 |
 | 2026-12-25 | 强单路与用户分配如何取舍 | 32M 全历史、latest 敏感性 | [复现脚本](../research/README.md)、[聚合证据](runs/P3-channels.txt) | [双窗比较](runs/P3-channels.md)，保留正式测试窗 |
+| 2026-12-25 | 多路名次、扩池与用户分配的增益 | 32M 全历史 t50–t80 | [事前约定](../research/protocol.md)、[聚合输出](runs/P3-controls.txt) | [精排与覆盖](runs/P3-controls.md)，两窗三种子，保留正式测试窗 |
 
 阶段实测见 [P0 运行时](runs/P0.md)、[P1 数据与评价](runs/P1.md)、[P2 离线榜单](runs/P2.md)。新增 [P3 抽样诊断与观众变化](runs/P3-study.md)、[P3 排序与重排](runs/P3.md)、[P4 交互验收](runs/P4.md)。正式资源对照和多机实测尚未执行。

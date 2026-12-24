@@ -52,3 +52,13 @@ bash research/controls.sh 2>&1 | tee work/controls.log
 - action_cache.py 生成每人每动作的榜单和指标。原 17 组前十、NDCG 和 Recall 必须与上一轮输出一致。policies.py 仅输入历史特征，执行 22 动作和 3 动作森林及分配对照。
 - rank_control.py 在 t50 训练三套 LightGBM LambdaRank 模型，t60 选择榜单，t70、t80 回放。test_control.py 覆盖同分、无候选、只有补充通道候选和前十集合保护。
 - contribution.py 在固定 W 权重下枚举另外三路的全部子集并验证边际贡献可加。tail_replay.py 的两个长尾策略分别用平均损失和分组损失区间筛选。后两项为追加探索。控制实验脚本分步实测，未在另一台机器从源文件串行重跑整套流程。
+
+### 精排与展示策略的追加检查
+
+- paired_rank.py 重新拟合已选的 crossUnion，与对应种子的 W4DST 做逐人配对。再测试保留前三、按历史流行度轻量调整后七名的效果。
+- prefix_tradeoff.py 对照固定长度与按历史评分数分组的展示榜。PREFIX_LOCK 依次记录全局、1–20、21–50、51+ 的精排前缀长度。分组策略另与一次固定打乱和保持相同比例的随机期望比较。
+- 用下面的命令从本地运行日志提取汇总。发布前还要检查内容，原始数据、逐人预测、训练因子和绝对路径不进仓库。
+
+```bash
+python3 research/control_evidence.py work/controls.log > work/controls-summary.txt
+```

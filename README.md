@@ -38,3 +38,4 @@
 | [14 动态召回和排序](docs/14-routing.md) | [全量双窗实验](docs/runs/P3-routing.md)如何区分配额、排序与用户分配的收益？ |
 | [15 召回互补性与电影元数据](docs/15-recall.md) | 新通道能否在同一预算内补足 ItemCF？哪些语言和发行字段能用于回放？ |
 | [P3 全历史模型对照](docs/runs/P3-channels.md) | [运行入口](research/README.md)与[聚合证据](docs/runs/P3-channels.txt)，比较 ALS、时间权重、EASE、融合与个人路由 |
+| [P3 融合与精排消融](docs/runs/P3-controls.md) | 22 种动作、四路候选池、LambdaMART 与目录覆盖的[配对记录](docs/runs/P3-controls.txt) |
