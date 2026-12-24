@@ -14,7 +14,7 @@
 2. 组装 ALS、ItemCF、类型召回，比较融合、排序与重排方法。在同一套模型上分别测试离线出榜、离线候选加在线排序、在线向量检索。
 3. 根据实测的质量、刷新速度、尾延迟、训练及维护成本选型。若成熟方案已经满足要求，直接交付。遇到具体瓶颈，再做针对性实验。
 
-**当前实施范围**为一台 Apple M4 MacBook Pro（10 核、24 GiB）。已完成 [P0 环境验证](docs/runs/P0.md)、[P1 全量入库与 S1 时间快照](docs/runs/P1.md) 和 [P2 首版双榜与启动说明](docs/runs/P2.md)。后续完成 [P3 三路推荐](docs/runs/P3.md)、[抽样与观众变化对照](docs/runs/P3-study.md) 和 [P4 交互实现](docs/runs/P4.md)，等待实机体验意见。当前展示使用约 1% 用户的验证快照，正式测试集未结算。后续任务见 [开发清单](docs/12-development-tasks.md)。
+**部署与复现环境**　P4 展示在 Apple M4 MacBook Pro（10 核、24 GiB）运行。新增离线训练在 Linux CPU 环境完成，见[全历史召回与动态融合](docs/runs/P3-channels.md)。已完成 [P0 环境验证](docs/runs/P0.md)、[P1 全量入库与 S1 时间快照](docs/runs/P1.md) 和 [P2 首版双榜与启动说明](docs/runs/P2.md)。后续完成 [P3 三路推荐](docs/runs/P3.md)、[抽样与观众变化对照](docs/runs/P3-study.md) 和 [P4 交互实现](docs/runs/P4.md)，等待实机体验意见。当前展示使用约 1% 用户的验证快照，正式测试集未结算。后续任务见 [开发清单](docs/12-development-tasks.md)。
 
 三个验收节点为 P2 停止 Spark 后仍能查榜、P4 现场修改评分并解释推荐变化、P6 重启演示与回滚。
 
@@ -37,3 +37,4 @@
 | [13 部署与迁移](docs/13-portability.md) | 本机部署边界与后续多机接管流程 |
 | [14 动态召回和排序](docs/14-routing.md) | [全量双窗实验](docs/runs/P3-routing.md)如何区分配额、排序与用户分配的收益？ |
 | [15 召回互补性与电影元数据](docs/15-recall.md) | 新通道能否在同一预算内补足 ItemCF？哪些语言和发行字段能用于回放？ |
+| [P3 全历史模型对照](docs/runs/P3-channels.md) | [运行入口](research/README.md)与[聚合证据](docs/runs/P3-channels.txt)，比较 ALS、时间权重、EASE、融合与个人路由 |

@@ -27,6 +27,7 @@ python3 -u research/compare.py work/70 work/80
 python3 -u research/catalog.py work/70 work/80
 python3 -u research/decay.py work
 python3 -u research/lists.py "$ML32" work/70 work/80
+python3 -u research/routing_check.py work/70 work/80
 if [[ -n "${ML_LATEST:-}" ]]; then
   python3 -u research/sensitivity.py "$ML_LATEST" work
   python3 -u research/temporal.py work/latest70 work/latest80
