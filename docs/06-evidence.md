@@ -61,5 +61,9 @@
 | 2026-12-25 | 短历史能否代表新用户、新通道如何公平比较 | 32M 与 latest 官方说明、Spark 与 RecBole | [样本限制、容量推算和实验约定](15-recall.md) | 资料核查完成，训练见下一行 |
 | 2026-12-25 | 强单路与用户分配如何取舍 | 32M 全历史、latest 敏感性 | [复现脚本](../research/README.md)、[聚合证据](runs/P3-channels.txt) | [双窗比较](runs/P3-channels.md)，保留正式测试窗 |
 | 2026-12-25 | 多路名次、扩池与用户分配的增益 | 32M 全历史 t50–t80 | [事前约定](../research/protocol.md)、[聚合输出](runs/P3-controls.txt) | [精排与覆盖](runs/P3-controls.md)，两窗三种子，保留正式测试窗 |
+| 2026-12-25 | P4 第二轮默认 C，保留 A/B | 双窗统计、t80 个人榜 | [构建](../studio2/run.sh)、[浏览器验证](runs/P4-round2.txt) | [离线体验与边界](runs/P4-round2.md) |
 
 阶段实测见 [P0 运行时](runs/P0.md)、[P1 数据与评价](runs/P1.md)、[P2 离线榜单](runs/P2.md)。新增 [P3 抽样诊断与观众变化](runs/P3-study.md)、[P3 排序与重排](runs/P3.md)、[P4 交互验收](runs/P4.md)。正式资源对照和多机实测尚未执行。
+
+
+附记：[已有的同名额旁路检查](runs/P3-seats.txt)使用 [seat_budget.py](../research/seat_budget.py)，对 10、6、7 三种保留位数固定各自人数，按精排分的折损重新分配。仅控制名额，不代表节约计算。BUDGET 依次为窗口、种子、改变人数、C 和旁路的 NDCG、旁路覆盖、相对 C 和随机配比期望的配对差及区间。六次相对 C 的区间均跨零，未纳入 P4。

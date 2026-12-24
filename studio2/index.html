@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+  />
+  <title>映单 · 推荐实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --ink: #162e31;
+      --muted: #536c70;
+      --line: #d9e1dd;
+      --warm: #b64120;
+      --teal: #006960;
+      --foam: #dbf0e8;
+      --paper: #fafbf7;
+      background: #f3f5ef;
+      color: var(--ink);
+      font:
+        15px/1.6 system-ui,
+        "PingFang SC",
+        "Microsoft Yahei",
+        sans-serif;
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    input,
+    select {
+      color: inherit;
+      font: inherit;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 9px;
+      padding: 8px 13px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    input {
+      cursor: text;
+    }
+    button:hover {
+      background: #e4efe9;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #ed9969;
+      outline-offset: 2px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    small,
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mono,
+    .idx {
+      font:
+        600 12px ui-monospace,
+        monospace;
+      letter-spacing: 1.4px;
+    }
+    .mono {
+      color: var(--teal);
+    }
+    header {
+      background: #102f32;
+      color: #f8faf4;
+    }
+    .wrap {
+      width: min(1180px, 94%);
+      margin: auto;
+    }
+    .flex,
+    nav,
+    .between,
+    header .wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .between,
+    header .wrap {
+      justify-content: space-between;
+    }
+    header .wrap {
+      padding: 16px 0;
+    }
+    .logo {
+      font-weight: 750;
+      font-size: 23px;
+      letter-spacing: 2px;
+    }
+    .logo span {
+      background: #e8b985;
+      color: #102f32;
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-right: 9px;
+    }
+    .brand {
+      border-left: 1px solid #527476;
+      padding-left: 16px;
+      color: #bdcfcc;
+      font-size: 13px;
+    }
+    header button {
+      border: none;
+      background: transparent;
+      color: #bcd2ce;
+    }
+    header button[aria-pressed="true"],
+    header button:hover {
+      background: #285255;
+      color: #fff;
+    }
+    .hero {
+      padding: 26px 0 19px;
+    }
+    .hero small {
+      display: block;
+      margin-top: 4px;
+    }
+    .btn,
+    button.on {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .btn:hover,
+    .on:hover {
+      background: var(--teal);
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 20px;
+    }
+    .profile {
+      padding: 17px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 2.4fr;
+      align-items: center;
+      gap: 20px;
+    }
+    .profile > div + div {
+      border-left: 1px solid var(--line);
+      padding-left: 20px;
+    }
+    .profile strong {
+      font-size: 22px;
+      display: block;
+    }
+    .chip,
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      background: #edf2ee;
+      padding: 3px 8px;
+      margin: 3px 4px 1px 0;
+      border-radius: 5px;
+    }
+    .tag {
+      color: var(--teal);
+      background: var(--foam);
+    }
+    .rust {
+      color: var(--warm);
+      background: #fff0e5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      gap: 19px;
+      align-items: start;
+      margin: 18px 0;
+    }
+    .sticky {
+      position: sticky;
+      top: 12px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #edf1ec;
+      padding: 5px;
+      border-radius: 12px;
+      margin: 16px 0 12px;
+    }
+    .tabs button {
+      font-weight: 600;
+      border: 0;
+      background: transparent;
+      padding: 9px 0;
+    }
+    .tabs button.on {
+      background: #12645e;
+      color: white;
+      box-shadow: 0 2px 5px #20333116;
+    }
+    .seat {
+      display: flex;
+      gap: 4px;
+      margin: 12px 0 6px;
+    }
+    .seat button {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 0;
+      border: 0;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 650;
+      background: var(--foam);
+      color: var(--teal);
+    }
+    .seat button.a {
+      color: #943a1a;
+      background: #f9e0c9;
+    }
+    .seat button.x {
+      background: #e6e3fc;
+      color: #493387;
+    }
+    .seat button.sel {
+      box-shadow: inset 0 0 0 2px currentcolor;
+    }
+    .row {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid #e8ede8;
+      border-radius: 0;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) 48px 40px;
+      align-items: center;
+      text-align: left;
+      gap: 10px;
+      padding: 13px 19px;
+    }
+    .row.active {
+      background: #e8f5ee;
+      box-shadow: inset 4px 0 var(--teal);
+    }
+    .idx {
+      font-size: 15px;
+      color: #6a8180;
+    }
+    .row.active .idx {
+      color: #00665b;
+    }
+    .row b,
+    .row small {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .row small {
+      margin-top: 3px;
+    }
+    .row i {
+      font-size: 13px;
+      font-style: normal;
+      text-align: right;
+      color: var(--muted);
+    }
+    .row i.good {
+      font-weight: 700;
+      color: #007363;
+    }
+    .row .tag {
+      text-align: center;
+      white-space: nowrap;
+      margin: 0;
+      padding: 3px 4px;
+    }
+    .headrow {
+      padding: 8px 19px;
+      background: #f6f7f3;
+    }
+    .detail {
+      background: var(--ink);
+      color: #fff;
+      padding: 22px;
+    }
+    .detail h2 {
+      font-size: 22px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    .detail small,
+    .detail .mono {
+      color: #abcac2;
+    }
+    .detail strong {
+      color: #ffcb92;
+    }
+    .rankbox {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 16px;
+    }
+    .rankbox div {
+      background: #25474a;
+      padding: 9px;
+      border-radius: 7px;
+    }
+    .rankbox b {
+      display: block;
+      font-size: 19px;
+    }
+    .rankbox div.current {
+      background: #d8f0e4;
+      color: #113c36;
+    }
+    .current small {
+      color: #20534e;
+    }
+    .line {
+      display: grid;
+      grid-template-columns: 100px 1fr 55px;
+      gap: 8px;
+      align-items: center;
+      margin: 11px 0;
+      font-size: 13px;
+    }
+    .track {
+      height: 8px;
+      background: #ecf0eb;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .track i {
+      height: 100%;
+      display: block;
+      border-radius: 5px;
+      background: #348077;
+    }
+    .line b {
+      text-align: right;
+    }
+    .call {
+      background: #f5f5ed;
+      border-radius: 9px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .tools {
+      padding: 13px 0;
+    }
+    .tools button,
+    .tiny {
+      font-size: 13px;
+      padding: 6px 10px;
+    }
+    .top {
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+      padding-top: 13px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .metrics section {
+      padding: 18px;
+    }
+    .metrics b {
+      font-size: 24px;
+    }
+    .metrics .line {
+      grid-template-columns: 14px 1fr 78px;
+    }
+    .metrics .line b {
+      font-size: 14px;
+    }
+    .metrics h3 {
+      margin-bottom: 14px;
+    }
+    .metricC {
+      border-top: 4px solid var(--teal);
+    }
+    .tbl {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    dialog {
+      border: 0;
+      border-radius: 16px;
+      color: var(--ink);
+      width: min(520px, 94%);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #102f3288;
+    }
+    dialog label {
+      display: block;
+      margin: 15px 0;
+    }
+    dialog input,
+    dialog select {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+    }
+    footer {
+      padding: 15px 0 35px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .empty {
+      padding: 22px;
+    }
+    .link {
+      border: 0;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: var(--teal);
+      padding: 4px;
+    }
+    .hot {
+      color: #a04526;
+    }
+    #status {
+      font-size: 13px;
+      color: #945025;
+    }
+    .stars {
+      display: flex;
+      gap: 5px;
+    }
+    .stars button {
+      flex: 1;
+      padding: 7px 0;
+      color: var(--warm);
+    }
+    .bottom {
+      margin-top: 18px;
+    }
+    .listpad {
+      padding: 18px 20px 10px;
+    }
+    .switch {
+      font-size: 14px;
+    }
+    .wide {
+      min-width: 0;
+    }
+    #side {
+      scroll-margin-top: 14px;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sticky {
+        position: static;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      .profile {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+      }
+      .profile > div:last-child {
+        grid-column: 1/-1;
+        border: 0;
+        padding: 0;
+      }
+      .brand {
+        display: none;
+      }
+      .wrap {
+        width: 94%;
+      }
+      .detail h2 {
+        font-size: 20px;
+      }
+    }
+    @media (max-width: 540px) {
+      body {
+        font-size: 14px;
+      }
+      .logo {
+        font-size: 19px;
+      }
+      .logo span {
+        margin-right: 5px;
+      }
+      .hero {
+        padding: 17px 0 13px;
+      }
+      .pad,
+      .profile,
+      .listpad {
+        padding: 14px;
+      }
+      .profile > div + div {
+        padding-left: 12px;
+      }
+      .profile > div:last-child {
+        padding: 0;
+      }
+      .profile strong {
+        font-size: 18px;
+      }
+      .row {
+        padding: 12px 13px;
+        gap: 5px;
+        grid-template-columns: 26px minmax(0, 1fr) 42px 35px;
+      }
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+      header button {
+        padding: 6px 8px;
+      }
+      nav {
+        gap: 2px;
+      }
+      .tabs button {
+        font-size: 13px;
+      }
+      header .wrap {
+        padding: 12px 0;
+      }
+      .headrow {
+        font-size: 12px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .profile small {
+        font-size: 12px;
+      }
+      .grid {
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .seat {
+        gap: 3px;
+      }
+      .seat button {
+        font-size: 12px;
+      }
+      .flex {
+        gap: 6px;
+      }
+      .hero .flex {
+        width: 100%;
+      }
+      .hero select {
+        flex: 1;
+      }
+      .hero button {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <div class="flex">
+        <div class="logo"><span>映</span>单</div>
+        <div class="brand">电影推荐实验室</div>
+      </div>
+      <nav>
+        <button id="feed" aria-pressed="true">推荐榜单</button
+        ><button id="stats" aria-pressed="false">实验对照</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="app"><p class="hero">正在载入离线快照…</p></main>
+  <footer class="wrap">
+    映单 · P4 第二轮　/　MovieLens 32M　/　仅供课程研究　<button
+      id="license"
+      class="link"
+    >
+      数据许可与引用
+    </button>
+  </footer>
+  <dialog id="modal"></dialog>
+  <script id="data" type="application/octet-stream">
+    __SNAPSHOT__
+  </script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      app = $("app"),
+      modal = $("modal"),
+      esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+    const names = ["固定融合", "学习精排", "分组补位"],
+      letters = "ABC",
+      colors = ["#bc6034", "#366099", "#067468"];
+    const zh = {
+      Action: "动作",
+      Adventure: "冒险",
+      Animation: "动画",
+      Comedy: "喜剧",
+      Crime: "犯罪",
+      Documentary: "纪录",
+      Drama: "剧情",
+      Fantasy: "奇幻",
+      "Film-Noir": "黑色电影",
+      Horror: "恐怖",
+      Mystery: "悬疑",
+      Romance: "爱情",
+      "Sci-Fi": "科幻",
+      Thriller: "惊悚",
+      War: "战争",
+      Western: "西部",
+      Children: "儿童",
+      Musical: "歌舞",
+      IMAX: "IMAX",
+      "(no genres listed)": "类型未知",
+    };
+    const title = (id) => esc(db.films[id][0]),
+      genre = (id) => db.films[id][1].map((g) => zh[g] || g).join(" · "),
+      fmt = (n) => n.toLocaleString("en-US");
+    let db,
+      profiles,
+      p,
+      mode = 2,
+      sel = null,
+      win = 1,
+      showHits = false,
+      feedback = new Map(),
+      added = [],
+      sim = false;
+    const votes = () => feedback.get(p[0]) || new Map(),
+      k = () => (p[1] <= 20 ? 10 : p[1] <= 50 ? 6 : 7);
+    const source = (i, count) =>
+      mode === 0 ? "A" : mode === 1 ? "B" : i < count ? "B" : "A";
+    function getLists() {
+      const pool = p[5].filter((r) => !sim || !votes().has(r[0])),
+        rank = (m) =>
+          pool
+            .filter((r) => r[m] > 0 && r[m] <= 30)
+            .sort((a, b) => a[m] - b[m])
+            .map((r) => r[0]);
+      const a = rank(1),
+        b = rank(2),
+        pre = b.slice(0, k()),
+        c = pre.concat(a.filter((id) => !pre.includes(id))).slice(0, 10);
+      if (!sim && c.join() != p[6].join()) throw Error("C 快照校验失败");
+      const lists = [a.slice(0, 10), b.slice(0, 10), c];
+      if (sim) {
+        const first = added.find(
+          (id) => !votes().has(id) && db.films[id][2] <= today(),
+        );
+        if (first) lists[2] = [...c.slice(0, 9), first];
+      }
+      return lists;
+    }
+    function today() {
+      return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Taipei",
+      }).format(new Date());
+    }
+    function change(id) {
+      if (!profiles.has(+id)) return false;
+      p = profiles.get(+id);
+      sel = null;
+      render();
+      return true;
+    }
+    function selectMovie(id) {
+      sel = id;
+      render();
+      if (innerWidth <= 850) $("side").scrollIntoView({ block: "start" });
+    }
+    function go(stats) {
+      $("feed").setAttribute("aria-pressed", !stats);
+      $("stats").setAttribute("aria-pressed", stats);
+      stats ? observe() : render();
+      scrollTo(0, 0);
+    }
+    $("feed").onclick = () => go(false);
+    $("stats").onclick = () => go(true);
+    function render() {
+      const lists = getLists(),
+        ids = lists[mode],
+        count = Math.min(lists[1].length, k()),
+        addedNow = ids.some((id) => id < 0),
+        num = ids.filter((id) => id > 0).length;
+      if (!ids.includes(sel)) sel = ids[0];
+      const records = new Map(p[5].map((r) => [r[0], r])),
+        pref = p[4]
+          .map(
+            ([g, c]) =>
+              '<span class="chip">' + esc(zh[g] || g) + " " + c + "</span>",
+          )
+          .join("");
+      const base = mode === 0 ? lists[1] : lists[0],
+        changed = ids.filter((id) => !base.includes(id)).length;
+      app.innerHTML = `<div class="hero between"><div><div class="mono">MOVIELENS　/　T80</div><h1>为观众 #${p[0]} 选片</h1><small>${sim ? "演示中 · 评分排除与新片探索" : "历史回放 · 2018 年 10 月截点"} · 6,542 位观众</small></div>
+ <div class="flex"><select aria-label="示例观众" id="example"><option value="">切换示例观众</option><option value="110">短历史 · #110</option><option value="339">中历史 · #339</option><option value="28">长历史 · #28</option><option value="27891">无高分 · #27891</option></select><button id="find" class="btn">查找观众</button><button id="random" aria-label="随机切换观众">随机</button></div></div>
+ <section class="card profile"><div><small>历史评分</small><strong>${fmt(p[1])}</strong></div><div><small>高分 ≥ 4 星</small><strong>${fmt(p[2])}</strong></div><div><small>去重候选</small><strong>${p[3]}</strong></div><div><small>高分片常见类型 · 按影片计，可重叠</small><div>${pref || "暂无高分类型"}</div></div></section>
+ <div class="grid"><section class="card wide" id="board"><div class="listpad"><div class="between"><h2>推荐前十</h2>${sim ? '<button class="tiny" id="back">恢复原榜</button>' : ""}<label class="switch"><input type="checkbox" id="hits" ${showHits ? "checked" : ""}> 标记下一窗命中</label></div>
+ <div class="tabs">${names.map((v, i) => `<button id="mode${i}" aria-pressed="${i === mode}" class="${i === mode ? "on" : ""}">${letters[i]}　${v}</button>`).join("")}</div>
+ <div>${["四路按 4 ∶ 1 ∶ 1 ∶ 1 加权，合并同一部电影的名次。", "LambdaMART 根据四路名次和历史特征重新排序。", `历史 ${p[1]} 条，保留精排前 <b>${count}</b> 部，按融合顺序补入 <b>${Math.max(0, num - count)}</b> 部。`][mode]}${addedNow ? " 另含一个新片探索位。" : ""}</div>
+ <div class="seat">${ids.map((id, i) => `<button data-id="${id}" title="${title(id)}" class="${id < 0 ? "x" : source(i, count).toLowerCase()} ${id === sel ? "sel" : ""}">${i + 1}</button>`).join("")}</div>
+ <div class="between"><small><span class="tag">精排</span><span class="tag rust">融合</span> 点击位置查看电影</small><small>较 ${mode === 0 ? "B" : "A"} 新入榜 ${changed} 部</small></div></div>
+ <div class="between headrow note"><span>名次　 电影 / 类型</span><span>来源　较 ${mode === 0 ? "B" : "A"} 名次</span></div>
+ ${
+   ids
+     .map((id, i) => {
+       let r = records.get(id),
+         prev = base.indexOf(id),
+         move = prev - i,
+         s = id < 0 ? "新片" : source(i, count);
+       return `<button class="row ${id === sel ? "active" : ""}" data-id="${id}"><span class="idx">${String(i + 1).padStart(2, "0")}</span><span><b>${title(id)}</b><small>${showHits && r?.[9] ? "✓ 命中 · " : ""}${r?.[8] ? "长尾 · " : ""}${esc(genre(id))}</small></span><span class="tag ${s === "A" ? "rust" : ""}">${s === "A" ? "融合" : s === "B" ? "精排" : "新片"}</span><i class="${move > 0 || prev < 0 ? "good" : ""}">${prev < 0 ? "新入" : move > 0 ? "↑" + move : move < 0 ? "↓" + -move : "—"}</i></button>`;
+     })
+     .join("") ||
+   '<p class="empty">没有可用候选。可切换观众，或在演示模式为 C 上架新片。</p>'
+ }
+ </section><aside class="wide sticky" id="side">${detail(lists, records.get(sel))}</aside></div>
+ <div class="card pad bottom"><div class="between"><h3>现场演示 · 与离线实验隔离</h3><div class="flex"><button id="add">新片上架</button><button id="reset">复位评分</button><button id="sim" class="btn">${sim ? "返回原始榜单" : "开启演示"}</button></div></div>
+ <p class="note">本页已评 ${votes().size} 部，已录入 ${added.length} 部新片。评分仅在本页排除已评片，按 A、B 各前 30 名补位。C 最多用一个位置探索已生效的新片。刷新页面清空演示。</p>
+ ${[...votes()].map(([id, n]) => `<div class="between top"><span>${title(id)} · ${n} 星</span><button class="tiny" data-undo="${id}">撤回评分</button></div>`).join("")}
+ ${added.map((id) => `<div class="between top"><span>${title(id)} · ${esc(db.films[id][3])} · ${db.films[id][2]} · ${db.films[id][2] > today() ? "待上架" : "已生效"}</span><button class="tiny" data-del="${id}">移除</button></div>`).join("")}</div>`;
+      $("example").onchange = (e) => {
+        if (e.target.value) change(e.target.value);
+      };
+      $("random").onclick = () =>
+        change(db.profiles[Math.floor(Math.random() * db.profiles.length)][0]);
+      $("find").onclick = find;
+      names.forEach(
+        (_, i) =>
+          ($("mode" + i).onclick = () => {
+            mode = i;
+            render();
+          }),
+      );
+      $("hits").onchange = (e) => {
+        showHits = e.target.checked;
+        render();
+      };
+      app
+        .querySelectorAll("[data-id]")
+        .forEach((b) => (b.onclick = () => selectMovie(+b.dataset.id)));
+      app.querySelectorAll("[data-undo]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            votes().delete(+b.dataset.undo);
+            render();
+          }),
+      );
+      app.querySelectorAll("[data-del]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            added = added.filter((id) => id !== +b.dataset.del);
+            feedback.forEach((v) => v.delete(+b.dataset.del));
+            render();
+          }),
+      );
+      if ($("back"))
+        $("back").onclick = () => {
+          sim = false;
+          render();
+        };
+      $("add").onclick = add;
+      $("reset").onclick = () => {
+        feedback.delete(p[0]);
+        render();
+      };
+      $("sim").onclick = () => {
+        sim = !sim;
+        render();
+        $("board").scrollIntoView();
+      };
+      if ($("return")) $("return").onclick = () => $("board").scrollIntoView();
+      app.querySelectorAll("[data-vote]").forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            const v = votes();
+            v.set(sel, +btn.dataset.vote);
+            feedback.set(p[0], v);
+            sim = true;
+            render();
+          }),
+      );
+    }
+    function detail(lists, r) {
+      if (!sel)
+        return '<div class="card pad">当前榜单为空。没有用热门片填充离线结果。</div>';
+      const current = lists[mode].indexOf(sel),
+        from =
+          sel < 0
+            ? "新片探索"
+            : mode === 2
+              ? current < k()
+                ? "精排保留"
+                : "融合补位"
+              : names[mode];
+      const labels = ["时间加权 EASE", "近期 ItemCF", "隐式 ALS", "电影标签"];
+      const parts = r
+          ? r
+              .slice(3, 7)
+              .map((v, i) => (v <= 100 ? (i === 0 ? 4 : 1) / (10 + v) : 0))
+          : [],
+        total = parts.reduce((x, y) => x + y, 0);
+      return `<div class="card"><div class="detail"><div class="between"><span class="mono">NO. ${String(current + 1).padStart(2, "0")}　/　${from}</span><small>${sim ? "演示中" : "历史快照"}</small></div><h2>${title(sel)}</h2><small>${esc(genre(sel))}${r?.[8] ? "　·　长尾电影" : ""}</small>
+ <div class="rankbox">${lists.map((v, i) => `<div class="${i === mode ? "current" : ""}"><small>${letters[i]} · ${names[i]}</small><b>${v.includes(sel) ? "#" + (v.indexOf(sel) + 1) : "未入榜"}</b></div>`).join("")}</div></div>
+ <div class="pad">${
+   r
+     ? `<div class="between"><h3>四路召回</h3><small>融合分占比 / 路内名次</small></div>
+ ${parts.map((v, i) => `<div class="line"><span>${labels[i]}</span><div class="track" title="${((100 * v) / total).toFixed(1)}%"><i style="width:${(100 * v) / total}%"></i></div><b>${v ? "#" + r[3 + i] : "未入池"}</b></div>`).join("")}
+ <div class="call">A 融合分 <b>${total.toFixed(4)}</b>　 B 精排分 <b>${r[7].toFixed(3)}</b><br><small>分值只在各自策略内排序。条形表示对 A 的贡献，不解释 B 的模型权重。</small></div>
+ <div class="top"><h3>这部电影为什么出现？</h3><p class="note">${mode === 0 ? "各路按 4、1、1、1 加权，贡献最高的是" + labels[parts.indexOf(Math.max(...parts))] + "。" : mode === 1 ? "精排基于四路名次、历史评分与影片热度等 14 项特征，在候选并集中重新排序。" : current < k() ? "它在 B 的保留名额内，直接进入 C。" : "它未占用精排保留位。C 沿 A 的顺序跳过重复项后选中它。"}${showHits ? (r[9] ? " 下一窗出现 ≥4 星评分。" : " 下一窗无高分记录，不能认定用户不喜欢。") : ""}</p></div>`
+     : "<p>当前展示的是最近录入且已到上架日的未评新片。它没有历史协同分数，不计入离线指标。</p>"
+ }
+ <div class="top"><div class="between"><h3>模拟评分</h3><small>点选后隐藏，随时可复位</small></div><div class="stars tools">${[1, 2, 3, 4, 5].map((n) => `<button data-vote="${n}">${n} ★</button>`).join("")}</div><small>${sim ? "现场演示 · 已评 " + votes().size + " 部 · 排除已评片，不重训模型" : "评分后自动进入演示，原榜单保留。"}</small>
+ <br><button class="link" id="return">↑ 返回榜单</button></div></div></div>`;
+    }
+    function observe() {
+      const rows = db.metrics[win],
+        labels = [
+          "前十相关性 · NDCG@10",
+          "前十召回率 · Recall@10",
+          "前十覆盖影片数",
+          "长尾推荐位置",
+          "长尾命中次数",
+          "空榜人数",
+        ];
+      app.innerHTML = `<div class="hero between"><div><div class="mono">OFFLINE　/　T${win ? 80 : 70}</div><h1>三种策略的取舍</h1><small>全量历史 · ${win ? "6,542" : "6,299"} 位有效观众 · 种子 42 · 不含演示反馈</small></div><div class="flex">${[70, 80].map((v, i) => `<button data-window="${i}" class="${win === i ? "on" : ""}">t${v}</button>`).join("")}</div></div>
+ <div class="card pad"><div class="between"><h2>C 比 B 多覆盖 ${rows[2][2] - rows[1][2]} 部电影</h2><button id="again">回到观众 #${p[0]}</button></div>
+ <p>前十召回率下降 ${((rows[1][1] - rows[2][1]) * 100).toFixed(3)} 个百分点。排名靠前的命中权重更高，NDCG 变化为 +${(rows[2][0] - rows[1][0]).toFixed(5)}。</p>
+ <small>${win ? "t80 该差值的 95% 配对区间跨零，不能确认相关性提高。" : "t70 该差值的 95% 配对区间为 [0.00033, 0.00259]。"} 两个窗口均为开发验证。</small></div>
+ <div class="metrics">${labels.map((label, j) => `<section class="card"><h3>${label}</h3>${rows.map((r, i) => `<div class="line"><b>${letters[i]}</b><div class="track"><i style="width:${(100 * r[j]) / Math.max(...rows.map((t) => t[j]))}%;background:${colors[i]}"></i></div><b>${j < 2 ? r[j].toFixed(5) : fmt(r[j])}</b></div>`).join("")}</section>`).join("")}</div>
+ <div class="card pad"><h2>策略如何生成</h2><div class="tbl"><table><tr><th>策略</th><th>生成方式</th><th>当前窗口的前十覆盖</th></tr>${rows.map((r, i) => `<tr><td>${letters[i]} · ${names[i]}</td><td>${["四路按倒数名次加权融合", "在四路并集上用 LambdaMART 精排", "按历史量保留 B 前 10 / 6 / 7 名，再用 A 补位"][i]}</td><td>${fmt(r[2])} 部</td></tr>`).join("")}</table></div>
+ <p class="note top">C 按 1–20、21–50、51 条及以上三组分配名额。与同配比随机分配相比，分组本身的额外收益尚未得到确认。覆盖衡量全体榜单出现的不同电影数，不代表单人类型多样性。</p>
+ <p class="note top">长尾指训练评分量累计前 80% 的头部集合之外的影片。命中是下一窗评分 ≥4 星，非真实点击。用户在两个窗口可能重复。此处切换窗口只影响统计，个人榜单统一取 t80。</p></div>`;
+      app.querySelectorAll("[data-window]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            win = +b.dataset.window;
+            observe();
+          }),
+      );
+      $("again").onclick = () => go(false);
+    }
+    function popup(name, body) {
+      modal.innerHTML = `<div class="between"><h2>${name}</h2><button id="close" aria-label="关闭">×</button></div>${body}`;
+      $("close").onclick = () => modal.close();
+      modal.showModal();
+    }
+    function find() {
+      popup(
+        "查找观众",
+        `<form id="search"><label>MovieLens 用户 ID<input id="uid" required type="number" min="1" placeholder="例如 339" autofocus></label><p class="note">仅限 t80 有历史且下一窗有高分的 6,542 人。</p><p id="status" role="alert"></p><button class="btn bottom">打开榜单</button></form>`,
+      );
+      $("search").onsubmit = (e) => {
+        e.preventDefault();
+        if (change($("uid").value)) modal.close();
+        else
+          $("status").textContent =
+            "该编号不在当前快照中，请尝试 110、339 或 28。";
+      };
+    }
+    let next = -1;
+    function add() {
+      popup(
+        "模拟新片上架",
+        `<form id="newfilm"><label>片名<input id="movie" required maxlength="90" autofocus></label><div class="flex"><label>上架日 · 台北时间<input id="day" type="date" required value="${today()}"></label><label>原始语言代码<input id="lang" required value="zh" pattern="[a-zA-Z]{2,3}" size="8"></label></div><label>类型<select id="kind">${Object.entries(
+          zh,
+        )
+          .slice(0, -2)
+          .map(([k, v]) => `<option value="${k}">${v}</option>`)
+          .join(
+            "",
+          )}</select></label><p class="note">C 将最后一个位置留给最近录入、已生效且未评的新片。只在当前页有效。</p><p id="status" role="alert"></p><button class="btn bottom">加入演示</button></form>`,
+      );
+      $("newfilm").onsubmit = (e) => {
+        e.preventDefault();
+        const name = $("movie").value.trim(),
+          day = $("day").value,
+          lang = $("lang").value.toLowerCase();
+        if (
+          !name ||
+          added.some((id) => {
+            let r = db.films[id];
+            return r[0] === name && r[2] === day && r[3] === lang;
+          })
+        ) {
+          $("status").textContent = "请确认片名非空且未重复录入。";
+          return;
+        }
+        const id = next--;
+        db.films[id] = [name, [$("kind").value], day, lang];
+        added.unshift(id);
+        sim = true;
+        mode = 2;
+        sel = id;
+        modal.close();
+        render();
+        if (day <= today()) $("side").scrollIntoView({ block: "nearest" });
+      };
+    }
+    async function init() {
+      const raw = Uint8Array.from(atob($("data").textContent), (c) =>
+        c.charCodeAt(0),
+      );
+      $("data").remove();
+      db = await new Response(
+        new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip")),
+      ).json();
+      profiles = new Map(db.profiles.map((r) => [r[0], r]));
+      $("license").onclick = () =>
+        popup("MovieLens 32M", `<pre>${esc(db.license)}</pre>`);
+      change(339);
+    }
+    init().catch((e) => {
+      app.textContent =
+        "载入未完成。请将 HTML 下载后用新版 Chrome、Edge 或 Safari 打开。";
+      console.error(e);
+    });
+  </script>
+</html>
