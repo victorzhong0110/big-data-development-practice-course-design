@@ -67,3 +67,7 @@
 
 
 附记：[已有的同名额旁路检查](runs/P3-seats.txt)使用 [seat_budget.py](../research/seat_budget.py)，对 10、6、7 三种保留位数固定各自人数，按精排分的折损重新分配。仅控制名额，不代表节约计算。BUDGET 依次为窗口、种子、改变人数、C 和旁路的 NDCG、旁路覆盖、相对 C 和随机配比期望的配对差及区间。六次相对 C 的区间均跨零，未纳入 P4。
+
+## 条件检索与真实请求成本 · 2026-12-25
+
+[方法及消融](runs/P3-adaptive.md) · [论文和实现比较](../adaptive/PROTOCOL.md) · [逐窗聚合日志](runs/P3-adaptive.txt) · [复现命令](../adaptive/run.sh) · [边界测试](../adaptive/test_paths.py)。全量双开发窗评估，计时独立抽样。另附同名额历史分层、种子敏感性与补尾失败结果。
