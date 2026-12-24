@@ -36,3 +36,4 @@
 | [12 开发任务](docs/12-development-tasks.md) | 32 张任务卡、前置依赖和验收证据 |
 | [13 部署与迁移](docs/13-portability.md) | 本机部署边界与后续多机接管流程 |
 | [14 动态召回和排序](docs/14-routing.md) | [全量双窗实验](docs/runs/P3-routing.md)如何区分配额、排序与用户分配的收益？ |
+| [15 召回互补性与电影元数据](docs/15-recall.md) | 新通道能否在同一预算内补足 ItemCF？哪些语言和发行字段能用于回放？ |
