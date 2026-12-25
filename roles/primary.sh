@@ -27,8 +27,11 @@ for w in 50 60 70 80; do
  python3 -u roles/pools.py "$w:42"
  if [ "$w" != 50 ];then python3 -u roles/replay.py "$w:42";fi
 done
-python3 -u roles/audit.py 70:42 80:42
-python3 -u roles/tiny.py primary
-python3 -u roles/explain.py
-python3 -u roles/tiny.py time
-python3 -u roles/bench.py 256 2 70 80
+python3 -u roles/audit.py 70:42 80:42 | tee work/roles/audit2.log
+python3 -u roles/tiny.py primary | tee work/roles/tiny2.log
+python3 -u roles/explain.py | tee work/roles/explain2.log
+python3 -u roles/stability.py | tee work/roles/stability2.log
+python3 -u roles/tiny.py time | tee work/roles/time2.log
+python3 -u roles/bench.py 256 2 70 80 | tee work/roles/main2.log
+python3 roles/summary.py work/roles > work/roles/metrics.md
+python3 -u roles/locked.py | tee work/roles/lock2.log
