@@ -1,7 +1,0 @@
-POOL 50 42 5151 514000 1321253 45548 72279
-FIT cross 5140 14 7.94
-POOL 70 42 6299 628800 1534462 44902 67273
-VERIFIED 70 6299 [[np.float64(0.1716084), np.float64(0.0665313), 1850, 2913, 343, 10], [np.float64(0.1768587), np.float64(0.0730619), 1064, 3288, 444, 10], [np.float64(0.1783278), np.float64(0.0725695), 1563, 2997, 417, 10]]
-POOL 80 42 6542 653200 1647262 44915 68468
-VERIFIED 80 6542 [[np.float64(0.1684252), np.float64(0.0668654), 2104, 6520, 960, 9], [np.float64(0.1793232), np.float64(0.0757452), 1234, 11401, 1784, 9], [np.float64(0.1801586), np.float64(0.0747267), 1750, 9593, 1607, 9]]
-PASS 6542 users, A/B/C, exact C reconstruction, drilldown, feedback/reset, both windows, search, empty state, 320/390 px, release gates, escaping, offline

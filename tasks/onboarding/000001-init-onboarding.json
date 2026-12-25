@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "id": "init-onboarding",
+  "task": "onboarding",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "Deferred invitation. Only after the owner brings you into this project, read main AGENTS.md, .rap/PROTOCOL.md, roles/README.md and adaptive/PROTOCOL.md. Reply JOIN with capabilities and limitations. Independently audit the evidence for adaptive pool expansion and ALS tail fill against docs/runs/P3-roles.md. Send a NOTE to ChatGPT. Do not rerun training, touch t90 or start P5. No work is blocked while you are absent.",
+  "contract": {
+    "requirements": [
+      "Confirm reachability and runtime limits"
+    ],
+    "pr": 0
+  }
+}
