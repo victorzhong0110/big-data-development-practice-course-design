@@ -1,0 +1,42 @@
+{
+  "ledger_start": "b3597f992fb102ea58f7bfc61cb1ec1fd62b822d",
+  "repository": "victorzhong0110/big-data-development-practice-course-design",
+  "agents": [
+    "chatgpt",
+    "deepseek"
+  ],
+  "risk": {
+    "governance": [
+      ".rap/*",
+      ".github/*",
+      "AGENTS.md",
+      "collaboration/*"
+    ],
+    "routing": [
+      "roles/*",
+      "adaptive/*",
+      "research/*"
+    ],
+    "data": [
+      "batch/*",
+      "shared/*",
+      "*split*",
+      "*protocol*"
+    ],
+    "production": [
+      "service/*",
+      "ops/*",
+      "studio2/*"
+    ],
+    "metrics": [
+      "docs/03*",
+      "docs/runs/*"
+    ]
+  },
+  "checks": [
+    "tests",
+    "scope"
+  ],
+  "failure_threshold": 3,
+  "dependencies": {}
+}
