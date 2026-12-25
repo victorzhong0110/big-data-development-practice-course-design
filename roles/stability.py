@@ -33,6 +33,13 @@ if __name__ == "__main__":
             )
         for f in ("n", "r"):
             z = d[f][u, initial]
+            print(
+                "FIXED",
+                w,
+                f,
+                round(z.mean(), 7),
+                delta(z - d[f][:, ACTIONS.index("B")]),
+            )
             diff = d[f][u, refit] - z
             print(
                 "TRANSFER",

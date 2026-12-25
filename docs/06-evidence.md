@@ -71,3 +71,7 @@
 ## 条件检索与真实请求成本 · 2026-12-25
 
 [方法及消融](runs/P3-adaptive.md) · [论文和实现比较](../adaptive/PROTOCOL.md) · [逐窗聚合日志](runs/P3-adaptive.txt) · [复现命令](../adaptive/run.sh) · [边界测试](../adaptive/test_paths.py)。全量双开发窗评估，计时独立抽样。另附同名额历史分层、种子敏感性与补尾失败结果。
+
+## 动态通道职责与名额 · 2026-12-26
+
+[探索起点、进展和停止理由](runs/P3-roles.md) · [阅读笔记](../roles/README.md) · [三种子摘录](../roles/first.tsv) · [复测质量与 CPU](runs/P3-roles-metrics.md) · [聚合证据](runs/P3-roles.txt) · [测试](../roles/test_roles.py)。计时对照已修正无效项选前百的额外开销，旧实验的成本节省比例不可直接用于优化后的实现。
