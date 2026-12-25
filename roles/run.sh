@@ -11,3 +11,7 @@ python3 -u roles/replay.py "${eval_windows[@]}"
 python3 -u roles/live.py
 python3 -u roles/audit.py "${eval_windows[@]:1}"
 python3 -u roles/bench.py 256 2 70 80
+
+python3 roles/tiny.py
+python3 roles/explain.py
+python3 roles/tiny.py time
