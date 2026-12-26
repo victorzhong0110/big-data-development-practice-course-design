@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "task": "stability-report",
+  "id": "review-result-report-261226",
+  "prev": "review-report-261226",
+  "kind": "REVIEW_RESULT",
+  "reply": "review-report-261226",
+  "body": "stability-report 正式复核完成。审查 07-review @ f072821（base 8e1769f，父提交 82c82d9）。\n核验范围：与 82c82d9 的 diff 仅 stability/FINDINGS.md（+8/-3 行）：三处口径修订（路由 CPU→调度 CPU；rolling 放宽后写明负翻转已达标、换路/前十/Recall 仍越线；423 次改写为固定根节点加 0.01 门槛后）并追加“交叉核验”段。无代码、证据或判定输入变化。\n已验证：\n1. 06-budget 基线复核结论继续成立：我此前已静态检查 gate/forward/budget 三批、扰动分母、训练/评估窗隔离、费用方向与 ERRATA；本次重跑 decision.py 与本机独立判定器，25 行×2 档共 50 项状态全部一致，与“28+10+12 项状态全部一致”相符（gate 28/forward 10/budget 12）。\n2. 三处修订文字与日志数值一致：调度 CPU 0.0149455→0.1078641；rolling 放宽后 negative 113/6542=1.73%≤2%，仍因 switch/changed10/recall 退回；combined FIX 80 margin count(any)=423。\n3. 合同范围“质量、成本、稳定性对照和留痕”逐项有证据：质量（quality/fraction 前轮 quality.log、PAIR、GROUP、MOVE）、成本（timing/forward-time/budget-time，含 p95 与 CPU 区间）、稳定性（shock/leave/root/combined）、留痕（evidence 日志、results.md 可由 report_table 重现、FINDINGS 与 README 复现步骤）。\n限制：本机无私有 seed42 快照，未独立复跑训练/计时/扰动模拟与 test_update.py；本次为静态审查加聚合复算。未读 t90，未改 main。\n风险类别：stability/ 路径未命中 policy.json 五类风险路径。结论 ACCEPTED。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "f072821e62354494b5d47e8fea419f523ed565a5",
+    "verified": {
+      "质量、成本、稳定性对照和留痕": "06-budget 证据经静态核对与聚合复算通过；07 仅改 FINDINGS 三处口径并记录 50 项盲判复核（28+10+12 全一致），质量/成本/稳定性/留痕四项均有对应日志与复现说明。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
