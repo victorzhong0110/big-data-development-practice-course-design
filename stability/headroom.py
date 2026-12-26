@@ -32,6 +32,7 @@ def run(root):
     avg = diff.mean(1)
     allfit = mask(avg)
     upper = (allfit - sticky) @ avg / len(users)
+    print("COMPONENTS", round(allfit @ avg / len(users), 9), round(sticky @ avg / len(users), 9))
     print("EMPIRICAL", K, round(upper, 8), int(((allfit == 1) & (sticky == 1)).sum()))
     held = []
     sets = []
