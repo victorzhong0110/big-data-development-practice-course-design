@@ -1,10 +1,10 @@
 # 独立复核记录 · 固定配额分配、方向与噪声（allocation-audit）
 
-对象：`stability/10-allocation` / `11-noise` / `12-report` @ `795eff9f22521304ad9d1a22bf8f28327a573b20`（base `927bf05c83db3d43fd2274d87f0424eddba5922c`，三次提交 `18300f9`、`ffbdb97`、`795eff9`）。分支 `stability/deepseek-allocation` 基于 `795eff9`，只新增独立文件（`stability/independent.py`、`stability/verdicts/`、`stability/test_deepseek_allocation.py`、本文件），不改已有实验、不改 main、不开 PR、不碰 t90、无用户数据。
+对象：`stability/10-allocation` / `11-noise` / `12-report` @ `795eff9f22521304ad9d1a22bf8f28327a573b20`（base `927bf05c83db3d43fd2274d87f0424eddba5922c`，三次提交 `18300f9`、`ffbdb97`、`795eff9`），以及 `stability/14-overlap` @ `f29a3b677dbe02cad402e0ada99108c7992f4880` 的勘误（`direction.py` 增 `OVERLAP` 打印、`direction-check.log` 与 `ALLOCATION.md` 六处澄清）。分支 `stability/deepseek-allocation` 现基于 `f29a3b6`（变基后历史为 `8e1769f…f29a3b6` + 本次独立复核提交），只新增独立文件（`stability/independent.py`、`stability/verdicts/`、`stability/test_deepseek_allocation.py`、本文件），不改已有实验、不改 main、不开 PR、不碰 t90、无用户数据。
 
 ## 范围
 
-- 独立运行（外接盘，Python 3，标准库）：用 `stability/independent.py`（与 `stability/deepseek-gate` @ `f809f41` 的 G1 修复版实现相同）对 `stability/evidence/allocation.json` 5 行做主线/放宽两档判定，输出 `stability/verdicts/allocation.json`；运行 `python3 stability/test_deepseek_allocation.py`（19 项，含负例与篡改测试），全部通过。
+- 独立运行（外接盘，Python 3，标准库）：用 `stability/independent.py`（与 `stability/deepseek-gate` @ `f809f41` 的 G1 修复版实现相同）对 `stability/evidence/allocation.json` 5 行做主线/放宽两档判定，输出 `stability/verdicts/allocation.json`；运行 `python3 stability/test_deepseek_allocation.py`（20 项，含负例、篡改测试与 14-overlap 勘误核验），全部通过。
 - 静态复核：`ALLOCATION.md`、`allocation.py`、`allocation.sh`、`check_allocation.py`、`direction.py`、`frontier.py`、`measure.py`、`noise.py`、`test_allocation.py`，以及 `evidence/` 下 `allocation.json`、`allocation.log`、`allocation-time.log`、`frontier.log`、`noise.log`、`direction.log`、`measure.log` 全量条目。
 - 未复跑：无私有 seed42 快照、ML32、Spark 或线上环境，`allocation.py` 等脚本依赖 numpy/scikit-learn/scipy（以及 `private-70.npz`/`private-80.npz`），未重跑训练、计时、抽样模拟或 `test_allocation.py`；只做标准库聚合复算、恒等式校验、独立判定与篡改负例。
 
@@ -43,7 +43,7 @@
      4. 回本验收线：在端到端主测（含调度、名单查询、模型推理、采集摊销）相对 Sticky 的 CPU 差 95% 上界 ≤ −5%，或点估计额外节省 ≥ 0.01608 ms/请求（1M 次请求回收 16.08 s 采集成本）；当前点估计 0.001826 ms、区间跨零、端到端反而慢 0.064 ms，三条均未过；达不到就停止该方向并记为负结果。
      5. 若进入下一轮，报告需给出种子的稳定性与区间；本轮 46 个翻转样本、20/26 个 AUC 支持与三组相关均不足以支撑更大投入。
 
-## 发现的报告/留痕问题（非阻断，建议下一版修正）
+## 发现的报告/留痕问题（非阻断，已于 14-overlap 修正，见下文补充复核）
 
 1. `ALLOCATION.md:41` 的"Sticky 在该组为 8 负、16 正"：Sticky 的 8/16 是 SELECT sticky（Sticky 自己按哈希选出的 382 人），不是方向模型的 382 人；`DIFF` 是两个不同 382 集合之差，方向选人与 Sticky 的 overlap 未记录。建议改写并补 overlap。
 2. `ALLOCATION.md:45` 的"cost 两两比较需要替换 69–106 个名额，joint 为 56–70 个"仅覆盖 rep1/2/3 三轮之间；若把 median 作参照，cost 为 42–76、joint 为 41–60。建议写明"三轮之间"或同时列出 median 比较。
@@ -52,10 +52,23 @@
 5. "约 881 万次请求"只除以局部路径节省 0.001826 ms/请求，未计森林拟合+批量构建（159.6+66.5=226.1 ms，折合约 12.4 万次请求，虽量级小）及推理调度开销；端到端主测反而多用 0.064 ms。报告已声明"仅补回采集费用/假设情景"，建议保留该限制并补上合计口径，避免被当作完整回本周期。
 6. 小格式：`allocation.log` 的 `SCREEN` 行不带窗口（`SCREEN sticky ...`），与 `fraction.log` 的 `SCREEN 80 sticky ...` 不一致；本复核按实际格式解析，下游统一解析时需注意。
 
+## 对 14-overlap 勘误的复核（补充）
+
+`f29a3b6` 对上文六处问题的处理逐项核对：
+
+1. **Sticky 指代（原 ①）**：改为“Sticky 在自己选的 382 人中为 8 负、16 正”，并补“两份名单[重合 203 人](evidence/direction-check.log)”。`direction.py` 仅在 `DIR` 满 382 的分支新增一行 `print("OVERLAP", …)`（`mask & base` 计数），`direction-check.log` 的 `DIR 382 8/12`、`DIFF` 12 项、`SUPPORT 22 42`、`FLIP_DIRECTION_AUC 0.573077 0.484615` 与 `direction.log` 逐项相同，仅计时字段（ALLOC/EXTRA/TRAIN/BATCH_MS）属另一批次。`OVERLAP 203` 满足 `0 ≤ 203 ≤ 382`，且两名单同属 727 人候选，并集 `2×382−203 = 561 ≤ 727`。测试新增 `validate_direction_check` 与 `OVERLAP` 越界/并集超界/与 `direction.log` 不一致三个篡改负例。
+2. **REPLACE 范围（原 ②）**：补“若与三轮中位数训练的名单比较，cost 换出 42–76 人、joint 换出 41–60 人”，与 `noise.log` 六条 median 对比一致（已由 `test_noise_invariants` 断言）。
+3. **160/67 ms 来源（原 ③）**：改为“主计时批次另有森林拟合合计约 160 ms 和一次批量名单构建约 67 ms（其他诊断批次另计）”，与 `allocation-time.log` 的 `TRAIN 159.5973`、`BATCH_MS 66.544` 一致（四舍五入 160/67）。
+4. **无区间（原 ④）**：方向句补“翻转 AUC 只报点估计，未估计其区间”；回本段补“旧全窗计时未保留对 Sticky 的逐人差值区间，不能做显著性推断”。
+5. **回本合计口径（原 ⑤）**：补“若在假设情景中另计主测约 226 ms 的建模和批量开销，按同一局部点估计还需要约 12.4 万次请求”。核算：`159.5973+66.544 = 226.1413 ms`，`226.1413 / 0.00182586 = 123,856` 次 ≈ 12.4 万次。
+6. **SCREEN 行（原 ⑥）**：补“旧 SCREEN 行省略了唯一的 t80 窗口编号”。
+
+勘误只改 `ALLOCATION.md`、`direction.py`、新增 `direction-check.log`；`allocation.json`、`allocation.log`、`allocation-time.log`、`frontier.log`、`noise.log`、`direction.log`、`measure.log` 未变，原 19 项断言仍全部成立。`13-work-plan` 的 `WORK-PLAN.md` 是下一实验设计，不在本次固定配额契约内，未作判定。
+
 ## 无法复核之处
 
 - 逐用户结果、hash 分桶、名单内容、森林拟合/预测、20×100 次 bootstrap 抽样、原始计时样本（主测 6542×5、t70/t80 两路径 895×2×3 与 727×2×3）、`random` 的抽样分布（日志里是精确期望与超几何分位，不是实际随机抽取）均无法从公开聚合日志重放。
-- 方向选人 382 集合与 Sticky 的重叠数未记录，方向模型各配额也没有完整服务成本；AUC 支持子集（405 人、46 人）与 t70 支持 22/42 只能在日志中读到计数，无法重建个体归属。
+- 方向选人 382 集合与 Sticky 的重叠数现由 `direction-check.log` 记录为 203（该重算是唯一来源，仍无法从聚合日志重建两份名单）；方向模型各配额也没有完整服务成本；AUC 支持子集（405 人、46 人）与 t70 支持 22/42 只能在日志中读到计数，无法重建个体归属。
 - 计时不可重放；5 个实验脚本独立运行，不同批次（TRAIN/BATCH/ALLOC 时间不同）不能精确相减；报告引用的 160/67 ms 只对应 allocation-time.log。
 - 结论只适用开发窗 t80 的离线条件（已知评估资格、冻结策略、固定名单）；报告已声明不能外推到未定义用户集合的在线服务、新请求/变组、并发/网络/漂移、t90/P5，也不能外推为底层 ALS 的重训周期。
 - `test_allocation.py` 的 2 项单测与 Ruff/bash 检查未在本机执行（缺 numpy/scipy 与私有快照）；静态阅读 `score_order`：risk 取预测风险最低、cost 取预测节省最高、joint 取 `rank(cost)−rank(risk)` 最高、相同分数按 `bucket(u,42)` 升序，边界 `n` 非法抛 `ValueError`，与报告描述一致。

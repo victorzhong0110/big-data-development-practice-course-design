@@ -295,6 +295,35 @@ def parse_direction(text=None):
 
 
 @functools.lru_cache(maxsize=None)
+def parse_direction_check(text=None):
+    """Parse the 14-overlap re-run that additionally prints the list OVERLAP."""
+    text = _read("direction-check.log") if text is None else text
+    support, flip, dirs, diff, overlap = None, None, {}, None, None
+    for line in text.splitlines():
+        t = line.split()
+        if not t:
+            continue
+        if t[0] == "SUPPORT":
+            support = (int(t[1]), int(t[2]))
+        elif t[0] == "FLIP_DIRECTION_AUC":
+            flip = (float(t[1]), float(t[2]))
+        elif t[0] == "DIR":
+            dirs[int(t[1])] = dict(
+                neg=float(t[2]),
+                pos=float(t[3]),
+                ndcg=float(t[4]),
+                recall=float(t[5]),
+            )
+        elif t[0] == "DIFF":
+            diff = list(map(float, t[1:]))
+        elif t[0] == "OVERLAP":
+            _require(overlap is None, "duplicate OVERLAP")
+            _require(len(t) == 2, "OVERLAP fields")
+            overlap = int(t[1])
+    return dict(support=support, flip=flip, dirs=dirs, diff=diff, overlap=overlap)
+
+
+@functools.lru_cache(maxsize=None)
 def parse_measure(text=None):
     text = _read("measure.log") if text is None else text
     rows = {}
@@ -563,6 +592,18 @@ def validate_direction(direction, log, points):
     for expected_mean, (mean, lo, hi) in blocks:
         _close(mean, expected_mean, TOL_PAIR)
         _require(lo <= mean <= hi, "diff interval order")
+
+
+def validate_direction_check(check, direction, log):
+    """The 14-overlap re-run must agree with direction.log and bound OVERLAP."""
+    overlap = check["overlap"]
+    _require(overlap is not None, "missing OVERLAP")
+    _require(0 <= overlap <= K, "overlap out of range")
+    # Both 382-name lists are subsets of the same 727-person B->ST cohort, so
+    # their union cannot exceed the cohort (inclusion-exclusion, no hand count).
+    _require(2 * K - overlap <= PART, "overlap union exceeds cohort")
+    for key in ("support", "flip", "dirs", "diff"):
+        _require(check[key] == direction[key], f"direction-check {key} differs")
 
 
 def validate_measure(measure, log):
@@ -854,6 +895,7 @@ class TestNoiseDirectionReport(unittest.TestCase):
         self.time_rows, _ = parse_alloc_time()
         self.noise = parse_noise()
         self.direction = parse_direction()
+        self.direction_check = parse_direction_check()
         self.measure = parse_measure()
         self.report = REPORT.read_text()
         self.norm = self.report.replace("−", "-")
@@ -934,19 +976,58 @@ class TestNoiseDirectionReport(unittest.TestCase):
         for (w, name) in self.rows:
             self.assertNotIn("direction", name)
         self.assertNotIn("direction", set(self.log["screen"]))
+        # 14-overlap errata: the list overlap is printed and bounded; the
+        # direction re-run must reproduce every direction.log quantity.
+        validate_direction_check(self.direction_check, d, self.log)
+        self.assertEqual(self.direction_check["overlap"], 203)
         # report phrases for the direction section
         for phrase in (
-            "选 382 人出现 8 负、12 正，Sticky 在该组为 8 负、16 正。",
+            "选 382 人出现 8 负、12 正，Sticky 在自己选的 382 人中为 8 负、16 正。",
+            f"两份名单[重合 {self.direction_check['overlap']} 人](evidence/direction-check.log)",
             "相对 Sticky 的 NDCG 差 -0.000234 [-0.000653, +0.000154]",
             "翻转方向 AUC 变成 .573",
             "方向模型停在质量诊断，未测完整服务成本，不参加发布筛查。",
         ):
             self.assertIn(phrase, self.norm)
+        self.assertNotIn("Sticky 在该组", self.report)
         # report numbers derive from logs
         self.assertEqual(f"{diff[6]:+.6f}", "-0.000234")
         self.assertEqual(f"{diff[7]:+.6f}", "-0.000653")
         self.assertEqual(f"{diff[8]:+.6f}", "+0.000154")
         self.assertEqual(f"{d['flip'][0]:.3f}"[1:], ".573")
+
+    def test_errata_14_overlap(self):
+        """The six non-blocking issues raised in DEEPSEEK_ALLOCATION.md are
+        addressed in the 14-overlap text; numbers must come from the logs."""
+        c = self.direction_check
+        validate_direction_check(c, self.direction, self.log)
+        self.assertEqual(c["overlap"], 203)
+        # timing caveat: 160/67 ms belong to the allocation-time batch only
+        _, tmeta = parse_alloc_time()
+        train_ms = float(tmeta["TRAIN"][2])
+        batch_ms = float(tmeta["BATCH_MS"][0])
+        self.assertEqual(round(train_ms), 160)
+        self.assertEqual(round(batch_ms), 67)
+        self.assertIn(
+            "主计时批次另有森林拟合合计约 160 ms 和一次批量名单构建约 67 ms（其他诊断批次另计）",
+            self.norm,
+        )
+        # 226 ms combined overhead => about 12.4 wan extra requests at the
+        # local point saving (derived, not copied from the report)
+        save = self.log["versus"]["cost"][12]
+        wan = (train_ms + batch_ms) / save / 1e4
+        self.assertAlmostEqual(wan, 12.4, delta=0.05)
+        self.assertIn(
+            "若在假设情景中另计主测约 226 ms 的建模和批量开销，按同一局部点估计还需要约 12.4 万次请求",
+            self.norm,
+        )
+        for phrase in (
+            "若与三轮中位数训练的名单比较，cost 换出 42–76 人、joint 换出 41–60 人",
+            "翻转 AUC 只报点估计，未估计其区间",
+            "旧全窗计时未保留对 Sticky 的逐人差值区间，不能做显著性推断",
+            "旧 SCREEN 行省略了唯一的 t80 窗口编号",
+        ):
+            self.assertIn(phrase, self.norm)
 
     def test_risk_section_claims(self):
         auc = self.noise["auc"]
@@ -985,6 +1066,7 @@ class TestNegativeCases(unittest.TestCase):
         self.noise = parse_noise()
         self.direction = parse_direction()
         self.measure = parse_measure()
+        self.direction_check = parse_direction_check()
 
     def test_tampered_outcome_rejected(self):
         out = list(self.log["out"][(80, "sticky")])
@@ -1140,6 +1222,19 @@ class TestNegativeCases(unittest.TestCase):
         d3["flip"] = (1.2, 0.484615)
         with self.assertRaises(AssertionError):
             validate_direction(d3, self.log, self.points)
+        c = copy.deepcopy(self.direction_check)
+        validate_direction_check(c, self.direction, self.log)
+        c["overlap"] = K + 1  # more than the 382-name quota
+        with self.assertRaises(AssertionError):
+            validate_direction_check(c, self.direction, self.log)
+        c2 = copy.deepcopy(self.direction_check)
+        c2["overlap"] = 0  # 764 > 727 cohort: union cannot fit, but still <= K?
+        with self.assertRaises(AssertionError):
+            validate_direction_check(c2, self.direction, self.log)
+        c3 = copy.deepcopy(self.direction_check)
+        c3["diff"][6] += 1e-6  # re-run disagrees with direction.log
+        with self.assertRaises(AssertionError):
+            validate_direction_check(c3, self.direction, self.log)
 
     def test_tampered_measure_and_roi_rejected(self):
         m = copy.deepcopy(self.measure)
