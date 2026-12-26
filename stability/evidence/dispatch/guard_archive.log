@@ -1,0 +1,6 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.076s
+
+OK
+ValueError: ordered list mismatch A B C

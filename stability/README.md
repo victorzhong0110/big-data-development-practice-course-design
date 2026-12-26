@@ -37,3 +37,6 @@
 
 
 [全库精确前百项选择与并发复测](SELECT.md) · 21-select 算法与边界，22-empty 空榜与环境留痕，23-load 全窗与并发。
+
+
+[四种选择策略](DISPATCH.md) · [测前计划](DISPATCH-PLAN.md) · [统一引擎影子核对与训练扰动](BRIDGE.md)。24-dispatch、25-bridge、26-paired、27-archive 依次保留方案、实现、性能与历史版本验证。
