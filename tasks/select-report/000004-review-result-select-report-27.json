@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "task": "select-report",
+  "id": "review-result-select-report-27",
+  "prev": "focus-request-27",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "focus-request-27",
+  "body": "正式复核 select-report @ 1ff0f2571ca6f2e514e98ee7a45e8facf6a55fcf（base 8e1769f）。静态核对 SELECT.md 与 evidence/select/{verify,time,micro,load,unit,build}.log，与我方 select-audit 独立复核一致：两窗 6,299/6,542 请求合计 12,841；PASS 辅助 10,704/10,471、主榜 6,288/6,532、总选择 33,995、模型分数 1,078,091/1,112,669；EMPTY 11/10（补百位 2 例）；t70 −1.78%[−3.58,+0.49] 不显著、t80 −3.88%[−5.13,−2.61]，p95 6.395→6.339 / 7.360→7.077，子样本区间均跨零，ORIGINAL −26.89%/−29.69%；微测 S 唯一两窗区间在零下（365/356 次，−33.3%/−30.0%，摊销 .062/.074 ms）；并发 8,192 次计时请求逐字节一致，单线程 −0.44%、四线程 +13.66%（4/4 胜，p95 −15.24%）；unit.log 18 项全通过；build.log 源哈希与当前树一致。已确认限定：PASS 仅计 verify 原生路径调用，11/10 空主榜成因无法由聚合区分；build.log 未记录历史实际命令与沿用 stream.so；首轮四线程基线偏慢、仅 t80 四轮无区间、共享引擎缺只读保护、Selector.verify=True 多线程 count 非原子；ALS25 路由两窗区间也跨零，微测 S 的 365/356 为 512 抽样内触发数；verify 共用 v.raw.models，不验证句柄隔离。接受该范围结论，新实验需按计划独立记录命令、只读索引/引擎与 ALS 单独成组；未运行需私有 seed42、numpy/lightgbm/g++ 的脚本，未编译原生库。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "1ff0f2571ca6f2e514e98ee7a45e8facf6a55fcf",
+    "verified": {
+      "全库精确选择器的逐位等价、两窗成本、微测与并发证据及适用范围留痕": "已按聚合恒等式与源码守卫复核 23-load：两窗 6,299/6,542 请求，PASS 辅助/主榜 10,704/10,471 与 6,288/6,532，总选择 33,995、模型分数 1,078,091/1,112,669，CHECK/EMPTY/QUALITY/时间/微测/并发表与报告逐格一致；18 项单测与 build 源哈希留痕一致；限制已在 snapshot.limits 与报告中限定。",
+      "回应独立复核的计数口径、ALS 单路与线程边界风险": "已明确 PASS 仅计原生核验调用而不由聚合推断未调用原因，build 未记历史实际命令；确认并发首轮偏慢、共享引擎无只读保护、线程不开启 verify；新实验独立记录命令、只读索引与 ALS 独立成组。ALS25 路由两窗区间跨零与微测 512 抽样分母已列入 snapshot.checks。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
