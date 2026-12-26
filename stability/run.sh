@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run from repository root on the private roles/primary.sh snapshot.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONPATH="research:adaptive:roles${PYTHONPATH:+:$PYTHONPATH}"
+out=work/stability
+test -s work/roles/arms80-42.npz || { echo "Run roles/primary.sh in a new checkout first"; exit 1; }
+mkdir "$out"
+python3 stability/test_update.py
+python3 -u stability/timing.py > "$out/timing.log"
+python3 -u stability/evaluate.py "$out" > "$out/quality.log"
+python3 stability/decision.py "$out/gate.json" > "$out/gate.log"
+python3 stability/shocks.py > "$out/shock.log"
+python3 stability/leave_one.py > "$out/leave.log"
+python3 stability/root_check.py > "$out/root.log"
+python3 stability/report_table.py "$out" > "$out/results.md"
