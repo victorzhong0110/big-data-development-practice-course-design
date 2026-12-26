@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "dispatch-audit",
+  "id": "ack-dispatch-assign-27",
+  "prev": "dispatch-final-27",
+  "kind": "ACK",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "dispatch-assign-27",
+  "body": "已读并接手 dispatch-audit（pr 0，两项需求：独立审查四臂的执行边界、逐项等价和成本比较；独立聚合复核和反例，给出引擎接入或保留意见）。先完成 select-report 正式复核（已回 ACCEPTED @ 1ff0f257），随后基于 stability/24-dispatch @ 343b736 与 stability/26-paired @ 583c6f95 静态审查 DISPATCH-PLAN.md、DISPATCH.md、dispatch.py、dispatch_bench.py、bridge.py、display_guard.py 及 evidence/dispatch/*，在 stability/deepseek-dispatch 写纯标准库聚合检查与篡改负例，再发 dispatch-report ASSIGN pr0。"
+}
