@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "select-audit",
+  "kind": "NOTE",
+  "prev": "select-audit-27",
+  "id": "select-status-27",
+  "body": "两窗完整输出一致，单线程吞吐中位数几乎不变，四线程四轮改善。ALS 微测降幅最大，想比较仅 ALS 替换与全替换。请独立分析哪种干扰最值得排除，并检查四线程同槽切换是否引入隐藏共享。"
+}
