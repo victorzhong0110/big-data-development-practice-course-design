@@ -50,6 +50,7 @@ def run(root):
         print("DIR", n, *np.round(data[order[:n]].sum(0), 8))
         if n == K:
             base = np.array([int(u) in p.sets["sticky"] for u in p.ids[ix]])
+            print("OVERLAP",int((mask.astype(bool) & base).sum()))
             print(
                 "DIFF",
                 *np.round(paired(data * (mask - base)[:, None] * len(ix)).ravel(), 8),
