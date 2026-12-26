@@ -1,0 +1,89 @@
+[
+  {
+    "window": 80,
+    "name": "locked",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no_switch (0 users switched; no change is not released)",
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no_switch (0 users switched; no change is not released)",
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "rolling",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_quality: recall mean -0.005883602431386395 < -0.002",
+      "reject_protection: switch rate 3784/6542 = 57.84% > 15.00%",
+      "reject_protection: changed10 rate 3503/6542 = 53.55% > 10.00%",
+      "reject_protection: negative rate 113/6542 = 1.73% > 1.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_quality: recall mean -0.005883602431386395 < -0.002",
+        "reject_protection: switch rate 3784/6542 = 57.84% > 30.00%",
+        "reject_protection: changed10 rate 3503/6542 = 53.55% > 20.00%"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "rolling_margin",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: changed10 rate 868/6542 = 13.27% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "gain: ndcg lower 0.00023332733500735218 > 0",
+        "gain: cpu upper -0.069629 <= -0.05",
+        "review: passes this screen line; worth follow-up only, no automatic deployment"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "fixed",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_quality: recall mean -0.004278422735614392 < -0.002",
+      "reject_protection: switch rate 3793/6542 = 57.98% > 15.00%",
+      "reject_protection: changed10 rate 3480/6542 = 53.19% > 10.00%",
+      "reject_protection: negative rate 119/6542 = 1.82% > 1.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_quality: recall mean -0.004278422735614392 < -0.002",
+        "reject_protection: switch rate 3793/6542 = 57.98% > 30.00%",
+        "reject_protection: changed10 rate 3480/6542 = 53.19% > 20.00%"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "fixed_margin",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_quality: recall mean -0.002041982002584703 < -0.002",
+      "reject_protection: switch rate 1767/6542 = 27.01% > 15.00%",
+      "reject_protection: changed10 rate 1767/6542 = 27.01% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_quality: recall mean -0.002041982002584703 < -0.002",
+        "reject_protection: changed10 rate 1767/6542 = 27.01% > 20.00%"
+      ]
+    }
+  }
+]

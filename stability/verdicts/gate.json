@@ -1,0 +1,215 @@
+[
+  {
+    "window": 70,
+    "name": "locked",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no_switch (0 users switched; no change is not released)",
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no_switch (0 users switched; no change is not released)",
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 70,
+    "name": "refit",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: switch rate 1386/6299 = 22.00% > 15.00%",
+      "reject_protection: changed10 rate 1385/6299 = 21.99% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_protection: changed10 rate 1385/6299 = 21.99% > 20.00%"
+      ]
+    }
+  },
+  {
+    "window": 70,
+    "name": "fee",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: switch rate 1082/6299 = 17.18% > 15.00%",
+      "reject_protection: changed10 rate 1081/6299 = 17.16% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 70,
+    "name": "head",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 70,
+    "name": "vote",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no_switch (0 users switched; no change is not released)",
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no_switch (0 users switched; no change is not released)",
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 70,
+    "name": "margin",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "locked",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no_switch (0 users switched; no change is not released)",
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no_switch (0 users switched; no change is not released)",
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "refit",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: switch rate 1394/6542 = 21.31% > 15.00%",
+      "reject_protection: changed10 rate 1392/6542 = 21.28% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_protection: changed10 rate 1392/6542 = 21.28% > 20.00%"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "fee",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: switch rate 1155/6542 = 17.66% > 15.00%",
+      "reject_protection: changed10 rate 1153/6542 = 17.62% > 10.00%"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "head",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "vote",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_protection: p95_ratio 1.0721342484303955 > 1.05"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_protection: p95_ratio 1.0721342484303955 > 1.05"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "margin",
+    "verdict": "REVIEW",
+    "reasons": [
+      "gain: ndcg lower 0.00010289655493004655 > 0",
+      "review: passes this screen line; worth follow-up only, no automatic deployment"
+    ],
+    "relaxed": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "gain: ndcg lower 0.00010289655493004655 > 0",
+        "review: passes this screen line; worth follow-up only, no automatic deployment"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "evidence",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "rolling",
+    "verdict": "REJECT",
+    "reasons": [
+      "reject_quality: recall mean -0.005883602431386395 < -0.002",
+      "reject_protection: switch rate 3784/6542 = 57.84% > 15.00%",
+      "reject_protection: changed10 rate 3503/6542 = 53.55% > 10.00%",
+      "reject_protection: negative rate 113/6542 = 1.73% > 1.00%"
+    ],
+    "relaxed": {
+      "verdict": "REJECT",
+      "reasons": [
+        "reject_quality: recall mean -0.005883602431386395 < -0.002",
+        "reject_protection: switch rate 3784/6542 = 57.84% > 30.00%",
+        "reject_protection: changed10 rate 3503/6542 = 53.55% > 20.00%"
+      ]
+    }
+  }
+]
