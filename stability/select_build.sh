@@ -10,3 +10,5 @@ done
 bash stability/select_meta.sh "$SELECT_DIR"
 python3 -u stability/verify_select.py "$SELECT_DIR" > "$SELECT_DIR/verify.log"
 python3 -u stability/time_select.py "$SELECT_DIR" > "$SELECT_DIR/time.log"
+python3 -u stability/select_load.py "$SELECT_DIR" > "$SELECT_DIR/load.log"
+python3 -u stability/select_micro.py "$SELECT_DIR" > "$SELECT_DIR/micro.log"

@@ -34,3 +34,6 @@
 
 
 [固定模型的执行优化](EXACT.md) · 18-components 补充前轮分量，19-stream 实现等价检查，20-exact 汇总全窗结果和短历史复测。
+
+
+[全库精确前百项选择与并发复测](SELECT.md) · 21-select 算法与边界，22-empty 空榜与环境留痕，23-load 全窗与并发。
