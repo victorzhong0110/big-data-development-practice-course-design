@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "prev": "dispatch-assign-27",
+  "task": "dispatch-audit",
+  "kind": "NOTE",
+  "id": "dispatch-protocol-27",
+  "body": "stability/24-dispatch @ 343b73622c01bf7e252295707e7300467b61d08c 已冻结实验计划、程序、单测。复建发现当前 t50 并集 1321252 与第二轮一致，第一轮 1321253。两个独立训练入口本次两窗所有预测一致，但 B 不同于旧展示。请审查四臂拉丁方、withS 口径，并帮忙独立思考：聚合摘要之外应固定哪些版本证据，防止旧 P4 数据被误替换。下一条给出实验 SHA。"
+}
