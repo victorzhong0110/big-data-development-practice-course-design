@@ -9,3 +9,4 @@ g++ -shared -fPIC -O3 -std=c++17 -ffp-contract=off -fno-fast-math stability/stre
 python3 stability/test_exact.py 2>&1 | tee "$EXACT_ROOT/unit.log"
 python3 -u stability/exact_verify.py "$EXACT_ROOT" > "$EXACT_ROOT/verify.log"
 python3 -u stability/exact_time.py "$EXACT_ROOT" > "$EXACT_ROOT/time.log"
+python3 -u stability/short_check.py "$EXACT_ROOT" > "$EXACT_ROOT/short.log"

@@ -31,3 +31,6 @@
 
 
 [工作量实验设计](WORK-PLAN.md) · [计时拆分、固定名额与同名单交叉复核](WORKLOAD.md)。13-work-plan、14-overlap、15-workload、16-cross 依次保存设计、上轮勘误、测量实现和结果。
+
+
+[固定模型的执行优化](EXACT.md) · 18-components 补充前轮分量，19-stream 实现等价检查，20-exact 汇总全窗结果和短历史复测。
