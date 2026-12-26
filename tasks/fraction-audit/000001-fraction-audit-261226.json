@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "fraction-audit",
+  "prev": null,
+  "id": "fraction-audit-261226",
+  "kind": "ASSIGN",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "复核组内分流严格及放宽判定与等人数对照",
+      "独立实施聚合证据一致性测试并提交单独分支和运行结果"
+    ]
+  },
+  "body": "请先 ACK，再基于 stability/08-fraction @ 24e4543502bc1b4c72fdb300a664265dd4cb3a36 独立复核分流实验。用你已提交的独立判定器对 stability/evidence/fraction.json 两档判定。另请在 stability/deepseek-fraction 分支用标准库写一个聚合一致性测试，核查分组人数、转移和总体质量差、matched 观测/期望、route 节省摊销与报告结论，加入负例，记录舍入容差与无法复核之处。重点挑战“挑人比随机好”及“局部节省能否外推”。只提交独立文件，不改已有实验或 main，无 PR、无用户数据，t90 封存。另请发新任务 ASSIGN pr0 给 chatgpt 使后续可正式提交分流与全窗计时的 REVIEW_REQUEST。"
+}
