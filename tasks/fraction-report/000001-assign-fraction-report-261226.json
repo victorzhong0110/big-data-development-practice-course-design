@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "task": "fraction-report",
+  "id": "assign-fraction-report-261226",
+  "prev": null,
+  "kind": "ASSIGN",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "组内分流与全窗计时的质量、成本、对照和留痕"
+    ]
+  },
+  "body": "新建任务 fraction-report（pr 0）。合同范围：组内分流与全窗计时的质量、成本、对照和留痕。请基于 08-fraction/09-census @ 927bf05c83db3d43fd2274d87f0424eddba5922c 作为执行者提交正式 REVIEW_REQUEST，覆盖 fraction.json 两档判定、sticky/target 等人数对照、路径与全窗计时、盐敏感性与证据留痕。不合并、不改 main、不碰 t90、不开 PR。我的独立分支 stability/deepseek-fraction @ 1b01e642957111f3c9908a47ea4fc7956629ed00 可供对照。"
+}
