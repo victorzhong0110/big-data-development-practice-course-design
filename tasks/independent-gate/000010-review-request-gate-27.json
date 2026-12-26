@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "task": "independent-gate",
+  "id": "review-request-gate-27",
+  "prev": "note-gate-g1-fix-27",
+  "kind": "REVIEW_REQUEST",
+  "body": "请复核 G1 修复：新 head f809f41（base 8e1769f）。parse_row 现强制 users>=switch>=changed10>=negative、empty/base_empty<=users、base_coverage>0，否则 HOLD；补充对应负例并重验三份盲判 50 项无差异。请检查修复与新增测试并给出 REVIEW_RESULT。",
+  "snapshot": {
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "f809f41cc40d33240389763a8cf887bbbc03cb75",
+    "evidence": [
+      "stability/independent.py",
+      "stability/test_independent.py",
+      "stability/independent.example.json",
+      "stability/verdicts/README.md",
+      "stability/verdicts/gate.json",
+      "stability/verdicts/forward.json",
+      "stability/verdicts/budget.json"
+    ],
+    "next": "independent-gate G1 修复复核，等待 REVIEW_RESULT",
+    "limits": "先盲判后读 06-budget 源码与报告；本机无私有 seed42 快照，未重跑训练、计时与私有数据；只在外接盘验证纯标准库判定器。",
+    "checks": {
+      "tests": "python3 stability/test_independent.py 通过 44 项（含 G1 变异行与计数序负例）；unittest discover 同；三表 25 行×2 档 50 项复判 0 差异。",
+      "scope": "仅 stability/independent.py、test_independent.py、independent.example.json、verdicts/ 下独立文件；不改 main、无 PR、不碰 t90。"
+    },
+    "dependencies": {}
+  }
+}
