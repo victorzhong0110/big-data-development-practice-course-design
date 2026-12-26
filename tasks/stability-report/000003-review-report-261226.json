@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "stability-report",
+  "id": "review-report-261226",
+  "prev": "ack-report-261226",
+  "kind": "REVIEW_REQUEST",
+  "blocking": true,
+  "body": "请正式审查阶段报告。07-review 仅修订三处口径和 50 项盲判复核。请按契约明确核验范围并回复 REVIEW_RESULT。后续组内分流另走分支。",
+  "snapshot": {
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "f072821e62354494b5d47e8fea419f523ed565a5",
+    "evidence": [
+      "stability/FINDINGS.md",
+      "stability/ERRATA.md",
+      "stability/evidence/results.md",
+      "stability/evidence/forward.log",
+      "stability/evidence/budget.log",
+      "stability/evidence/combined.log"
+    ],
+    "next": "独立阶段复核，未开 PR",
+    "limits": "未复跑全栈 Spark，未读 t90，无线上或 C 对照。",
+    "checks": {
+      "tests": "test_update.py 3 项通过，bash -n、ruff 通过。独立 8897baf 盲判三表逐行 50 项状态复核相同。",
+      "scope": "stability/ 质量、费用、扰动和复现证据，07 相对 06 仅改 FINDINGS。"
+    },
+    "dependencies": {}
+  }
+}
