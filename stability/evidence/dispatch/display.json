@@ -1,0 +1,25 @@
+{
+  "files": {
+    "roles/prices.txt": "50210cba2e7b0eb59ef80dcccec2e03d4c520a915543665b5ac4114a5911ae4a",
+    "work/70/D90.npy": "9dada71f7a485c2b2a4fe41274b235345be9cba5744672fd15a3b401c7b89075",
+    "work/70/Half365.npy": "5566e48cb6527947b5ca3d8130903078f3e27a5b6d753e1c825632ff4db0224c",
+    "work/70/Signed42.npy": "5fb4e45af2282353de3f60d0c8e9b0325a3dcceaa62b9940a2eb9831839b4be8",
+    "work/70/Tags.npy": "eb5fe7f0f581afe6edd10e1382d9896efa39461faef8d122df8db77115b0e430",
+    "work/80/D90.npy": "052e947a44191e0150e9b1d2ba472187180d42b14fdb686c3c58c85ba321149a",
+    "work/80/Half365.npy": "de81a873f3a62d4ea681f7c6a6ee26c6dde4f9c258f33263230aad53abe66458",
+    "work/80/Signed42.npy": "9c130b384fd1a03a1727ba3ec1b9ce44048cec4d7a28259e38de527fc9779c3c",
+    "work/80/Tags.npy": "51605c250292827e4d53383a79c12a01dff520ce893429d365a4198c1e0ced17",
+    "work/ad/full.txt": "8ad3edd378006f772365e56f43a9943c90802e79de4389a69e32382f865832fb",
+    "work/dispatch/cross.txt": "31e5b046b608d61af10a9d9c176a9973117cc7af3f8eaaf296eab87d7f468a34",
+    "work/early/50/D90.npy": "524e78055d573019502ea8b73f9eddf523395c79e8f54c1e66e2243e0790228a",
+    "work/early/50/Half365.npy": "aacc1bae49bb66b704829a6d3abff30864f39871b1d1b5e6329a966cb56b4eda",
+    "work/early/50/Signed42.npy": "810aedeb3915b31b23cc4e82a9c4d53fbeea1e6563dc5419044caade75e1ffdc",
+    "work/early/50/Tags.npy": "a1bac50164d6fc24ecd55ff5455ebca7a9d3e5e5e0a12829f209e29dc9949683"
+  },
+  "schema": 1,
+  "seed": 42,
+  "windows": {
+    "70": "0f92249f8711eb0751734a2b5c8d53884a5e0291e62c1b0f04a4dd611b3dd6d7",
+    "80": "d10376bdaabad4a627337fd8473c153543f1dcc51142cd733bb18d91acbd2fac"
+  }
+}
