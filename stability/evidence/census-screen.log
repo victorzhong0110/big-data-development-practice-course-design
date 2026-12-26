@@ -1,0 +1,4 @@
+CENSUS locked 1.0 ('HOLD', ['unchanged']) ('HOLD', ['unchanged'])
+CENSUS budget 0.987625 ('HOLD', ['no_gain']) ('HOLD', ['no_gain'])
+CENSUS sticky 1.008338 ('REVIEW', ['ndcg']) ('REVIEW', ['ndcg'])
+CENSUS target 0.9987 ('REVIEW', ['ndcg']) ('REVIEW', ['ndcg'])
