@@ -28,7 +28,11 @@ def bench(p, w, size=512, reps=2):
         start = time.perf_counter_ns()
         q = live.e.request(i)
         t0 = time.thread_time_ns()
-        a = p.pick(key, q[4])
+        a = (
+            p.pick_user(key, q[4], live.e.d.uid[i])
+            if hasattr(p, "pick_user")
+            else p.pick(key, q[4])
+        )
         t1 = time.thread_time_ns()
         ids = live.e.d.ids[live.act(q, ACTIONS[a])]
         end = time.thread_time_ns()

@@ -23,3 +23,6 @@
 ## 复测后入口
 
 [实验结论和复现流程](FINDINGS.md) · [两窗对照](evidence/results.md) · [前期可核验范围](ERRATA.md)。分支依次为 stability/00-study、01-plans、02-gate、03-evidence、04-combined、05-forward、06-budget，末分支包含前面全部变更。
+
+
+[组内更新分流与实际计算成本](FRACTION.md) · 07-review 补充历史核验，08-fraction 包含后续分流实验。

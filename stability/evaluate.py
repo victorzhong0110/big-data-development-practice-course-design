@@ -70,7 +70,15 @@ def evaluate(w, p):
     truth = Data(loc(w))
     candidates = candidate_lists(w)
     u = np.arange(len(data["x"]))
-    chosen = {k: np.array([p.pick(k, x) for x in data["x"]]) for k in p.keys}
+    chosen = {
+        k: np.array(
+            [
+                p.pick_user(k, x, uid) if hasattr(p, "pick_user") else p.pick(k, x)
+                for x, uid in zip(data["x"], truth.uid, strict=True)
+            ]
+        )
+        for k in p.keys
+    }
     old = chosen["locked"]
     result = {}
     diffs = []
