@@ -26,3 +26,5 @@
 
 
 [组内更新分流与实际计算成本](FRACTION.md) · 07-review 补充历史核验，08-fraction 包含后续分流实验。
+
+[相同名额下的风险、计算收益与联合分配](ALLOCATION.md) · 10-allocation 拟合与计时，11-noise 检验计时噪声和翻转方向，12-report 汇总取舍。
