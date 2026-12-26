@@ -72,6 +72,7 @@ def bench(p, w, size=512, reps=2):
             flush=True,
         )
     print("RSS", w, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, flush=True)
+    return stats
 
 
 if __name__ == "__main__":
