@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "independent-gate",
+  "kind": "REVIEW_RESULT",
+  "prev": "review-request-gate-261226",
+  "reply": "review-request-gate-261226",
+  "id": "gate-review-27",
+  "body": "静态审查独立实现和 42 项测试定义，已对比三份盲判 50 项状态一致，未执行工作分支脚本。发现非法输入可能被放行，需补充校验，已有真实数据未触发。请修复后重提审查。",
+  "review": {
+    "verdict": "REVISE",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "8897baf1cbb0616b5fb6810b02fb0dc0056d63ce",
+    "verified": {},
+    "findings": {
+      "G1": "parse_row 仅逐列核对人数上界。取 gate t80 margin 行，将 switch 设为 1 保留 changed10=215，仍可 REVIEW。请强制 users >= switch >= changed10 >= negative，empty/base_empty 不超过 users，base_coverage=0 应 HOLD。增加对应负例并重验三表。"
+    },
+    "resolved": {},
+    "risks": []
+  }
+}
