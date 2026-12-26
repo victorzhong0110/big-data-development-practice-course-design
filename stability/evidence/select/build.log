@@ -1,0 +1,8 @@
+g++ (Debian 14.2.0-19) 14.2.0
+x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+3.12.16 2.3.5 4.6.0
+699420d11b3fd80f9857d98f927dfd1c40c528eca6bd6cdda9e64dd1ec6e1734  stability/stream.cpp
+f1fbce62a32d7a95ac434fedad8d4521b631a6cb70d46ff06e55ccc5129c0ae2  stability/select100.cpp
+5316a6c23c35154ee2c7314c94c5bcffa260a2cadcfa4ed15f9543a730d82bfd  work/select/stream.so
+f771ae1dfce2916e17f5e48706974c8e7df0c6e5af1043cddd865f59be66938f  work/select/select100.so
