@@ -40,3 +40,5 @@
 
 
 [四种选择策略](DISPATCH.md) · [测前计划](DISPATCH-PLAN.md) · [统一引擎影子核对与训练扰动](BRIDGE.md)。24-dispatch、25-bridge、26-paired、27-archive 依次保留方案、实现、性能与历史版本验证。
+
+28-replay 追加原批处理与历史页面对照，保留 A/B 列表不一致的拒绝结果。
