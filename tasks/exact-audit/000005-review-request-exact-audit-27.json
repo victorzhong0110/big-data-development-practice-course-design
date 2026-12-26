@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "task": "exact-audit",
+  "id": "review-request-exact-audit-27",
+  "prev": "ack-exact-feedback-27",
+  "kind": "REVIEW_REQUEST",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "blocking": true,
+  "body": "请对 exact-audit 正式复核。分支 stability/deepseek-exact @ 482b0d6e04c59aaf4c1e42712b852ecb7a5dafd2（基于 20-exact e2714b5，base 8e1769f），只新增 3 个独立文件：DEEPSEEK_EXACT.md、independent_exact.py、test_deepseek_exact.py；未改已有实验/路由源码/main、无 PR、未碰 t90/私有数据。核验点：1) python3 stability/test_deepseek_exact.py 23 项通过（含 22 个篡改负例，覆盖日志、报告与构建/源码守卫）；2) 聚合复算：12,841 请求（t70 6,299+t80 6,542）、12,820 有效请求、128,200,000 个比较输出分量=(6288+6532)x10000、临时矩阵 98,150,840,000 字节=98.15GB 十进制/91.41GiB、2,453,771 行与 24,537,710,000 次乘加、最大单请求 122,640,000/101,520,000 字节；并明确“12820 万次分数”是输出分量口径而不是乘加量；3) 两窗路由各合计正确（t70 B2413/ST1715/DS1294/ALS25 877；t80 另 ALS40 1），两窗合计 12,841；QUALITY/分组人数合计与报告表逐格一致；4) p95 降幅 29.16%/26.90%、CPU 降 21.63%[19.95,23.20]/20.71%[19.72,21.69]；子样本单项与组合：t70 -22.72/-0.36/-22.94%，t80 -19.52/-3.25/-20.70%，k=2 两窗区间均跨零；5) 短历史：1,589 请求、四组总耗时与报告句逐字一致，仅 t70 21-50 组区间为正（+3.15%[+0.19,+6.22]），t80 <=20 准备 +8.00%[+2.97,+13.55]，无总耗时组下界>0；6) 静态风险：10,000 宽白名单与跨平台/NumPy 归约顺序、-ffp-contract=off/-fno-fast-math、out 由 Python 清零而 C 不清零、ease 加载期无连续性断言、Lean.local 的 r[:,0] 未初始化、ST 列布局由 ranking 公式推导核对、best/lexsort tie 未改、exact.py 复制 Engine.request 的漂移风险、空请求(11/10)与空榜(10/9)各差 1 人无法定位、unit.log 只留痕 test_exact 4 项而总 13 项；未验证范围见 snapshot limits。",
+  "snapshot": {
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "482b0d6e04c59aaf4c1e42712b852ecb7a5dafd2",
+    "evidence": [
+      "stability/DEEPSEEK_EXACT.md",
+      "stability/independent_exact.py",
+      "stability/test_deepseek_exact.py",
+      "stability/EXACT.md",
+      "stability/stream.cpp",
+      "stability/exact.py",
+      "stability/exact_time.py",
+      "stability/exact_verify.py",
+      "stability/short_check.py",
+      "stability/exact.sh",
+      "stability/evidence/exact/verify.log",
+      "stability/evidence/exact/time.log",
+      "stability/evidence/exact/short.log",
+      "stability/evidence/exact/unit.log",
+      "stability/test_exact.py",
+      "adaptive/ranking.py",
+      "roles/live.py",
+      "adaptive/engine.py"
+    ],
+    "next": "exact-audit 正式复核，等待 REVIEW_RESULT",
+    "limits": "本机无私有 seed42 快照、stream.so 与 numpy/lightgbm/g++ 编译运行环境，未重跑 exact_verify/exact_time/short_check/test_exact；仅聚合日志恒等式、报告数字复算与源码静态检查。verify 只覆盖实际选中的 Sticky 动作与既有 t70/t80，不推断未用动作组合/其他宽度/其他平台；空请求与空榜各差 1 人无法从聚合日志定位；13 项单测中仅 4 项有 unit.log 留痕。",
+    "checks": {
+      "tests": "python3 stability/test_deepseek_exact.py 通过 23 项（含 22 篡改负例）；python3 stability/independent_exact.py 输出聚合摘要且全部校验通过；未运行需私有数据/stream.so 的原脚本。",
+      "scope": "stability/deepseek-exact 基于 20-exact e2714b5 仅新增 3 个独立文件（DEEPSEEK_EXACT.md、independent_exact.py、test_deepseek_exact.py）；未改已有实验、路由源码或 main、无 PR、未碰 t90/私有数据。"
+    },
+    "dependencies": {}
+  }
+}
