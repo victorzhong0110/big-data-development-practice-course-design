@@ -1,0 +1,80 @@
+[
+  {
+    "window": 80,
+    "name": "locked",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no_switch (0 users switched; no change is not released)",
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no_switch (0 users switched; no change is not released)",
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "sticky",
+    "verdict": "REVIEW",
+    "reasons": [
+      "gain: ndcg lower 0.00014820944089102814 > 0",
+      "review: passes this screen line; worth follow-up only, no automatic deployment"
+    ],
+    "relaxed": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "gain: ndcg lower 0.00014820944089102814 > 0",
+        "review: passes this screen line; worth follow-up only, no automatic deployment"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "risk",
+    "verdict": "HOLD",
+    "reasons": [
+      "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+    ],
+    "relaxed": {
+      "verdict": "HOLD",
+      "reasons": [
+        "hold: no positive gain evidence (need ndcg lower > 0, recall lower > 0 or cpu upper <= -0.05)"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "cost",
+    "verdict": "REVIEW",
+    "reasons": [
+      "gain: ndcg lower 0.00031893231488618886 > 0",
+      "review: passes this screen line; worth follow-up only, no automatic deployment"
+    ],
+    "relaxed": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "gain: ndcg lower 0.00031893231488618886 > 0",
+        "review: passes this screen line; worth follow-up only, no automatic deployment"
+      ]
+    }
+  },
+  {
+    "window": 80,
+    "name": "joint",
+    "verdict": "REVIEW",
+    "reasons": [
+      "gain: ndcg lower 0.00010015271484709456 > 0",
+      "review: passes this screen line; worth follow-up only, no automatic deployment"
+    ],
+    "relaxed": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "gain: ndcg lower 0.00010015271484709456 > 0",
+        "review: passes this screen line; worth follow-up only, no automatic deployment"
+      ]
+    }
+  }
+]
