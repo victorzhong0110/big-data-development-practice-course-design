@@ -10,3 +10,4 @@ python3 stability/test_work.py
 python3 -u stability/work_probe.py "$out" > "$out/probe.log"
 python3 -u stability/work_rank.py "$out" > "$out/bench.log"
 python3 -u stability/work_check.py "$out" > "$out/check.log"
+python3 -u stability/work_cross.py "$out" > "$out/cross.log"

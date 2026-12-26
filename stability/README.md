@@ -28,3 +28,6 @@
 [组内更新分流与实际计算成本](FRACTION.md) · 07-review 补充历史核验，08-fraction 包含后续分流实验。
 
 [相同名额下的风险、计算收益与联合分配](ALLOCATION.md) · 10-allocation 拟合与计时，11-noise 检验计时噪声和翻转方向，12-report 汇总取舍。
+
+
+[工作量实验设计](WORK-PLAN.md) · [计时拆分、固定名额与同名单交叉复核](WORKLOAD.md)。13-work-plan、14-overlap、15-workload、16-cross 依次保存设计、上轮勘误、测量实现和结果。
