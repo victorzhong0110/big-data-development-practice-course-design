@@ -157,9 +157,10 @@ class TestProtectionBoundaries(unittest.TestCase):
             "REVIEW",
         )
 
-    def test_coverage_with_zero_base_never_rejects(self):
+    def test_coverage_with_zero_base_holds(self):
         result = independent.judge(base(coverage=0, base_coverage=0))
-        self.assertEqual(result["verdict"], "REVIEW")
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertTrue(verdict(result["reasons"], "base_coverage"))
 
     def test_empty_equal_passes_and_one_more_rejects(self):
         self.assertEqual(independent.judge(base(empty=3, base_empty=3))["verdict"],
@@ -183,14 +184,20 @@ class TestProtectionBoundaries(unittest.TestCase):
         self.assertEqual(at_31["relaxed"]["verdict"], "REJECT")
 
     def test_changed10_rate_main_and_relaxed_boundaries(self):
-        self.assertEqual(independent.judge(base(changed10=100))["verdict"], "REVIEW")
-        at_11 = independent.judge(base(changed10=110))
+        self.assertEqual(
+            independent.judge(base(switch=100, changed10=100))["verdict"], "REVIEW"
+        )
+        at_11 = independent.judge(base(switch=110, changed10=110))
         self.assertEqual(at_11["verdict"], "REJECT")
         self.assertEqual(at_11["relaxed"]["verdict"], "REVIEW")
-        self.assertEqual(independent.judge(base(changed10=200))["relaxed"]["verdict"],
-                         "REVIEW")
-        self.assertEqual(independent.judge(base(changed10=210))["relaxed"]["verdict"],
-                         "REJECT")
+        self.assertEqual(
+            independent.judge(base(switch=250, changed10=200))["relaxed"]["verdict"],
+            "REVIEW",
+        )
+        self.assertEqual(
+            independent.judge(base(switch=260, changed10=210))["relaxed"]["verdict"],
+            "REJECT",
+        )
 
     def test_negative_rate_main_and_relaxed_boundaries(self):
         self.assertEqual(independent.judge(base(negative=10))["verdict"], "REVIEW")
@@ -216,7 +223,7 @@ class TestProtectionBoundaries(unittest.TestCase):
         self.assertEqual(independent.judge(row)["verdict"], "REJECT")
         self.assertEqual(independent.judge(row)["relaxed"]["verdict"], "REVIEW")
         # One negative flip in 7 users is 14.29%, above both the 1% and 2% caps.
-        row = base(users=7, switch=1, changed10=0, negative=1)
+        row = base(users=7, switch=1, changed10=1, negative=1)
         self.assertEqual(independent.judge(row)["verdict"], "REJECT")
         self.assertEqual(independent.judge(row)["relaxed"]["verdict"], "REJECT")
 
@@ -286,9 +293,48 @@ class TestInputValidation(unittest.TestCase):
             dict(negative=-1),
             dict(coverage=-1),
             dict(base_empty=-1),
+            dict(switch=1, changed10=80),
+            dict(changed10=4, negative=5),
+            dict(switch=50, changed10=120),
+            dict(empty=1001),
+            dict(base_empty=1001),
+            dict(base_coverage=0),
+            dict(base_coverage=-1),
         ):
             with self.subTest(changes=changes):
                 self.assertEqual(independent.judge(base(**changes))["verdict"], "HOLD")
+
+    def test_g1_mutated_margin_row_holds(self):
+        row = base(
+            window=80,
+            name="margin",
+            users=6542,
+            switch=1,
+            changed10=215,
+            negative=2,
+            coverage=1342,
+            base_coverage=1341,
+            empty=9,
+            base_empty=9,
+            ndcg=[0.00039477, 0.0001029, 0.00069743],
+            recall=[-0.00038784, -0.00074113, -6.267e-05],
+            cpu=[-0.0233738, -0.0729744, 0.0126263],
+            p95_ratio=1.00041,
+        )
+        result = independent.judge(row)
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual(result["relaxed"]["verdict"], "HOLD")
+        self.assertTrue(verdict(result["reasons"], "missing or invalid input"))
+
+    def test_count_ordering_boundary_accepted(self):
+        row = base(users=1000, switch=8, changed10=5, negative=1)
+        self.assertEqual(independent.judge(row)["verdict"], "REVIEW")
+        self.assertEqual(
+            independent.judge(base(users=1000, switch=0, changed10=0, negative=0))[
+                "verdict"
+            ],
+            "HOLD",
+        )
 
     def test_window_name_and_p95_hold(self):
         for changes in (

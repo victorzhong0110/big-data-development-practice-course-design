@@ -25,8 +25,10 @@ and p95_ratio.
 
 Verdict rules and their precedence (recorded for the independent reviewer):
   1. missing, None, non-numeric, NaN/Infinity, malformed interval, users <= 0,
-     any count above users, negative counts, invalid window/name/p95_ratio ->
-     HOLD. Missing data never passes.
+     any count above users, negative counts, counts not satisfying
+     users >= switch >= changed10 >= negative, empty/base_empty above users,
+     base_coverage <= 0, invalid window/name/p95_ratio -> HOLD. Missing data
+     never passes.
   2. a point estimate violating a quality or protection line -> REJECT:
        quality      ndcg mean < -0.001 or recall mean < -0.002 (the two
                     screening tolerances applied to the point estimate),
@@ -164,12 +166,27 @@ def parse_row(row):
 
     if "users" in parsed and parsed["users"] <= 0:
         problems.append("invalid: users must be a positive integer")
-    elif "users" in parsed and all(field in parsed for field in PER_USER_FIELDS):
-        for field in PER_USER_FIELDS:
-            if parsed[field] > parsed["users"]:
-                problems.append(
-                    f"invalid: {field} {parsed[field]} exceeds users {parsed['users']}"
-                )
+    else:
+        if "users" in parsed:
+            for field in ("empty", "base_empty"):
+                if field in parsed and parsed[field] > parsed["users"]:
+                    problems.append(
+                        f"invalid: {field} {parsed[field]} exceeds users {parsed['users']}"
+                    )
+            if all(field in parsed for field in ("users",) + PER_USER_FIELDS):
+                if not (
+                    parsed["users"]
+                    >= parsed["switch"]
+                    >= parsed["changed10"]
+                    >= parsed["negative"]
+                ):
+                    problems.append(
+                        "invalid: counts must satisfy "
+                        "users >= switch >= changed10 >= negative"
+                    )
+
+    if "base_coverage" in parsed and parsed["base_coverage"] <= 0:
+        problems.append("invalid: base_coverage must be a positive integer")
 
     for field in INTERVAL_FIELDS:
         if field not in row:
