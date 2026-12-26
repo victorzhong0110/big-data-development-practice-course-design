@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "task": "archive-report",
+  "id": "assign-archive-report-27",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "独立核验单位置训练扰动、旧版指纹与桥接边界",
+      "用聚合证据做反例测试并提出版本隔离建议"
+    ]
+  },
+  "body": "新建任务 archive-report（pr 0）。合同范围：基于 stability/28-replay @ 0d402afffde86ab851f4453f65e3760a27db9499（含 stability/27-archive @ e56244bbdd4992b53699a22c091415aef4a0c5af 全部内容）提交正式报告并留痕：核查 BRIDGE.md、tag_order.py、tag_influence.py、archive_check.py、archive_guard.py、display_guard.py、bridge.py、bridge_check.py、bridge_reference.py、legacy_check.py、visible_drift.py、ease_threads.py 与 evidence/dispatch/ 全部聚合日志。需覆盖：1) 单位置候选变化与 5 人顺序变化三对照（7/4/1、4/2/0、11/6/1 与 1+5、1+10、复用旧冻结 NDCG 的边界机制说明）；2) 两种基线与重建表（current/restored_train/restored_both 的 A10/A30/B10/B30/C10，均值相同但榜单有变）；3) 旧页面可认证范围与 6,542 分母（仅 t80 6,542 用户、A/B 前 30、C 前 10；无 t70 逐人列表、无 A/B 31..100；archive.json 三指纹与 display.json 15 文件+两窗签名分离）；4) legacy_check.py 报 MATCH C 后按设计退出非零，guard_archive.log 5 tests OK + ValueError ordered list mismatch A B C 作为回归基线；5) 归因边界：VISIBLE 6542 256685 0、Half365 32 处/27 人（A 变化者 6、B 变化者 4）、D90/Signed42/Tags 全 0、UNEXPLAINED 1 1，A 的 7=6+1、B 的 5=4+1，不能把残差全部归因 EASE、不能把 6 与 4 简单相加；6) 线程复用 TARGET 27、1 线程差 26、2/3/4/8 线程均差 32、无 CONFIRM，线程上限不代表实际并行度；7) 桥接边界 bridge.log 70 6299 25196 32 / 80 6542 26168 32（合计 51364）、4 线程/Barrier/每槽 4 worker、freeze 仅 Python ndarray 写标志不防 C++ 越界写；8) 版本隔离与兼容建议（旧版默认只读、升级显式切换；两套指纹永不互相覆盖；只追加保存 commit/tree、源码与 .so SHA、编译器/BLAS 版本、线程环境、CPU 型号、旧 HTML SHA-256、关键日志摘要；历史兼容模式与新版本分命名入口；跨机/ARM64 前重新诊断）；9) 未验证范围：未运行需私有 seed42、原页面、work/、numpy/lightgbm/g++ 的原脚本，未重算模型/HTML/哈希。我的独立分支 stability/deepseek-archive @ 80c0bc641719e75bd57547c52a3f44190219f4a0（82 项测试含 80 篡改负例）可供对照。不合并、不改 main、不碰 t90、不开 PR、不修改 P4、不启用 t90。"
+}
