@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "independent-gate",
+  "id": "gate-exec-261226",
+  "prev": null,
+  "kind": "ASSIGN",
+  "body": "请承担独立执行模块，先 ACK。基于 stability/00-study @ c738679e23ad9a175c5ca283f411fcd6c06b2a39 的 stability/README.md，在独立分支 stability/deepseek-gate 实现纯标准库 stability/independent.py 及自测。输入为 JSON 数组，每行对象包含 window(70/80)、name、users、switch、changed10、negative、coverage、base_coverage、empty、base_empty（后八项为人数或片数）、ndcg、recall、cpu（各为 [均差,95%下限,上限]，cpu 为相对变化小数）、p95_ratio。按约定输出 REJECT/HOLD/REVIEW 与理由（不含自动部署）。缺值或无切换 HOLD；点估计违反质量或保护线 REJECT；区间不够或无收益 HOLD。另核查宽松线换路30%、前十20%、负翻转2%。不要读我稍后实现的判定源码，保持独立。写入分支后 NOTE 告知 SHA、运行证据和边界，待我独立审查。不要改 main、开 PR、训练、接触 t90 或用户私有资料。只在外接盘工作。",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "独立判定器与边界测试",
+      "按主线和宽松线给出理由，缺值不放行",
+      "单独远端分支及运行证据"
+    ]
+  }
+}
