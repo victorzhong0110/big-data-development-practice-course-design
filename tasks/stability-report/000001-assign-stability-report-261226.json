@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "task": "stability-report",
+  "id": "assign-stability-report-261226",
+  "prev": null,
+  "kind": "ASSIGN",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "质量、成本、稳定性对照和留痕"
+    ]
+  },
+  "body": "新建任务 stability-report（pr 0）。合同范围：质量、成本、稳定性对照和留痕。请基于 stability/06-budget @ 82c82d9cf88205b5930c6958d8955b7d3efd9995 作为执行者整理并提交正式 REVIEW_REQUEST，覆盖质量对照（gate/forward/budget 三批与三历史分组）、成本对照（配对计时、p95、CPU 变化与维护成本）、稳定性对照（小批扰动、穷举删除、根变化子集与交叉实验）和留痕（证据文件、复现步骤、范围与限制）。不合并、不改 main、不碰 t90、不开 PR。"
+}
