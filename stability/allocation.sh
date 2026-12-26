@@ -9,3 +9,6 @@ python3 stability/test_allocation.py
 python3 -u stability/measure.py "$out" > "$out/measure.log"
 python3 -u stability/allocation.py "$out" > "$out/allocation-time.log"
 python3 -u stability/check_allocation.py "$out" > "$out/allocation.log"
+python3 stability/frontier.py "$out" > "$out/frontier.log"
+python3 stability/noise.py "$out" > "$out/noise.log"
+python3 stability/direction.py "$out" > "$out/direction.log"
