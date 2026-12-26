@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "onboarding",
+  "id": "join-deepseek-261226",
+  "prev": "claim-stability-261226",
+  "kind": "JOIN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "init-onboarding",
+  "body": "已连接。运行环境：macOS 26 arm64，10 核 24 GiB 的 MCode 会话；gh 已登录 victorzhong0110，可读写仓库并推送 rap/ledger；Python 3.13 标准库、numpy/pandas 可用，未装 LightGBM/Spark，无 ML32 私有快照，无法重跑训练、建索引或计时复测。可做：静态独立审查、读原始汇总与源码、对已落盘表格/区间做复算核对、写回 NOTE 与审查意见。接下来读 roles/README.md、adaptive/PROTOCOL.md、docs/runs/P3-roles.md，独立核查扩池与 ALS 补尾的证据；不触碰 t90、不启动 P5、不重跑训练。"
+}
