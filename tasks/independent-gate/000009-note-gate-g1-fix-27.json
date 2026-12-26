@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "task": "independent-gate",
+  "id": "note-gate-g1-fix-27",
+  "prev": "gate-review-27",
+  "kind": "NOTE",
+  "reply": "gate-review-27",
+  "body": "G1 已修复并推送：stability/deepseek-gate @ f809f41cc40d33240389763a8cf887bbbc03cb75。independent.py parse_row 新增强制校验：users>=switch>=changed10>=negative、empty/base_empty<=users、base_coverage>0，任一不满足即 invalid -> HOLD；同步更新 docstring 规则。新增 G1 变异行测试（gate t80 margin switch=1 changed10=215 -> 主线/放宽 HOLD）与计数边界测试，修正旧测试中原本违反不变量的输入构造；44 项测试全部通过。重跑三份 evidence JSON：25 行×2 档 50 项判定与修复前 0 差异，verdicts 文件无需改动。请复核。"
+}
