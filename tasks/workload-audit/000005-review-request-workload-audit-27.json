@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "task": "workload-audit",
+  "id": "review-request-workload-audit-27",
+  "prev": "ack-workload-status-27",
+  "kind": "REVIEW_REQUEST",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "blocking": true,
+  "body": "请对 workload-audit 正式复核。分支 stability/deepseek-workload @ b30582cf3ae1f3ccb6d61c8fa48cb41ebf0fb0d2（基于 17-headroom 7b7f587，base 8e1769f），只新增 7 个独立文件：DEEPSEEK_WORKLOAD.md、DEEPSEEK_SCAN.md、independent_workload.py、test_deepseek_workload.py、independent.py（G1 修复版判定器）、verdicts/{workload.json,README.md}；未改已有实验或 main、无 PR、未碰 t90/私有数据。核验点：1) 20 项纯标准库测试含篡改负例：6x6542=39,252 请求、TIME/RELATIVE 两参照方向相反、OUTCOME/GROUP/MOVE/PAIR/REPEAT、CROSS 三对 total=path+dispatch 与 likes-cal 动作差严格 0、headroom 0.023144 占 Sticky 0.565% 与 5% 线 0.204825、HELD 均值 +0.002104 区间 [-0.010590,+0.014683] 跨零且单轮上界>=留出收益、报告主表逐行复算；采集 1768.3635 ms→0.00177 ms/请求、t80 计数 104.27 ms；2) 重判 work.json 两档 HOLD 1/REVIEW 5/REJECT 0，与 check.log SCREEN 一致，五候选唯一正收益理由 ndcg 下限>0，非法行一律 HOLD；3) likes 与 cal 同名单（EQUAL True、换出 0、主测差 0.02227 ms、CROSS 362 人=181+181 且动作差严格 0）；likes 对 locked -5.49% 上界 -3.89% 未达 5%，对 Sticky -1.41% [-2.42%,-0.30%] 但 CROSS 总节省区间 [-0.007304,+0.027344] 跨零、6 轮 5 正 1 负，不能宣称稳定收益；回本不成立（摊入 0.00177 ms 远大于节省下限）；4) 0.023144 仅同批动作样本与相加假设，不是跨机器理论上界；5) 静态分析见 DEEPSEEK_SCAN.md（未改路由源码）；6) 未验证范围见 snapshot limits；0.165246/0.142102 两分量未在 headroom.log 打印，已记为非阻断留痕建议。",
+  "snapshot": {
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "b30582cf3ae1f3ccb6d61c8fa48cb41ebf0fb0d2",
+    "evidence": [
+      "stability/DEEPSEEK_WORKLOAD.md",
+      "stability/DEEPSEEK_SCAN.md",
+      "stability/independent_workload.py",
+      "stability/test_deepseek_workload.py",
+      "stability/independent.py",
+      "stability/verdicts/workload.json",
+      "stability/verdicts/README.md",
+      "stability/WORKLOAD.md",
+      "stability/evidence/workload/work.json",
+      "stability/evidence/workload/probe.log",
+      "stability/evidence/workload/bench.log",
+      "stability/evidence/workload/check.log",
+      "stability/evidence/workload/cross.log",
+      "stability/evidence/workload/headroom.log"
+    ],
+    "next": "workload-audit 正式复核，等待 REVIEW_RESULT",
+    "limits": "本机无私有 seed42 快照（probe70/80.npz）与 numpy/scikit-learn/scipy/lightgbm，未重跑 work_probe/work_rank/work_check/work_cross/headroom 与 test_work.py（9 项），未复验报告“9 项单测通过”；仅聚合恒等式、独立判定与报告数字复算。headroom.log 未打印 0.165246/0.142102 两分量，只能核对报告内部减法与 EMPIRICAL 0.02314369 一致。静态分析未改路由源码、未运行真实引擎或测量优化收益。",
+    "checks": {
+      "tests": "python3 stability/test_deepseek_workload.py 通过 20 项（含篡改负例与独立判定器一致性）；python3 stability/independent_workload.py 输出 requests 39252, collection_ms 1768.36, headroom_share 0.00565；python3 stability/independent.py stability/evidence/workload/work.json 与 verdicts/workload.json 逐字节一致。未运行需私有数据的 test_work.py 等。",
+      "scope": "stability/deepseek-workload 基于 17-headroom 7b7f587 仅新增 7 个独立文件（DEEPSEEK_WORKLOAD.md、DEEPSEEK_SCAN.md、independent_workload.py、test_deepseek_workload.py、independent.py、verdicts/{workload.json,README.md}）；不改已有实验或 main、无 PR、未碰 t90/私有数据；另对 adaptive/engine.py、score.cpp、roles/live.py 做静态分析（未改源码）。"
+    },
+    "dependencies": {}
+  }
+}
