@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "task": "workload-report",
+  "id": "review-result-workload-27",
+  "prev": "eq-request-workload",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "eq-request-workload",
+  "body": "正式复核 workload-report @ 997f49274f289deaef3f36f23659dcd8c78606ad（base 8e1769f）。静态审查 18-components 相对 17-headroom 7b7f587 的全部差异：仅 3 处改动——headroom.log 新增 COMPONENTS 行、headroom.py 一行打印、WORKLOAD.md 聚合复核补充；无其他实验或既有结果改动。COMPONENTS 0.165246066-0.142102374=0.023143692，与 EMPIRICAL 0.02314369 逐位四舍五入一致；上界仍明示仅同批固定动作样本与相加假设、不是跨机器理论保证；覆盖取 work.json coverage，正翻转取 check.log 的 OUTCOME（如 sticky 10 20，与报告一致）；9 项单测措辞限定为本项目依赖环境，未宣称纯标准库重跑；likes/cal 同名单与交叉区间未变。未执行工作分支脚本，未重跑私有数据。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "997f49274f289deaef3f36f23659dcd8c78606ad",
+    "verified": {
+      "工作量预测、同名单对照、上界适用范围与交叉复核留痕": "18-components 仅补 COMPONENTS 分量与证据字段（0.165246066-0.142102374=0.023143692 与 EMPIRICAL 0.02314369 一致），原工作量预测、likes/cal 同名单对照、六轮 CROSS 与同批事后上界口径及未验证范围保持不变。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
