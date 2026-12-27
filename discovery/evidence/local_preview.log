@@ -5,31 +5,32 @@ test_cleanup_and_legacy_error (test_local_preview.Preview.test_cleanup_and_legac
 test_matrix (test_local_preview.Preview.test_matrix) ... JS projections 1408 restores 456
 ok
 test_missing_model (test_local_preview.Preview.test_missing_model) ... ok
+test_real_selector_resolution (test_local_preview.Preview.test_real_selector_resolution) ... ok
 test_snapshot_and_bad_request (test_local_preview.Preview.test_snapshot_and_bad_request) ... ok
 test_unavailable_and_recovery (test_local_preview.Preview.test_unavailable_and_recovery) ... ok
 test_verified_bytes_and_hidden_history (test_local_preview.Preview.test_verified_bytes_and_hidden_history) ... ok
 test_wrong_result_and_missing_title (test_local_preview.Preview.test_wrong_result_and_missing_title) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 1.846s
+Ran 9 tests in 1.309s
 
 OK
 PROJECTIONS 1408 SWAPS 456 EMPTY 192 RANKS 1408
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.002s
+Ran 8 tests in 0.001s
 
 OK
 100 swaps and restores, empty and unavailable passed
 3 Python-rendered fixtures passed
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 0.134s
+Ran 17 tests in 0.145s
 
 OK
 ..
 ----------------------------------------------------------------------
-Ran 2 tests in 0.254s
+Ran 2 tests in 0.261s
 
 OK
 18 local Python modules covered; 28 digests verified

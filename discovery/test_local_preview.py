@@ -63,6 +63,7 @@ class Preview(unittest.TestCase):
                              display_guard=NS(digest=None))):
             self.u = module("unified")
         self.u.checked_index = checked
+        self.real_selectors = self.u.selectors
         self.u.selectors = lambda mode, *args: (mode, None, None)
         self.mods = substitute(dict(unified=self.u, preview=None))
         self.mods.__enter__()
@@ -169,3 +170,29 @@ class Preview(unittest.TestCase):
             self.assertEqual(payload(page(101, [11]))["swap"]["title"], "Film-12")
             self.assertEqual(payload(page(101)), original)
         self.assertEqual(self.events, [])
+
+    def test_real_selector_resolution(self):
+        self.u.selectors = self.real_selectors
+        self.u.digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        self.u.Selector = Mock(side_effect=AssertionError("unexpected native load"))
+        for window in (70, 80):
+            with self.open(window, mode="all") as page:
+                html = page(101, [1, 11])
+                got = payload(html)
+                self.assertEqual(got["execution"], "base-missing-selector")
+                self.assertEqual(got["window"], window)
+                self.assertEqual(got["swap"]["title"], "Film-12")
+                self.assertNotIn("Film-01", html)
+                self.assertNotIn("Film-11", html)
+            with self.open(window) as page:
+                self.assertEqual(payload(page(101, [1,11])),
+                                 dict(got, execution="base"))
+        self.old.assert_not_called()
+        self.assertEqual(self.events, [])
+        (self.root/"select100.so").write_bytes(b"wrong")
+        with self.open(mode="all") as page:
+            self.assertEqual(page(101, [1,11]), "legacy")
+        self.old.assert_called_once_with(101, frozenset({1,11}))
+        self.assertEqual(self.events, ["load:ValueError"])
+        self.assertEqual(self.calls, 4)
+        self.u.Selector.assert_not_called()
