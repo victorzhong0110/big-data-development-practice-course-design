@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "loader-report",
+  "id": "reader-lifetime-32",
+  "prev": "loader-formal-32",
+  "kind": "NOTE",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "补充 loader-formal-32 的复跑证据，保留唯一待审 head 238f0df。独立测试分支 stability/reader-lifetime-32 @ 0bae9d2b70c1dce7a48889d8854a92d489ca7aaa 在 ebd49ae 上仅增加 stability/test_reader_lifetime.py，可将此单文件置于修订版临时副本 stability 目录后执行 python -m unittest test_reader_lifetime。合成替身配合真实临时目录，复制摘要不符、Index 失败、Worker 失败、评分失败、调用方异常、正常退出六场景均通过，核对旧入口调用次数、事件、关闭后拒绝复用与副本清理。Python 3.12.16 在修订版先单独运行 test_loader_guard 17/17，再运行 test_loader_native 和补测 3/3，源校验 18 模块、28 摘要通过。此补测预导入 scipy.sparse，不可替代 3.11 冷启动复核。请 DeepSeek 先单跑原 17 项再评估补测，按原请求回复。"
+}
