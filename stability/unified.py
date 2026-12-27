@@ -1,6 +1,9 @@
 """Offline serving for one pinned research edition. No labels or precomputed lists at inference."""
 
 import ctypes as ct
+from collections import Counter
+from contextlib import contextmanager
+import loader_guard as guard
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -51,7 +54,7 @@ def manifest(w):
     }
 
 
-def verify(w, version, pin):
+def verify(w, version, pin, root=Path(".")):
     if version != VERSION or w not in CUT:
         raise ValueError("unavailable edition or window")
     if (
@@ -62,23 +65,23 @@ def verify(w, version, pin):
         pin.get("default"),
     ) != (VERSION, w, CUT[w], 42, "C"):
         raise ValueError("edition mismatch")
-    if pin.get("files") != {str(p): digest(p) for p in required(w)}:
+    if pin.get("files") != {str(p): digest(root / p) for p in required(w)}:
         raise ValueError("required artifact mismatch")
     if set(pin.get("optional", {})) != {"select100.so"}:
         raise ValueError("incomplete optional manifest")
 
 
-def selectors(mode, expected):
+def selectors(mode, expected, store=STORE):
     if mode == "base":
         return "base", best, compact
     if mode != "all":
         raise ValueError("unknown execution mode")
     try:
-        if digest(STORE / "select100.so") != expected:
+        if digest(store / "select100.so") != expected:
             raise ValueError("selector mismatch")
-        s = Selector(STORE)
     except FileNotFoundError:
         return "base-missing-selector", best, compact
+    s = Selector(store)
     return "all", s.primary, s.aux
 
 
@@ -88,13 +91,14 @@ class Index:
     aux = Engine.aux
     common = Engine.common
 
-    def __init__(self, w, version, pin):
-        verify(w, version, pin)
+    def __init__(self, w, version, pin, root=Path(".")):
+        verify(w, version, pin, root)
+        self.store = root / STORE
         self.w, self.version, self.cut = w, version, CUT[w]
         self.selector_hash = pin["optional"]["select100.so"]
         # Retain the validated model text for independent per-worker boosters.
-        self.model_text = (STORE / "cross.txt").read_text()
-        with np.load(STORE / f"history{w}.npz", allow_pickle=False) as z:
+        self.model_text = (self.store / "cross.txt").read_text()
+        with np.load(self.store / f"history{w}.npz", allow_pickle=False) as z:
             d = self.d = SimpleNamespace(
                 uid=z["uid"],
                 ids=z["ids"],
@@ -105,6 +109,7 @@ class Index:
                 eval=np.arange(len(z["uid"])),
             )
             self.itemx = z["itemx"]
+        guard.history(d, self.itemx)
         self.n = len(d.ids)
         if (
             np.any(np.diff(d.uid) <= 0)
@@ -120,7 +125,7 @@ class Index:
             or d.m.max() >= self.n
         ):
             raise ValueError("invalid history")
-        p = ROOT / str(w)
+        p = root / ROOT / str(w)
 
         def load(name, dtype, shape):
             a = np.load(p / (name + ".npy"), mmap_mode="r", allow_pickle=False)
@@ -131,6 +136,8 @@ class Index:
                 or not a.flags.aligned
             ):
                 raise ValueError("layout: " + name)
+            if a.dtype.kind == "f" and name != "sim":
+                guard.finite(name, a)
             return a
 
         self.ease = load("ease", "f4", (10000, 10000))
@@ -139,8 +146,9 @@ class Index:
         self.sim = load("sim", "f8", (self.n, 100))
         self.user = load("users42", "f4", (len(d.uid), 16))
         self.item = load("items42", "f4", (self.n, 16))
+        guard.neighbors(self.near, self.sim, self.n)
         if (
-            self.near.max() >= self.n
+            len(np.unique(self.pick)) != len(self.pick)
             or self.pick.min() < 0
             or self.pick.max() >= self.n
         ):
@@ -162,6 +170,7 @@ class Index:
             if mat.format != "csr":
                 raise ValueError("CSR required")
             mat.check_format(full_check=True)
+            guard.finite("sparse", mat.data)
             for a, dt in ((mat.indptr, "i4"), (mat.indices, "i4"), (mat.data, "f4")):
                 if (
                     a.dtype != np.dtype(dt)
@@ -171,7 +180,7 @@ class Index:
                     raise ValueError("sparse layout")
                 if mat is not self.prof:
                     self.pointers.append(ptr(a))
-        self.lib = ct.CDLL(str((ROOT / "score.so").resolve()))
+        self.lib = ct.CDLL(str((root / ROOT / "score.so").resolve()))
         self.scan = self.lib.scan
         self.scan.restype = None
         self.scan.argtypes = (
@@ -188,6 +197,7 @@ class Recommendation:
     a: tuple
     b: tuple
     c: tuple
+    routes: tuple = ()
 
     def movies(self, policy="C"):
         if policy not in ("A", "B", "C"):
@@ -198,15 +208,13 @@ class Recommendation:
 class Worker:
     def __init__(self, index, mode="base"):
         self.index = index
-        self.mode, self.primary, self.aux = selectors(mode, index.selector_hash)
-        self.stream = Stream(STORE)
+        self.mode, self.primary, self.aux = selectors(mode, index.selector_hash, index.store)
+        self.stream = Stream(index.store)
+        self.route_counts = Counter()
         self.model = lgb.Booster(model_str=index.model_text)
         if self.model.num_feature() != 14:
             raise ValueError("feature count")
         self.lock = Lock()
-
-    def pick(self, j, z):
-        return self.aux(z)
 
     def recommend(self, uid):
         if not isinstance(uid, (int, np.integer)) or isinstance(uid, (bool, np.bool_)):
@@ -216,10 +224,15 @@ class Worker:
         if i >= len(e.d.uid) or e.d.uid[i] != uid:
             raise KeyError("unknown snapshot user")
         with self.lock:
-            q = request(e, i, self.stream, primary_picker=self.primary)
-            lists = rank_display(e, q, self.pick, self.model)
+            trace = guard.Trace(self.mode)
+            q = request(e, i, self.stream,
+                        primary_picker=lambda z: trace.call("W", self.primary, z))
+            lists = rank_display(e, q, lambda j, z: trace.call("DST"[j], self.aux, z),
+                                 self.model)
+            routes = tuple(trace.paths.items())
+            self.route_counts.update(routes)
         return Recommendation(
-            e.version, e.w, self.mode, *(tuple(map(int, x)) for x in lists)
+            e.version, e.w, self.mode, *(tuple(map(int, x)) for x in lists), routes=routes
         )
 
     def batch(self, uids):
@@ -235,3 +248,57 @@ def open_index(w, version):
         raise ValueError("unavailable edition or window")
     pins = json.loads(Path("stability/evidence/unified/candidate.json").read_text())
     return Index(w, version, pins[str(w)])
+
+
+@contextmanager
+def checked_index(w, version, *, installation, scratch):
+    """Keep all workers inside the context. Installation and scratch are operator inputs."""
+    if type(w) is not int or w not in CUT or version != VERSION:
+        raise ValueError("unavailable edition or window")
+    pin = guard.pinned(w)
+    with guard.stage(installation, scratch, pin, required(w)) as root:
+        yield Index(w, version, pin, root)
+
+
+@contextmanager
+def local_reader(w, version, *, installation, scratch, legacy, record, mode="base"):
+    """Yield a local callable for trusted inputs. Keep the existing reader independent."""
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
+        try:
+            index = stack.enter_context(checked_index(
+                w, version, installation=installation, scratch=scratch))
+            worker = Worker(index, mode)
+        except Exception as exc:
+            # Only the optional research path is inside this exception boundary.
+            stack.close()
+            record("load:" + type(exc).__name__)
+            worker = None
+
+        closed = False
+
+        def read(uid, policy="C"):
+            if closed:
+                raise RuntimeError("closed reader")
+            if policy not in ("A", "B", "C"):
+                raise ValueError("unknown display policy")
+            if type(uid) is not int or not 0 < uid < 2**31:
+                raise ValueError("invalid user")
+            if worker is None:
+                return legacy(uid, policy)
+            try:
+                result = worker.recommend(uid)
+            except Exception as exc:
+                reason = ("unavailable-user" if isinstance(exc, KeyError)
+                          and exc.args == ("unknown snapshot user",)
+                          else "score:" + type(exc).__name__)
+                record(reason)
+                return legacy(uid, policy)
+            return dict(edition=result.edition, window=result.window, execution=result.execution,
+                        policy=policy, movies=result.movies(policy), routes=dict(result.routes))
+        try:
+            yield read
+        finally:
+            closed = True
+            worker = None

@@ -32,7 +32,7 @@ class Selector:
             f.argtypes = [vector(dt, 1), ct.c_int, vector("i4", 1), ct.c_int]
             f.restype = ct.c_int
 
-    def pick(self, z, primary):
+    def pick(self, z, primary, report=False):
         ref = best if primary else compact
         if (
             z.dtype not in self.fns
@@ -41,24 +41,24 @@ class Selector:
             or not z.flags.aligned
             or z.size > 2147483647
         ):
-            return ref(z)
+            return (ref(z), "layout-fallback") if report else ref(z)
         out = np.empty(100, "i4")
         n = self.fns[z.dtype](z, len(z), out, int(primary))
         if n < 0:
-            return ref(z)
+            return (ref(z), "native-fallback") if report else ref(z)
         ids = out[:n]
         if primary:
             ids = ids.astype(np.intp)
         if self.verify:
             self.count[int(primary)] += 1
             equal(ids, ref(z))
-        return ids
+        return (ids, "native") if report else ids
 
-    def primary(self, z):
-        return self.pick(z, True)
+    def primary(self, z, report=False):
+        return self.pick(z, True, report)
 
-    def aux(self, z):
-        return self.pick(z, False)
+    def aux(self, z, report=False):
+        return self.pick(z, False, report)
 
 
 class Run:

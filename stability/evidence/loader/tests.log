@@ -1,0 +1,21 @@
+test_finite (test_loader_guard.Arrays.test_finite) ... ok
+test_history (test_loader_guard.Arrays.test_history) ... ok
+test_neighbors (test_loader_guard.Arrays.test_neighbors) ... ok
+test_actual_routes (test_loader_guard.Calls.test_actual_routes) ... ok
+test_closed_reader (test_loader_guard.Calls.test_closed_reader) ... ok
+test_default_and_degraded (test_loader_guard.Calls.test_default_and_degraded) ... ok
+test_reader_load_failure_and_validation (test_loader_guard.Calls.test_reader_load_failure_and_validation) ... ok
+test_reader_routes_and_legacy_errors (test_loader_guard.Calls.test_reader_routes_and_legacy_errors) ... ok
+test_scoped_index (test_loader_guard.Calls.test_scoped_index) ... ok
+test_selector_missing_vs_loader_failure (test_loader_guard.Calls.test_selector_missing_vs_loader_failure) ... ok
+test_snapshot (test_loader_guard.Calls.test_snapshot) ... ok
+test_missing_and_corrupt (test_loader_guard.Files.test_missing_and_corrupt) ... ok
+test_optional (test_loader_guard.Files.test_optional) ... ok
+test_pinned (test_loader_guard.Files.test_pinned) ... ok
+test_replace_source (test_loader_guard.Files.test_replace_source) ... ok
+test_wrong_root_or_set (test_loader_guard.Files.test_wrong_root_or_set) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.182s
+
+OK
