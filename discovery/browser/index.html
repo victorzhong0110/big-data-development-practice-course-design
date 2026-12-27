@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>试换一部 · MovieLab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#202f29;font:16px/1.55 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:4vh 5vw}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b9c4bb;padding-bottom:15px}
+strong{font:700 22px Georgia,serif}
+small,footer,p{color:#516159;font-size:14px}
+h1{font-size:clamp(28px,5vw,42px);margin:28px 0 4px;letter-spacing:-.04em}
+p{margin:0 0 20px}
+ol{margin:0;padding:0;list-style:none;counter-reset:film}
+li{display:flex;align-items:baseline;gap:18px;padding:8px 0;border-top:1px solid #dcded4;counter-increment:film;overflow-wrap:anywhere}
+li:before{content:counter(film,decimal-leading-zero);font:14px monospace;color:#546c60}
+li:last-child{font-weight:650}
+section{margin:8px 0 22px;background:#dfeadf;padding:20px;border-radius:14px;overflow-wrap:anywhere}
+button{border:none;font:inherit;font-weight:600;background:#184b3b;color:white;border-radius:30px;padding:11px 22px;cursor:pointer}
+button:focus-visible{outline:3px solid #b24d1d;outline-offset:4px}
+button:disabled{background:#55625d;cursor:default}
+#detail{margin:12px 0 0;color:#324e42}
+#badge{color:#86411b;font-weight:600}
+footer{font:12px monospace;overflow-wrap:anywhere}
+</style>
+<main>
+<header><strong>MovieLab</strong><span id="badge"></span></header>
+<h1>今天想看点不一样的？</h1>
+<p>试换榜尾的一部，看看它和过去高分电影有哪些共同点。随时可撤销。</p>
+<ol id="list" aria-label="当前片单"></ol>
+<section>
+<div class="row"><b id="mode" aria-live="polite"></b><button disabled id="toggle">试换一部</button></div>
+<p id="detail" aria-live="polite"></p>
+</section>
+<footer><span id="meta"></span><span>仅本页预览 · 不保存选择</span></footer>
+</main>
+<script type="application/json" id="data">{"demo":true,"edition":"ml32-display-1","window":70,"execution":"base","titles":["沿河慢车","春日邮局","雨停之前","蓝色天台","第八排","周末旅人","岛屿来信","候鸟归来","借来的夏天","街角咖啡馆"],"swap":{"title":"月球邮差","shared":["剧情"],"unfamiliar":["科幻"]}}</script>
+<script>
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('data').textContent);
+const {titles, swap} = data;
+const toggle = byId('toggle');
+byId('badge').textContent = data.demo ? '模拟片单 · 虚构影片' : '只读研究快照';
+byId('meta').textContent = data.edition + ' / t' + data.window + ' / ' + data.execution;
+function show(active) {
+  const films = titles.slice();
+  if (active) films[films.length - 1] = swap.title;
+  byId('list').replaceChildren(...films.map(title => {
+    const item = document.createElement('li');
+    item.textContent = title;
+    return item;
+  }));
+  byId('mode').textContent = active ? '已试换 1 部' : '原片单 C · ' + titles.length + ' 部';
+  toggle.disabled = !swap;
+  toggle.textContent = active ? '撤销试换' : '试换一部';
+  const note = !titles.length ? '当前片单为空。' : '没有同时包含熟悉类型和新类型的候选影片。';
+  byId('detail').textContent = !swap ? note : active ?
+    '《' + swap.title + '》替换了《' + titles.at(-1) + '》。与过去高分片相同的类型有' +
+    swap.shared.join('、') + '。' + swap.unfamiliar.join('、') + '尚未出现在过去的高分片中，可能已经看过。' :
+    '可试换第 ' + titles.length + ' 部《' + titles.at(-1) + '》，其余顺序不变。';
+  toggle.onclick = () => show(!active);
+}
+show(false);
+</script>
+</html>
