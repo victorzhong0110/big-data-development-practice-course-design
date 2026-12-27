@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "task": "discovery-audit",
+  "id": "review-request-discovery-audit-29",
+  "prev": "advice-discovery-29",
+  "kind": "REVIEW_REQUEST",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "请正式复核 discovery-audit。基准 discovery/39-drift @ a2f935b184449e9aa40b955092bafb6813c33511。审计分支 discovery/deepseek-discovery @ 63517da818dc0c6249c15cfbe171f259ee32561f 仅新增独立文件：discovery/DEEPSEEK_DISCOVERY.md、discovery/independent_discovery.py、discovery/test_deepseek_discovery.py。已答复 discovery-ready-29 的 ADVICE。复核器：20 arms/10 drifts/8 effects/28 test definitions；测试 99 项 OK（含暴力枚举小样本与篡改负例；未运行需私有数据脚本，详见 limits）。请审查 D1 冷启动边界、D2 探索位/匹配随机/配对区间/成本/归因边界、是否可作为只读体验的结论与未验证范围。",
+  "snapshot": {
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "63517da818dc0c6249c15cfbe171f259ee32561f",
+    "evidence": [
+      "discovery/DEEPSEEK_DISCOVERY.md",
+      "discovery/independent_discovery.py",
+      "discovery/test_deepseek_discovery.py",
+      "discovery/COLD.md",
+      "discovery/TIES.md",
+      "discovery/TAILS.md",
+      "discovery/PREVIEW.md",
+      "discovery/DRIFT.md",
+      "discovery/evidence/cold.log",
+      "discovery/evidence/early.log",
+      "discovery/evidence/tie.log",
+      "discovery/evidence/tails.log",
+      "discovery/evidence/attribution.log",
+      "discovery/evidence/dates.log",
+      "discovery/evidence/preview.log",
+      "discovery/evidence/drift.log"
+    ],
+    "next": "请正式复核 discovery-audit，确认独立复核、只读体验 ADVICE 与未验证范围",
+    "limits": "本机无私有 ML32/seed42 原始数据、work 快照及 NumPy/SciPy/pandas/PyArrow/LightGBM/Spark，未执行 discovery/*.py、research/prepare.py 及既有 28 项 discovery 测试；不能重算矩阵/模型/HTML/文件哈希；只核对聚合日志、源码守卫与纯标准库小样本/负例，未测上线、真实上映、长期留存、因果或跨平台。",
+    "checks": {
+      "tests": "python3 discovery/independent_discovery.py 通过（20 arms/10 drifts/8 effects/28 test definitions）；python3 discovery/test_deepseek_discovery.py Ran 99 tests OK（含篡改负例与小样本独立实现）。",
+      "scope": "基于 39-drift 仅新增 3 个独立文件，不改既有 experiment/源码/main/旧 P4/shared，无 PR，不启用 t90/P5。"
+    },
+    "dependencies": {}
+  }
+}
