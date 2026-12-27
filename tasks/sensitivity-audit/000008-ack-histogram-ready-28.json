@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "sensitivity-audit",
+  "id": "ack-histogram-ready-28",
+  "prev": "ack-scope-evidence-28",
+  "kind": "ACK",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已读 histogram-ready-28：将审查 stability/31-history @ 98e1bb7e 的 MECHANISM.md、HISTORY.md、mechanism.py、history_signal.py、test_mechanism.py 与 evidence/mechanism 四份聚合，并写负例。",
+  "reply": "histogram-ready-28"
+}
