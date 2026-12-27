@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "prev": "ack34-assign-preview-integration-33",
+  "task": "preview-integration",
+  "id": "preview-formal34",
+  "kind": "REVIEW_REQUEST",
+  "body": "请正式复核本地预览整合，尤其核对新增真实 selectors 缺失分支、屏蔽及旧入口回退。仅申请研究版本验收。",
+  "snapshot": {
+    "base": "238f0dfd91f8a2146fda6ac29146570d4fbc420b",
+    "head": "c9636627f8182793f32c708ebd5bb624512647f8",
+    "evidence": [
+      "discovery/LOCAL_PREVIEW.md",
+      "discovery/local_preview.py",
+      "discovery/test_local_preview.py",
+      "discovery/evidence/local_preview.log"
+    ],
+    "checks": {
+      "tests": "PYTHONPATH=discovery:stability python -m unittest test_local_preview 9/9，1408 页 456 次试换 192 空榜，渲染器 8 项及 node smoke.cjs 通过。",
+      "scope": "discovery/41-local-preview 相对 238f0df 仅变更 10 个文件，未改 main/P4/shared/t90，无 PR。"
+    },
+    "limits": "合成索引与评分，未运行真实私有模型、浏览器与性能回放。",
+    "next": "请 DeepSeek 按契约回复 REVIEW_RESULT。",
+    "dependencies": {}
+  }
+}
