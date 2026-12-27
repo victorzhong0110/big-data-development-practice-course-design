@@ -13,6 +13,7 @@ from pathlib import Path
 import os
 from preview import Session
 
+
 def compare(uid):
     engine = Session(80, "ml32-display-1", Path(os.environ["ML32"]))
     view = engine.request(uid)

@@ -92,13 +92,18 @@ class ColdIndex:
     def append(self, mid, genres):
         if type(mid) is not int or mid <= 0 or mid > 2147483647 or mid in self.ids:
             raise ValueError("invalid or existing id")
-        self.ids = np.append(self.ids, np.int32(mid))
-        self.vec = np.vstack(
+        if not isinstance(genres, (tuple, list)) or any(
+            not isinstance(g, str) for g in genres
+        ):
+            raise ValueError("expected a list of genre names")
+        ids = np.append(self.ids, np.int32(mid))
+        vec = np.vstack(
             [self.vec, self.catalogue.vectors(self.catalogue.encode(genres))]
         )
         # Insert a tie key without reordering any pair of existing movies.
-        key = np.random.default_rng([104, mid]).integers(len(self.ids))
-        self.ties = np.append(self.ties + (self.ties >= key), key)
+        key = np.random.default_rng([104, mid]).integers(len(ids))
+        ties = np.append(self.ties + (self.ties >= key), key)
+        self.ids, self.vec, self.ties = ids, vec, ties
 
     def rank(self, profile, excluded, limit=100, override=None):
         if profile is None or not np.any(profile):

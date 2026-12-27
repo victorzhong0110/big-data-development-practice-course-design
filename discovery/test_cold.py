@@ -51,6 +51,15 @@ class ColdTest(unittest.TestCase):
                 self.index.append(mid, ["C"])
         self.assertEqual(len(self.index.ids), 3)
 
+    def test_malformed_metadata_does_not_reserve_id(self):
+        before = self.index.rank(None, [])
+        for genres in (None, "A|B", [None], [["A"]]):
+            with self.assertRaises(ValueError):
+                self.index.append(500, genres)
+            np.testing.assert_array_equal(self.index.rank(None, []), before)
+        self.index.append(500, [])
+        self.assertEqual(len(self.index.rank(None, [])), 4)
+
     def test_empty(self):
         self.assertEqual(self.index.rank(None, [])[0], 1)
         self.assertEqual(self.index.rank(np.zeros(3), [])[0], 1)
