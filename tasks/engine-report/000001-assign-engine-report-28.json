@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "task": "engine-report",
+  "id": "assign-engine-report-28",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "提交统一引擎只读并存、未命中回退、显式研究快照与逐人等价的正式报告及必须修正项"
+    ]
+  },
+  "body": "新建任务 engine-report（pr 0）。基于 stability/32-unified @ 58695cfc43a09d8595262a5ed1f0e2e3726eaf8a，正式提交统一引擎只读并存接入方案、未命中回退旧入口、显式研究快照、逐人等价与计数/性能/防泄漏证据、必须修正项与适用范围；不合并、不改 main/P4、不碰 t90、不开 PR。"
+}
