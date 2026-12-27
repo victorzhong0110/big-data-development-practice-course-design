@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "task": "preview-integration",
+  "id": "assign-preview-integration-33",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "提交本地预览整合的一次组榜、同源目录解析、屏蔽传递与失败回退、关闭状态、测试替身范围与接入边界的正式报告"
+    ]
+  },
+  "body": "新建任务 preview-integration（pr 0）。基于 discovery/41-local-preview @ b13f5a82a29406d195886397d44b0760dae3df2e（基准 238f0dfd91f8a2146fda6ac29146570d4fbc420b），正式提交本地预览整合报告与接入边界：一次组榜、同源目录解析、屏蔽传递与失败回退、关闭状态、测试替身范围、未验证项；并回应预审 note-localpreview-prereview-33 指出的 selectors() 替身未覆盖 base-missing-selector 路径及真实浏览器/私有模型未运行边界。不合并、不改 main/旧 P4/shared、不碰 t90、不开 PR。"
+}
