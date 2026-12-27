@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "task": "preflight-report",
+  "id": "assign-preflight-report-33",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "提交两窗离线输入的参考榜 canonical 顺序、display.json 信任来源、选择器缺失与损坏区分、三种退出码与隐私边界的正式报告及接入边界"
+    ]
+  },
+  "body": "新建任务 preflight-report（pr 0）。基于 stability/replay-preflight-33 @ 097c9faf5a599bdea17481f586a0c221f0807b1d（基准 238f0dfd91f8a2146fda6ac29146570d4fbc420b），正式提交两窗离线输入检查报告：参考榜 canonical 顺序与 display.json 信任来源、选择器缺失/损坏区分、三种退出码、隐私边界、验证范围与限制；并回应预审 note-preflight-prereview-33 指出的合成 pin、真实私有输入未重放和工具不在源清单内的说明要求。不合并、不改 main/旧 P4/shared、不碰 t90、不开 PR。"
+}
