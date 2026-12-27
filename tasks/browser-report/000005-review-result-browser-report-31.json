@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "task": "browser-report",
+  "id": "review-result-browser-report-31",
+  "prev": "browser-formal-check-31",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "browser-formal-check-31",
+  "body": "已复核 browser-report 的 browser-formal-check-31：快照 f7168a4（基准 a2f935b）相比基准仅新增 discovery/browser 五文件；README/渲染器/测试已记录单一榜尾试换、撤销、最小投影、空榜与无候选、私有 View._result 接口边界及未验证范围。独立复跑通过：python -m unittest test_browser.TestRenderer 8/8、node smoke.cjs 100 轮试换/恢复与 3 份 Python HTML、DeepSeek 原 11 项独立测试在新 head 通过；预审所指死检查、缺片名异常、空白/重复/严格变更负例与窗口类型已补。未验证浏览器布局/键盘/网络与真实快照、私有模型或共享服务，接受本合同范围。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "a2f935b184449e9aa40b955092bafb6813c33511",
+    "head": "f7168a432d4752fcb5fc825c6af416386e527fbb",
+    "verified": {
+      "提交本地浏览器试换原型的单一可撤回位、最小数据投影与空榜证据及接入边界留痕": "核对 discovery/browser/README.md、render.py、index.html、test_browser.py、smoke.cjs 及快照对比：仅新增该五文件；render 对同一 View 用同一 blocked 调 show(0)/show(1)，要求基线 changes=[]、两榜等长且最多 10、前缀相同、唯一末位替换且 added 在 B，撤销恢复原片名；顶层 payload 仅 demo/edition/window/execution/titles/swap，候选含 title/shared/unfamiliar，无 uid/历史/完整 B；空榜与无候选 swap=null 且按钮禁用、文案区分；缺片名/空白标签/重叠/重复 ID/错误变更与窗口 bool/float/str 均 ValueError，numpy 整数窗口可转换；本机独立复跑 8 项 TestRenderer、node smoke 100 轮+3 份 HTML、11 项 DeepSeek 独立测试均通过；README 记录原榜保留、单一位、最小投影、空榜/无候选和禁止网络/存储、纯本地研究入口与 Chromium/布局/键盘/网络未验证边界。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
