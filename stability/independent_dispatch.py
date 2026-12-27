@@ -300,6 +300,35 @@ def check_sources(root, c):
             "bridge denominator check changed")
     require("any(x.flags.writeable for x in arrays)" in bridge_check, "bridge freeze check changed")
     require("equal(x, y[i, y[i] > 0])" in bridge_check, "bridge byte comparison changed")
+    exact = (st / "exact.py").read_text(encoding="utf-8")
+    selector = (st / "selector.py").read_text(encoding="utf-8")
+    engine = (root / "adaptive" / "engine.py").read_text(encoding="utf-8")
+    audit_md = (st / "DEEPSEEK_DISPATCH.md").read_text(encoding="utf-8")
+    require("col = e.inv[like]" in exact and "ok = col >= 0" in exact,
+            "W history map changed")
+    require(exact.count("z = reduce(e.ease, ix, w)") == 1,
+            "unconditional W reduce present")
+    guard_at = exact.find("if ok.any():")
+    reduce_at = exact.find("z = reduce(e.ease, ix, w)")
+    top_at = exact.find("top = best(z)")
+    require(guard_at >= 0 and 0 <= reduce_at and guard_at < reduce_at
+            and guard_at < top_at, "W selection guard changed")
+    require('    else:\n        primary = np.empty(0, "i4")\n'
+            '        signal = np.empty(0, "f4")' in exact,
+            "empty W branch missing")
+    require("from exact import Live, Stream, equal, request, vector" in selector,
+            "selector request source changed")
+    require('Only "all" ever switches this channel' in disp
+            and "if self.e.ease.shape != (10000, 10000):" in disp,
+            "W main channel guard changed")
+    require("col = self.inv[like]" in engine and "if ok.any():" in engine
+            and 'z = np.einsum("i,ij->j", w, self.ease[col[ok]])' in engine,
+            "engine W guard changed")
+    for phrase in ("W 是 EASE 全库主向量", "S 是 Signed ALS",
+                   "不是所有 12,841 个请求都执行 W 选择"):
+        require(phrase in audit_md, f"W/S axis guard missing {phrase}")
+    for bad in ("全库 S 主向量", "所有 12,841 个请求都使用", "都会先计算并选出完整 S 主向量"):
+        require(bad not in audit_md, f"obsolete W/S phrase present: {bad}")
 
 
 def check_plan(st, c, md):
@@ -584,6 +613,7 @@ def audit(root):
         "models": models,
         "display_files": len(display["files"]),
         "arm_counts": {str(w): sarms[w] for w in windows},
+        "w_axis": {"main": "EASE", "aux": "Signed ALS", "guard": "ok.any()"},
     }
 
 

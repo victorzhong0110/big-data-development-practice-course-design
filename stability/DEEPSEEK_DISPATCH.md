@@ -9,7 +9,7 @@
 - 独立聚合脚本与 55 项测试（2 正向 + 53 篡改负例）全部通过，复核结果与 `DISPATCH.md` 表格、百分数、区间、人数、样本计数和决策句一致。
 - 支持报告结论：**全通道（all）两窗对 base 的线程 CPU 配对区间上界均低于零，p95 点估计未恶化，作为下一步集成候选、保留原选择器对照和回退**；不把仅 ALS（als）或动态（dynamic）设为默认。
 - 发现两处**口径表述**需要在下一份文档中限定（不改变已有数值结论，但会影响读者对“全库 S”和“仅 S”的理解）：
-  1. `withS` 由 `routes != "ST"` 定义，实际表示“动作会调用全库 S 辅助选择”的请求；所有请求在 `prepare/request` 中都会先计算并选出完整 S 主向量 W，`ST` 也触发这次主向量计算与 top100 选择。因此报告“ST 只做局部补分，不触发全库 S 选择”只对辅助通道成立，需要加限定。
+  1. `withS` 由 `routes != "ST"` 定义，实际表示“动作会调用全库 S 辅助选择”的请求（S 是 Signed ALS 辅助向量）；`prepare`/`request` 虽被每个请求调用，但 `exact.request` 只在 `ok.any()` 成立（至少一个 r>=4 且已映射到词表的已看条目）时才计算 `z = reduce(e.ease, ix, w)` 并由 `best`/`select.primary` 选 top100，否则 `primary`/`signal` 为空。因此不是所有 12,841 个请求都执行 W 选择，也不能把 W 称作“S 主向量”——**W 是 EASE 全库主向量**（`e.ease` 10,000×10,000）；报告“ST 只做局部补分，不触发全库 S 选择”只对辅助 S 通道成立。
   2. `use_heap` 只被 `Dispatch.pick` 调用（辅助向量）；主向量 W 只有 `all` 通过 `prepare=run.prepare`（绑定 `best=select.primary`）改用堆，`als`/`dynamic`/`base` 的主向量仍用 `engine.best`。因此“仅 ALS 只有 S 使用堆”不包括主向量 W，`dynamic` 的 16384/64/8 规则也不作用于主向量；`dispatch.py` 注释“Only `all` ever switches this channel”与实现一致，但计划文字容易让人误以为 als/dynamic 也覆盖主向量。
 - 另有版本证据与分母方面的确认：旧 `FROZEN` 与新重建 `REFERENCE` 的差恰为 `70-B, 70-C, 80-B, 80-C`；`display.json` 的 15 个文件哈希与 2 个窗口签名结构完整，但快照不含 `work/`，无法在本审查中重新计算 `work/` 文件哈希；`build.log` 中 `.so` 哈希同样只能确认记录格式，不能重算。
 
@@ -23,7 +23,7 @@
 - `als`：`use_heap(mode, channel, z)` 返回 `channel == "S"`；`prepare=request`（主向量仍走原 `best`，**不走堆**）；仅 `Dispatch.pick` 在通道 S 上走 `select.aux`，覆盖 ALS 补尾（`act` 的 `pick(1, aux(q, mask=2)[1])`）、DS 与 B 展开中的 S 通道。
 - `dynamic`：`len(z) < 16384` 返回 `False`；否则 `sample = z[:: len(z) // 64][:64]` 等距探测 64 点，`np.count_nonzero(np.isfinite(sample)) >= 8` 才走堆。该规则只经 `Dispatch.pick` 应用于辅助向量；主向量 W 长度 10000 固定走 `request` 的 `best`，不经过 `use_heap`。
 - 行动边界：`act` 对 `ST` 返回 `self.local(q)`，对 `DS`/`B` 返回 `self.expand(q, a)`，对 `ALS5/15/25/40` 取 `source(a)` 的 `k` 后 `merge(local(q), pick(1, aux(q,mask=2)[1]), k)`，其他动作抛 `ValueError(a)`；`serve` 的顺序是 `prepare → router(q[4], uid[i]) → act → d.ids[...]`。
-- `prepare` 的 `request` 每次都会 `reduce(e.ease, ix, w)`（`Stream` 原生路径，table 宽 10000）并由 `best` 选 top100；`all` 的 `run.prepare` 只把 `best` 绑定为 `select.primary`。`ST` 的 `Live.local(q)` 调 `e.local(q, mask=6 if key=="ST" else 7)`，对 `q[5]` 这一局部候选列表做 `mask=6` 的 `aux` 与排序，不再调用 `Dispatch.pick`；因此 `ST` 相对 `als`/`base` 不经过辅助 S 选择，但它仍先用 `prepare` 选出了主向量。
+- `prepare`（`request`）被每个请求调用，但 `exact.request` 只在 `ok.any()` 成立（`col = e.inv[like]` 至少一项 `>= 0`，`like = seen[r >= 4]`）时才执行 `z = reduce(e.ease, ix, w)`（W=EASE 全库主向量，`Stream` 原生路径，table 宽 10000）并由 `best(z)` 选 top100（`all` 的 `run.prepare` 把 `best` 绑定为 `select.primary`）；`ok.any()` 为假时直接返回空 `primary`/`signal`，不执行 W 选择。`ST` 的 `Live.local(q)` 调 `e.local(q, mask=6 if key=="ST" else 7)`，对 `q[5]` 这一局部候选列表做 `mask=6` 的 `aux` 与排序，不再调用 `Dispatch.pick`；因此 `ST` 相对 `als`/`base` 不经过辅助 S 选择，但进入 `prepare` 且若 `ok.any()` 仍会选 W（`all` 在 ST 上还改用主向量堆）。
 - 条件性回退：`Selector.pick` 在 `z.dtype` 非 `f4/f8`、非 1D、非 C 连续、未对齐、`z.size > 2147483647`，或原生 `top32/top64` 返回 `n < 0` 时，回退到 Python 参考实现（`best` 或 `compact`）；`exact.Stream` 在 `table.shape[1] != 10000` 时回退到 `np.einsum`，形状不合法抛错。`Dispatch.pick` 在 `audit=True` 时每次检查 `equal(ids, compact(z))` 并累计通道切换次数；`dispatch_bench` 的 `audit = Dispatch(v, "dynamic", True)` 用于每窗 512 子样本的逐项复核，正常四臂计时使用 `verify=False` 的共享 `Selector`。
 
 ## 2. 拉丁方、配对与不确定性
@@ -55,12 +55,13 @@
 - 直接以全通道为分母：仅 ALS 多用 1.98% [0.32%, 3.90%] / 2.12% [1.09%, 3.19%]，动态多用 1.96% [0.42%, 3.51%] / 1.81% [0.89%, 2.79%]；动态相对仅 ALS 两窗区间均跨零；512 人子样本全通道相对原方式 −4.82% / −2.90%，另两种策略两窗区间均跨零。
 - 正式请求 `12,841 × 4 = 51,364`（6299+6542=12,841）；每窗预热 32 人；bootstrap 2,000 次；报告中的这些句子均由日志推导后核对存在于 `DISPATCH.md`。
 
-## 4. withS 口径与仅 ALS（需要报告的限定）
+## 4. W/S 命名、withS 口径与仅 ALS（修订后的限定）
 
-- 代码定义：`withS = np.flatnonzero(routes != "ST")`，其中 `routes[i]` 是该用户实际路由到的动作（`ACTIONS[...]`）。两窗结果 4584/4547 与 `n - ST 人数`、`ALS25+DS+B(+ALS40)` 以及 `select/time.log` 的 `ARM` 行一致。
-- 但 `prepare`（`request`）对所有路由（含 ST）都先计算全库 S 主向量 `z = reduce(e.ease, ix, w)` 并 `best(z)`/`select.primary(z)` 选 top100；`ST` 的 `local(q)` 只是对 `q[5]` 这一主向量候选做 `e.local(q, mask=6)` 的局部补分，不调用 `Dispatch.pick` 的辅助 S 通道。非 ST 动作才会在 `act/expand` 里通过 `Dispatch.pick` 调用 `e.aux(q, mask)` 得到全库 S 辅助向量（ALS 补尾、DS、B 以及 ALS40）并做选择。
-- 因此“当前两窗真正使用全库 S 的请求为 4584/4547，含 ALS 补尾、DS 和 B。... ST 只做局部补分，不触发全库 S 选择”应限定为**辅助 S 选择**；若按“读取全 EASE 并选 top100”的字面含义，所有 12,841 个请求都使用全库 S 主向量（且 `all` 在 ST 上也使用主向量堆）。这不改变 withS 人数、区间和“第二窗区间跨零”的数值结论，但会影响“单换 ALS”到底改变了哪些路径的解释：`als` 相对 `base` 只改变辅助 S 选择，不改变主向量 W 的 `best` 选择。
-- 另附：`ST` 在 `als` 与 `base` 间确实执行逻辑相同（两者 `prepare=request`、`local` 相同），实测波动来自噪声；但 `all` 相对 `base` 的 ST 路径还多了主向量 `select.primary` 差异，因此不能把 `all` 的收益只归因于 ST 辅助路径。
+- 命名口径：**W 是 EASE 全库主向量**（`e.ease` 10,000×10,000，`reduce(e.ease, ix, w)` 得到；`dispatch.py` 构造时断言 `e.ease.shape == (10000, 10000)` 并注明 `Only "all" ever switches this channel`）；**S 是 Signed ALS 辅助向量**（`use_heap(..., channel="S")` 对应 `Dispatch.pick` 的 `"DST"[1]` 通道与 `e.aux(q, mask=2)`）。旧稿误把 W 写成“S 主向量”并称所有请求都做 W 选择，在此更正。
+- 执行条件（反例依据）：`exact.request` 先取 `col = e.inv[like]`（`like = seen[r >= 4]`）、`ok = col >= 0`，然后 `if ok.any():` 才计算 `z = reduce(e.ease, ix, w)`、`top = best(z)`、`primary = e.pick[top]`；否则进入 `else` 返回空 `primary`/`signal`（`np.empty(0, "i4")` / `np.empty(0, "f4")`）。`selector.py` 直接从 `exact` 导入 `request`，`dispatch.py` 的 `base/als/dynamic` 用 `request`、`all` 用绑定 `best=select.primary` 的 `run.prepare`，二者都经同一 `if ok.any():` 守卫。因此“所有 12,841 个请求都进入 prepare”成立，但**不是所有 12,841 个请求都执行 W 选择**：空历史或无词表内 r>=4 条目的请求不执行 `reduce(e.ease, ...)` 也不调用 `best`。聚合日志无法给出 `ok.any()` 为假的精确人数（`select` 日志 PASS 主榜 6,288/6,532 只计核验模式的原生调用，回退不计），本审计以源码守卫＋篡改负例锁定该行为。
+- `withS = np.flatnonzero(routes != "ST")`，其中 `routes[i]` 是该用户实际路由到的动作（`ACTIONS[...]`）。两窗结果 4584/4547 与 `n - ST 人数`、`ALS25+DS+B(+ALS40)` 以及 `select/time.log` 的 `ARM` 行一致。它只表示动作会调用辅助 S（Signed ALS）选择；非 ST 动作在 `act/expand` 里通过 `Dispatch.pick` 调用 `e.aux(q, mask)` 得到 S 辅助向量（ALS 补尾、DS、B、ALS40）。`ST` 的 `local(q)` 对 `q[5]` 这一主向量候选做 `e.local(q, mask=6)` 的局部补分，不调用 `Dispatch.pick`。因此报告“ST 只做局部补分，不触发全库 S 选择”只对辅助 S 通道成立。
+- 主路 W 的切换边界：仅 `all` 通过 `prepare=run.prepare`（`bind(request, best=select.primary)`）把主向量 W 的选择从 `engine.best` 换为原生堆；`als`/`dynamic`/`base` 的 `prepare=request`，主向量 W 保持 `engine.best`，`dynamic` 的 16384/64/8 规则只经 `Dispatch.pick` 作用于辅助向量，不作用于 W（W 长度固定 10000，也小于 16384）。`all` 在 ST 上也使用主向量堆，因此不能把 `all` 的收益只归因于 ST 辅助路径；`als` 相对 `base` 只改变辅助 S 选择，不改变主向量 W 的 `best` 选择。这些更正不改变 withS 人数、区间与“第二窗区间跨零”的数值结论。
+- 新增反例（见 §7）：`independent_dispatch.check_sources` 锁定 `exact.py` 的 `if ok.any():` 位于 `reduce(e.ease...)` 与 `best(z)` 之前且 `reduce` 只出现一次、`else` 空分支存在、`selector.py` 从 `exact` 导入 `request`、`dispatch.py` 的 W 形状与 only-all 注释、`adaptive/engine.py` 同款守卫；同时要求本文件含“W 是 EASE 全库主向量”“S 是 Signed ALS”“不是所有 12,841 个请求都执行 W 选择”并禁止旧错句。对应 8 个篡改负例（守卫改回 `if True:`、提前无条件 `reduce`、删空分支、改 selector 导入、改 dispatch 注释、改 engine 守卫、把文档 W 改回 S 主向量、在文档注入旧句子）均必须被 `ValueError` 捕获。
 
 ## 5. 只读保护、共享对象与桥接并发
 
@@ -80,8 +81,8 @@
 
 - 新增文件（位于独立分支 `stability/deepseek-dispatch`）：
   - `stability/independent_dispatch.py`：纯标准库聚合审计，读取 `DISPATCH.md`、`DISPATCH-PLAN.md`、`evidence/dispatch/{paired,reference,guard,tests,build}.log`、`display.json`、`evidence/select/time.log` 与源码，重算四臂/PAIR/样本/质量/版本/哈希并校验报告句子。
-  - `stability/test_deepseek_dispatch.py`：2 个正向测试 + 53 个篡改负例，覆盖报告数字与句子、`paired.log` OBS/PAIR/SAMPLE/QUALITY/CHECK/FROZEN、`select/time.log` 交叉核对、`reference.log`、`display.json`、`build.log`、`guard.log`、源码守卫与测试计数。
-- 运行方式：`python3 stability/independent_dispatch.py`（当前快照 exit 0，输出包含 `windows=[70,80]`、`obs_rows=60`、`pair_rows=84`、`formal_requests=51364`、`frozen_drift=["70-B","70-C","80-B","80-C"]`、`display_files=15`）；`python3 stability/test_deepseek_dispatch.py` → `Ran 55 tests ... OK`。
+  - `stability/test_deepseek_dispatch.py`：2 个正向测试 + 61 个篡改负例，覆盖报告数字与句子、`paired.log` OBS/PAIR/SAMPLE/QUALITY/CHECK/FROZEN、`select/time.log` 交叉核对、`reference.log`、`display.json`、`build.log`、`guard.log`、W/S 命名与 `ok.any()` 源码守卫及 8 个对应篡改负例、测试计数。
+- 运行方式：`python3 stability/independent_dispatch.py`（当前快照 exit 0，输出包含 `windows=[70,80]`、`obs_rows=60`、`pair_rows=84`、`formal_requests=51364`、`frozen_drift=["70-B","70-C","80-B","80-C"]`、`display_files=15`）；`python3 stability/test_deepseek_dispatch.py` → `Ran 63 tests ... OK`。
 - 负例对每条守卫都要求 `ValueError` 且错误消息匹配；篡改只有被对应检查捕获才算通过（例如改动一个 OBS CPU 会触发 PAIR 算术错误，改动 `FROZEN 80 32→31` 触发 `FROZEN count 80`，改动 `select/time.log` 路由人数触发 `select ARM count`）。
 
 ## 8. 未验证范围
@@ -91,4 +92,4 @@
 
 ## 9. 引擎接入意见
 
-按 `DISPATCH-PLAN.md` 的接入候选标准，`all` 两窗 CPU 区间上界均低于零且 p95 未恶化，建议按“下一步集成候选、保留原选择器作对照和回退”推进，但不把它表述为超过 5% 的发布收益，也不把 `als`/`dynamic` 设为默认。集成前先补齐两处口径文字（`withS` 仅指辅助 S 路径；`als`/`dynamic` 不覆盖主向量 W，主向量仅 `all` 切换），并固定上述版本证据清单，避免旧 P4 数据或旧冻结分数被误当新结果替换。
+按 `DISPATCH-PLAN.md` 的接入候选标准，`all` 两窗 CPU 区间上界均低于零且 p95 未恶化，建议按“下一步集成候选、保留原选择器作对照和回退”推进，但不把它表述为超过 5% 的发布收益，也不把 `als`/`dynamic` 设为默认。集成前先使用修订后的口径文字（`withS` 仅指辅助 S 路径；W 是 EASE 全库主向量、`exact.request` 仅在 `ok.any()` 后才计算并选择 W，不是所有 12,841 个请求都执行 W 选择；`als`/`dynamic` 不覆盖主向量 W，主向量仅 `all` 切换），并固定上述版本证据清单，避免旧 P4 数据或旧冻结分数被误当新结果替换。

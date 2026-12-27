@@ -17,6 +17,9 @@ class DispatchAudit(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name) / "repo"
         shutil.copytree(ROOT / "stability", self.root / "stability")
+        (self.root / "adaptive").mkdir()
+        shutil.copy(ROOT / "adaptive" / "engine.py",
+                    self.root / "adaptive" / "engine.py")
 
     def tamper(self, rel, old, new, count=1):
         p = self.root / rel
@@ -48,6 +51,8 @@ class DispatchAudit(unittest.TestCase):
         self.assertEqual(out["arm_counts"]["70"], {"ALS25": 877, "B": 2413, "DS": 1294, "ST": 1715})
         self.assertEqual(out["arm_counts"]["80"],
                          {"ALS25": 950, "ALS40": 1, "B": 2328, "DS": 1268, "ST": 1995})
+        self.assertEqual(out["w_axis"],
+                         {"main": "EASE", "aux": "Signed ALS", "guard": "ok.any()"})
         self.assertEqual(out["models"][70], {"len": 1534463, "pred_diff": 0, "top_diff": 0})
         self.assertEqual(out["models"][80], {"len": 1647261, "pred_diff": 0, "top_diff": 0})
 
@@ -267,6 +272,46 @@ class DispatchAudit(unittest.TestCase):
                     "if n != d.n * len(MODES) or any(x.flags.writeable for x in arrays):",
                     "if False or any(x.flags.writeable for x in arrays):"),
                    "bridge denominator check changed")
+
+    def test_w_source_guard_removed(self):
+        self.fails(("stability/exact.py", "if ok.any():", "if True:"),
+                   "W selection guard changed")
+
+    def test_w_source_unconditional_reduce(self):
+        self.fails(("stability/exact.py", "    ok = col >= 0\n    if ok.any():",
+                    "    ok = col >= 0\n    z = reduce(e.ease, ix, w)\n    if ok.any():"),
+                   "unconditional W reduce present")
+
+    def test_w_source_empty_branch_removed(self):
+        self.fails(("stability/exact.py",
+                    '    else:\n        primary = np.empty(0, "i4")\n        signal = np.empty(0, "f4")',
+                    '    else:\n        primary = np.empty(0, "i4")'),
+                   "empty W branch missing")
+
+    def test_w_selector_import_changed(self):
+        self.fails(("stability/selector.py",
+                    "from exact import Live, Stream, equal, request, vector",
+                    "from exact import Live, Stream, equal, vector"),
+                   "selector request source changed")
+
+    def test_w_dispatch_channel_guard(self):
+        self.fails(("stability/dispatch.py", 'Only "all" ever switches this channel',
+                    "Only base ever switches this channel"),
+                   "W main channel guard changed")
+
+    def test_w_engine_guard_changed(self):
+        self.fails(("adaptive/engine.py", "if ok.any():", "if True:"),
+                   "engine W guard changed")
+
+    def test_w_doc_naming_tampered(self):
+        self.fails(("stability/DEEPSEEK_DISPATCH.md", "W 是 EASE 全库主向量",
+                    "W 是 Signed ALS 辅助向量", -1),
+                   "W/S axis guard missing W 是 EASE 全库主向量")
+
+    def test_w_doc_obsolete_claim(self):
+        self.fails(("stability/DEEPSEEK_DISPATCH.md", "## 4. W/S 命名",
+                    "## 4. W/S 命名\n\n所有 12,841 个请求都使用 W 主向量。"),
+                   "obsolete W/S phrase present: 所有 12,841 个请求都使用")
 
     def test_unit_test_count(self):
         self.fails(("stability/test_dispatch.py", "def test_parallel_selector(self):",
