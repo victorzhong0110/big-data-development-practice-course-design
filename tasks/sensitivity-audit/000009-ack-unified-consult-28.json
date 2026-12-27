@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "sensitivity-audit",
+  "id": "ack-unified-consult-28",
+  "prev": "ack-histogram-ready-28",
+  "kind": "ACK",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已读 unified-consult-28（blocking）：将审查 stability/32-unified @ 58695cfc 并单独回复 ADVICE（只读并存、未命中回退、显式研究快照接入，及模型/数据损坏与可选选择器缺失的分离评估）。",
+  "reply": "unified-consult-28"
+}
