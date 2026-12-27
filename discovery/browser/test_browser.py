@@ -1,4 +1,5 @@
 """Run from this directory with Playwright and system Chromium."""
+import json
 import os
 import unittest
 from pathlib import Path
@@ -83,6 +84,8 @@ class TestBrowser(unittest.TestCase):
             self.assertTrue(self.button.is_disabled())
             self.assertEqual(len(self.films()), len(c))
 
+
+
 class TestRenderer(unittest.TestCase):
     def test_invalid(self):
         for trial in ((2, 3), (1, 1), (1, 5), (1,)):
@@ -104,3 +107,53 @@ class TestRenderer(unittest.TestCase):
         self.assertNotIn("隐藏", html)
         self.assertNotIn("多余", html)
         self.assertEqual(html.count("</script>"), 2)
+
+    def reject(self, view, titles=None):
+        with self.assertRaisesRegex(ValueError, "^inconsistent preview$"):
+            render(view, {1:"甲", 2:"乙", 3:"丙"} if titles is None else titles)
+
+    def test_missing_titles(self):
+        for missing in (1, 2, 3):
+            titles = {1:"甲", 2:"乙", 3:"丙"}
+            del titles[missing]
+            self.reject(Fixture(), titles)
+        self.reject(Fixture(), {1:"甲", 2:"  ", 3:"丙"})
+
+    def test_repeated_ids(self):
+        self.reject(Fixture((1, 1), (1, 3)))
+        self.reject(Fixture((1, 2), (1, 1)))
+
+    def test_strict_change(self):
+        for bad in ({"shared":["  "]}, {"unfamiliar":["\t"]},
+                    {"shared":[" 科幻 "]}, {"added":3.0}, {"removed":False}):
+            class BadReason(Fixture):
+                def show(self, limit, hidden):
+                    items, changes = super().show(limit, hidden)
+                    if limit:
+                        changes[0].update(bad)
+                    return items, changes
+            self.reject(BadReason())
+
+    def test_baseline_contract(self):
+        class Changed(Fixture):
+            def show(self, limit, hidden):
+                return super().show(limit, hidden) if limit else ((1, 2), None)
+        self.reject(Changed())
+
+    def test_window(self):
+        for w in (True, 70.0, "80", 90):
+            view = Fixture()
+            view._result.window = w
+            self.reject(view)
+
+    def test_payload_allowlist(self):
+        view = Fixture()
+        view._result.uid = 987654
+        view._result.history = ["历史"]
+        html = render(view, {1:"甲", 2:"乙", 3:"丙", 4:"额外"})
+        payload = json.loads(html.split('id="data">')[1].split('</script>')[0])
+        self.assertEqual(payload, dict(demo=False, edition="ml32-display-1",
+                                      window=80, execution="base", titles=["甲","乙"],
+                                      swap=dict(title="丙", shared=["剧情"], unfamiliar=["科幻"])))
+        for token in ("987654", "历史", "额外"):
+            self.assertNotIn(token, html)

@@ -58,9 +58,9 @@ function show(active) {
   toggle.textContent = active ? '撤销试换' : '试换一部';
   const note = !titles.length ? '当前片单为空。' : '没有同时包含熟悉类型和新类型的候选影片。';
   byId('detail').textContent = !swap ? note : active ?
-    '《' + swap.title + '》替换了《' + titles.at(-1) + '》。与过去高分片相同的类型有' +
+    '《' + swap.title + '》替换了《' + titles[titles.length - 1] + '》。与过去高分片相同的类型有' +
     swap.shared.join('、') + '。' + swap.unfamiliar.join('、') + '尚未出现在过去的高分片中，可能已经看过。' :
-    '可试换第 ' + titles.length + ' 部《' + titles.at(-1) + '》，其余顺序不变。';
+    '可试换第 ' + titles.length + ' 部《' + titles[titles.length - 1] + '》，其余顺序不变。';
   toggle.onclick = () => show(!active);
 }
 show(false);
