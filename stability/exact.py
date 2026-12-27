@@ -40,7 +40,7 @@ class Stream:
         return out
 
 
-def request(e, i, reduce, verify=None):
+def request(e, i, reduce, verify=None, primary_picker=None):
     d = e.d
     sl = slice(*d.seen.indptr[d.eval[i] : d.eval[i] + 2])
     seen, r, t = d.m[sl], d.r[sl], d.t[sl]
@@ -69,7 +69,7 @@ def request(e, i, reduce, verify=None):
         viewed = e.inv[seen]
         z[viewed[viewed >= 0]] = 0
         z[z <= 0] = -np.inf
-        top = best(z)
+        top = best(z) if primary_picker is None else primary_picker(z)
         primary = e.pick[top]
         signal = z[top]
     else:

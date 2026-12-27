@@ -1,0 +1,54 @@
+{
+  "70": {
+    "cut": 1476381981,
+    "default": "C",
+    "edition": "ml32-display-1",
+    "files": {
+      "stability/evidence/dispatch/display.json": "40a63b21a29f59addd83e90169f1949b55a29b424c9f78b3ef94a4bfd108ad62",
+      "work/ad/70/ease.npy": "202934fe652a39162ac291e0f7ff4ef0221faa012905ea97830c2983485b37bc",
+      "work/ad/70/items42.npy": "10207af0607d9f2b9aeeebff0053e8598b13e74dea452b19d72f5fea271c561b",
+      "work/ad/70/near.npy": "abc0063806ffd8a651a4e00765dbfa5c0ff5912660b0e2c7668c6f4ccdb41169",
+      "work/ad/70/pick.npy": "0681f32e7080305d82ee23b691624dfe1239f4198ff6cb256bd38e3b96d3ba8e",
+      "work/ad/70/post.npz": "d32fe7c5b2e7326501e5f4ae0b0f9d942286ffa4527c44f320cce3cef74d1309",
+      "work/ad/70/profile.npz": "5036733a6a0f6ae68fc042dbefacf99883c016e8384ea3cf9a321066f2405579",
+      "work/ad/70/sim.npy": "b09eba209551a433df04523cd5bb00be2d146b9b72779d5697b5b9b4036176fe",
+      "work/ad/70/tag.npz": "d3da4c44ec0bc2624c4c4cfb42523256b5046c97cea3b1b311e198a78825ae7c",
+      "work/ad/70/users42.npy": "9e606c7864f6838d942020379395b717ab095347137e8eed60b06de5d9ebd4fb",
+      "work/ad/score.so": "1693f8a18253f98b41ba74d2173401cb0ccda80796bd90ad7a521ff63f9a350c",
+      "work/dispatch/cross.txt": "31e5b046b608d61af10a9d9c176a9973117cc7af3f8eaaf296eab87d7f468a34",
+      "work/dispatch/history70.npz": "0a7bc4bd5f6f1ca0ff81dd829ce7ab91346e5dcf6bb651a2fd4eb6b412b1dac8",
+      "work/dispatch/stream.so": "5316a6c23c35154ee2c7314c94c5bcffa260a2cadcfa4ed15f9543a730d82bfd"
+    },
+    "optional": {
+      "select100.so": "f771ae1dfce2916e17f5e48706974c8e7df0c6e5af1043cddd865f59be66938f"
+    },
+    "seed": 42,
+    "window": 70
+  },
+  "80": {
+    "cut": 1538547585,
+    "default": "C",
+    "edition": "ml32-display-1",
+    "files": {
+      "stability/evidence/dispatch/display.json": "40a63b21a29f59addd83e90169f1949b55a29b424c9f78b3ef94a4bfd108ad62",
+      "work/ad/80/ease.npy": "e6309083840840c54383bb35f7d2af2859e4cff31628f9316cfac97849c0cdbd",
+      "work/ad/80/items42.npy": "8404b5b994b981e3c5d493cf0ad633958ccbd715dfcf8223e30b73e2881f9c8b",
+      "work/ad/80/near.npy": "b7facec77b215d11c4b3e972c54262e39ffee9234afed7a5d82aef9943920fc3",
+      "work/ad/80/pick.npy": "1b3e9d757952c63cc585d816f8fb99947a3e8e63922cefc494d76f376e513113",
+      "work/ad/80/post.npz": "da713c3b4cb9c89fdce6d7ad1dd989d0c544238049fabbaba25567a681fc05a8",
+      "work/ad/80/profile.npz": "68187e60e8c014bcf6268c8ac61cf6e4af3da6448de9b7120ac759b912f2e2d7",
+      "work/ad/80/sim.npy": "cc0871afb4ac705b2fb6e4585c36dc632eebbfbf534349ff130e9f6c5d66618f",
+      "work/ad/80/tag.npz": "7168ea4702da4a030f9e179094d019e7c905558929aa674d1ecb01e2770538b7",
+      "work/ad/80/users42.npy": "6300ae8775906019ad80eb1ad3e2fe793049c15b4fc6fce00cbe5d09c83d4133",
+      "work/ad/score.so": "1693f8a18253f98b41ba74d2173401cb0ccda80796bd90ad7a521ff63f9a350c",
+      "work/dispatch/cross.txt": "31e5b046b608d61af10a9d9c176a9973117cc7af3f8eaaf296eab87d7f468a34",
+      "work/dispatch/history80.npz": "6f7db13034a94679bb0c2c9a54d09d20d75406b6a15f592d10c23f310d17ca18",
+      "work/dispatch/stream.so": "5316a6c23c35154ee2c7314c94c5bcffa260a2cadcfa4ed15f9543a730d82bfd"
+    },
+    "optional": {
+      "select100.so": "f771ae1dfce2916e17f5e48706974c8e7df0c6e5af1043cddd865f59be66938f"
+    },
+    "seed": 42,
+    "window": 80
+  }
+}
