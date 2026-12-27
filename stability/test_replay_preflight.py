@@ -82,8 +82,21 @@ class Inputs(unittest.TestCase):
         display = self.root / rp.DISPLAY
         display.write_text(json.dumps({"windows": targets}))
         self.pin["files"][rp.DISPLAY] = hashlib.sha256(display.read_bytes()).hexdigest()
+        # Preserve all real relative paths but replace every private byte.
+        pins = {}
+        for w in rp.AUDIENCE:
+            pin = rp.guard.pinned(w)
+            self.assertEqual(len(pin["files"]), 14)
+            for name in pin["files"]:
+                path = self.root / name
+                if name != rp.DISPLAY:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(name.encode())
+                pin["files"][name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            pin["optional"] = self.pin["optional"]
+            pins[w] = pin
         with patch("sys.argv", ["check", str(self.root)]), patch.object(
-                rp.guard, "pinned", return_value=self.pin):
+                rp.guard, "pinned", side_effect=pins.__getitem__):
             for code in (0, 1, 2):
                 if code == 1:
                     self.opt.unlink()
@@ -96,3 +109,24 @@ class Inputs(unittest.TestCase):
                 self.assertEqual([r["window"] for r in rows], [70, 80])
                 if code == 2:
                     self.assertEqual([r["status"] for r in rows], ["blocked", "base-only"])
+
+    def test_corrupt_deflate_cli(self):
+        import struct
+        import subprocess
+        import sys
+
+        raw = bytearray(self.ref.read_bytes())
+        self.assertEqual(raw[:4], b"PK\x03\x04")
+        self.assertEqual(struct.unpack_from("<H", raw, 8)[0], 8)
+        start = 30 + sum(struct.unpack_from("<HH", raw, 26))
+        raw[start] |= 6  # reserved DEFLATE block type
+        self.ref.write_bytes(raw)
+        proc = subprocess.run([sys.executable, rp.__file__, str(self.root)],
+                              text=True, capture_output=True, check=False)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stderr, "")
+        self.assertNotIn(str(self.root), proc.stdout)
+        rows = json.loads(proc.stdout)
+        self.assertEqual([r["window"] for r in rows], [70, 80])
+        self.assertEqual(rows[0]["issues"]["work/dispatch/reference70.npz"], "invalid")
+        self.assertEqual(rows[0]["status"], "blocked")

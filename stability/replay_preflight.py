@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from zipfile import BadZipFile
 
 import numpy as np
 
@@ -66,7 +65,9 @@ def scan(root, window, n, pin):
             issues[ref] = "ordered-digest"
     except FileNotFoundError:
         issues[ref] = "missing"
-    except (OSError, ValueError, KeyError, TypeError, EOFError, BadZipFile):
+    except Exception:
+        # ZIP codecs and NumPy parsers raise different exceptions. Fail closed
+        # at the input boundary. Uncaught errors would also exit 1 (base-only).
         issues[ref] = "invalid"
     if optional in issues:
         selector = "invalid"
