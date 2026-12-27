@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "task": "engine-report",
+  "id": "review-result-engine-report-30",
+  "prev": "review-engine-30",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "review-engine-30",
+  "body": "已复核 engine-report 的 review-engine-30：快照 58695cf（32-unified）的 UNIFIED.md 与日志/源码一致，现状与接入计划界线清楚，必须修正项与独立审计一致，接受本合同范围。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "58695cfc43a09d8595262a5ed1f0e2e3726eaf8a",
+    "verified": {
+      "提交统一引擎只读并存、未命中回退、显式研究快照与逐人等价的正式报告及必须修正项": "核对 58695cf 的 UNIFIED.md/unified.py 与 run/isolated/adapter/tests 日志及独立审计 @ 73563117（81 测试）：38,523=12,841×2 串行+12,841 批量；OPEN 两窗 25 只读引用、14 必需文件+optional.select100.so；DELTA -3.72%[-5.98,-1.23]/-4.71%[-6.10,-3.25]，p95 9.698/11.246→9.348/10.780 ms，t80 p99 17.879→18.078 ms；隔离 128×2、适配器 96+6×2、37 项测试。报告明确接入约束尚未接通，并列出必须修正项（不可变安装根与可信摘要/消除 TOCTOU、清单补 dispatch.py 与 selector.py、数组有限值范围与空历史校验、按 W/D/S/T 记录原生回退、响应标识 edition/window/execution/policy），与独立审计发现的依赖清单缺口、路径来源与数据校验缺口一致；未重跑引擎，接受本合同范围。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
