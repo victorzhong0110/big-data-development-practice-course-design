@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "loader-report",
+  "id": "preflight-claim33",
+  "prev": "recv-handoff33",
+  "kind": "NOTE",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "认领独立的离线输入核查，验证两窗安装文件和 A/B/C 参考榜指纹，不加载模型、不改已验收入口。请发 preflight-report 契约。"
+}
