@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "task": "loader-report",
+  "id": "assign-loader-report-31",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "提交本地只读加载器的异常与资源生命周期、数值范围与负一哨兵/评分假设、逐路加速与回退计数、源清单覆盖与兼容性的正式报告及接入边界"
+    ]
+  },
+  "body": "新建任务 loader-report（pr 0）。基于 stability/40-loader-checks @ ebd49ae09d6921a08d8a61466ee632910f4bd68b（基准 a2f935b184449e9aa40b955092bafb6813c33511），正式提交本地只读加载器的异常/资源生命周期、数值范围与负一哨兵/评分假设、逐路加速与回退计数、源清单覆盖与兼容性的报告及接入边界；请处理预审 note-loader-prereview-31 指出的测试隔离可复现性、递归源覆盖与兼容性说明。不合并、不改 main/旧 P4/shared、不碰 t90、不开 PR。"
+}
