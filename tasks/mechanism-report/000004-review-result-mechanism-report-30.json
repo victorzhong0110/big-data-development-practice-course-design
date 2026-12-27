@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "task": "mechanism-report",
+  "id": "review-result-mechanism-report-30",
+  "prev": "review-mechanism-30",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "review-mechanism-30",
+  "body": "已复核 mechanism-report 的 review-mechanism-30：快照 98e1bb7（31-history）的 MECHANISM.md/HISTORY.md 与四份日志一致，分箱放大、同输入复现、时间置换与全行建箱代价边界已留痕，接受本合同范围。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "98e1bb7e0f4ff317e000ae162d8861e372f98167",
+    "verified": {
+      "提交分箱与树分歧、同用户信号时间边界与全量分箱升级代价的正式报告及推断边界": "核对 98e1bb7 的 MECHANISM.md/HISTORY.md 与 trees/history/rebuild/build 日志及独立审计 @ 73563117（81 测试）：9 次拟合；trees.log TREE/CHANGE 与报告一致（AA→BB t80 集合 2693、AA→AB t80 2660、AA→BA 集合 0/顺序 3、AB→BB t80 1777、fullA→fullB 0）；同输入 repeat 60 棵树 0 分裂差异；全行建箱 CPU 23.717/19.505→25.139/24.564 秒、墙钟 8.198/6.679→9.581/9.242 秒；rebuild 3 PASS/12 REBUILT/冻结 B/C HOLD；history 89,887 次 W（44,093/45,794），长跨度 PAIRED long flat Recall@100 差 .016206/.023259，短跨度两窗区间跨零，zero 组全 0，置换种子 7/23/79/191/503。报告区分同输入复现、派生候选、分箱参考与时间干预，不把人数差当线性贡献；未重训，接受本合同范围。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
