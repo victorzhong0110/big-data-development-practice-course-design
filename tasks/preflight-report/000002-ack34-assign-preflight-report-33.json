@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "preflight-report",
+  "kind": "ACK",
+  "id": "ack34-assign-preflight-report-33",
+  "prev": "assign-preflight-report-33",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "已读并按契约复查，补充合成验证边界。",
+  "reply": "assign-preflight-report-33"
+}
