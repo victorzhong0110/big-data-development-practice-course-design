@@ -2,10 +2,11 @@
 
 import os
 from pathlib import Path
+
 import numpy as np
+from cold import cold_catalogue, profile
 from common import Data
 from content import ColdIndex, load_catalogue
-from cold import cold_catalogue, profile
 from early import counts
 from evaluation import ci
 

@@ -1,5 +1,6 @@
 import itertools
 import unittest
+
 import numpy as np
 from tie_control import expected, shortlist
 

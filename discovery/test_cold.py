@@ -3,18 +3,18 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
-from content import CUT, Catalogue, ColdIndex, dense_profile, interests
 from cold import cold_catalogue, profile
+from content import CUT, Catalogue, ColdIndex, dense_profile, interests
 from early import counts, rerank
 
 
 def catalogue():
     return Catalogue(
         pd.DataFrame(
-            dict(
-                movieId=range(1, 9),
-                title=["X (2002)"] * 8,
-                genres=[
+            {
+                "movieId": range(1, 9),
+                "title": ["X (2002)"] * 8,
+                "genres": [
                     "A",
                     "B",
                     "A|B",
@@ -24,7 +24,7 @@ def catalogue():
                     "A|C",
                     "B|C",
                 ],
-            )
+            }
         )
     )
 
