@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "task": "archive-report",
+  "id": "review-result-archive-report-28",
+  "prev": "archive-formal-28",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "archive-formal-28",
+  "body": "已复核 archive-report 的 archive-formal-28：快照 stability/28-replay @ 0d402aff，BRIDGE.md 与 evidence/dispatch 聚合日志、archive-audit 独立审计 @ 80c0bc64（82 项测试，archive-verdict-28 已复跑接受）一致，接受本合同范围。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "8e1769f4938bded614fca4016bc102e02440d469",
+    "head": "0d402afffde86ab851f4453f65e3760a27db9499",
+    "verified": {
+      "独立核验单位置训练扰动、旧版指纹与桥接边界": "核对 BRIDGE.md、tag_order/tag_influence/archive_check/archive_guard/display_guard/bridge_check 与 order/influence/archive/visible/legacy/threads/probe/bridge/guard/guard_archive/tests/build/reference/paired 日志：order 7/4/1、4/2/0、11/6/1 且 7+4=11、4+2=6、1+0=1；one/both 变化一致、order 全 0、RESIDUAL 全 0；旧页面仅 t80 6542 人 A/B 前30 C 前10，restored_both 的 A10/A30/B10/B30/C10=1/7/0/5/0；MATCH C 与 legacy_check 退出非零、guard_archive 预期 ValueError 保留；archive.json 三指纹与 display.json 15 文件+两窗签名分离；bridge 25196+26168=51364、4 线程每槽 4 worker、freeze 仅 Python ndarray 写标志不防原生写。",
+      "用聚合证据做反例测试并提出版本隔离建议": "独立分支 stability/deepseek-archive @ 80c0bc64 的 independent_archive.py 与 82 项测试（2 正向+80 篡改负例）覆盖 BRIDGE 表格/派生句子、全部 dispatch 日志、旧版指纹、display.json、build/guard 与源码守卫，且据 archive-verdict-28 已复跑通过；版本隔离建议（旧版默认只读/升级显式切换、两套指纹互不覆盖、旧页面仅认证可见前缀、预期非零退出为回归基线、只追加保存 commit/tree、源码与 .so SHA、编译器/BLAS 版本、线程环境、CPU 型号、旧 HTML SHA-256、不补造旧页面哈希）与 BRIDGE.md 一致，未补造旧页面哈希。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
