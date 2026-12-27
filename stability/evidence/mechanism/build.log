@@ -1,0 +1,30 @@
+g++ (Debian 14.2.0-19) 14.2.0
+x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+3.12.16 2.3.5 4.6.0
+g++ -shared -fPIC -O3 -std=c++17 -ffp-contract=off -fno-fast-math stability/stream.cpp -o work/dispatch/stream.so
+699420d11b3fd80f9857d98f927dfd1c40c528eca6bd6cdda9e64dd1ec6e1734  stability/stream.cpp
+5316a6c23c35154ee2c7314c94c5bcffa260a2cadcfa4ed15f9543a730d82bfd  work/dispatch/stream.so
+g++ -shared -fPIC -O3 -std=c++17 -ffp-contract=off -fno-fast-math stability/select100.cpp -o work/dispatch/select100.so
+f1fbce62a32d7a95ac434fedad8d4521b631a6cb70d46ff06e55ccc5129c0ae2  stability/select100.cpp
+f771ae1dfce2916e17f5e48706974c8e7df0c6e5af1043cddd865f59be66938f  work/dispatch/select100.so
+g++ -std=c++17 -O3 -march=native -fPIC -shared adaptive/score.cpp -o work/ad/score.so
+1e605a9514645384df5124c377898895a56ac54e639b0c3802b851cacc46caba  adaptive/score.cpp
+1693f8a18253f98b41ba74d2173401cb0ccda80796bd90ad7a521ff63f9a350c  work/ad/score.so
+51a2473d09c74b6b755d3c4158275922fe4fed9c3801d9e48ade6083dc03b45693274020fe0fcf2be2a607a6a828f7159f78609ef913049e98c1882d2d0aab5f
+openjdk version "21.0.13.1" 2026-11-17
+scikit-learn 1.8.0
+pandas 2.2.3
+pyarrow 25.0.1
+numpy 2.3.5
+scipy 1.17.0
+lightgbm 4.6.0
+88fa06d9c2d40694a6e7e30a421106f3bf935269031741ff258cf276ecaf83c5  research/ImplicitStudy.scala
+b532f542fb3a725b210bd4107020f6cebcf54b5713953b4bf3a44ad3d70c8eb8  research/prepare.py
+8798a5de4da489ca843c25e6b01a1518a13de293b98e3cf3e30537643d6e525a  research/rank_control.py
+0a6915bc55317a833fa31d0891a001a6ee32d715b4a24a08c643951e83c1f9a4  adaptive/engine.py
+9ec1c034457ac89d00770fcd5921d3bf3694ded0ebca7f72b1ee430124aac51f  adaptive/index.py
+8a909187cb6d62161cc8e0cec03f36269f6f3f709d1a86e5941321a5257373e8  roles/recover.py
+c9de38f761865bc054642d3935b70c96a6b6961022860389054e722e325d1831  stability/mechanism.py
+b1e76ef46bba6cb6bcf52ca8a2c1f8d4ec7e3aa8f90064a50605f79cffee685d  stability/history_signal.py
+22f473b270ea8680a4d3b39ffe93ca80162406978fb83544c6f573008ef8ad03  stability/tag_order.py
