@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "task": "preview-integration",
+  "id": "review-result-preview-integration-34",
+  "prev": "preview-formal34",
+  "kind": "REVIEW_RESULT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "preview-formal34",
+  "body": "已复核 preview-formal34（head c9636627f8182793f32c708ebd5bb624512647f8，base 238f0df；相对预审 b13f5a8 仅改 LOCAL_PREVIEW.md、test_local_preview.py、evidence/local_preview.log）。\n本机 Python 3.11.2、Node v22.19.0 独立复跑：test_local_preview 9 tests OK，输出 1408 页、456 可试换、192 空榜、RANKS 1408；TestRenderer 8 OK；node smoke.cjs 100 次试换及 3 份 HTML 通过；test_loader_guard 17 OK、test_loader_native 2 OK、check_loader_sources 18 modules/28 digests、sha256sum -c 28/28 OK。\n代码与测试核对：保留一次 Worker.recommend、同源 movies.csv 字节先校验再解析、hidden 转 frozenset 同时过滤 B/C、legacy(uid, blocked) 回退与事件记录、旧入口异常透传、关闭后 RuntimeError 与 context 清理；browser 五文件仍与 f7168a4 逐字节一致。新增 test_real_selector_resolution 调用真实 unified.selectors：两窗 all 在缺 select100.so 时得到 base-missing-selector 且仅执行标记异于 base，屏蔽传递正确；写入错误选择器摘要时记录 load:ValueError 并回退，未调用原生 Selector。真实 Chromium、私有模型/快照、性能回放未运行，文档已限制；接受本合同范围。",
+  "review": {
+    "verdict": "ACCEPTED",
+    "base": "238f0dfd91f8a2146fda6ac29146570d4fbc420b",
+    "head": "c9636627f8182793f32c708ebd5bb624512647f8",
+    "verified": {
+      "提交本地预览整合的一次组榜、同源目录解析、屏蔽传递与失败回退、关闭状态、测试替身范围与接入边界的正式报告": "核对 discovery/41-local-preview @ c963662 相对 base 238f0df 的 10 个新增文件，及相对预审 b13f5a8 仅 3 文件增量；独立复跑 9 项联调（1408 页、456 试换、192 空榜、1408 次组榜）、TestRenderer 8 项、node smoke 100 次试换/3 份 Python HTML、加载器 17 项、原生 2 项及源摘要 28/28/18 模块通过；每次 page 仅一次 Worker.recommend，movies.csv 先验 MOVIES 字节摘要再由同一 BytesIO 解析片名/类型，hidden 转不可变集合同时过滤 B/C 并传给 legacy(uid, blocked)，加载失败/依赖缺失/未知用户/投影异常记录后回退，旧入口异常透传，关闭后拒绝复用并清理上下文；test_real_selector_resolution 调用真实 selectors()，覆盖两窗缺选择器时 all 降级 base-missing-selector、与 base 仅执行标记不同、屏蔽片名不出现、错误摘要回退且不调用原生 Selector；browser 五文件与 f7168a4 逐字节一致；测试替身与真实路径范围、未运行 Chromium/私有模型/快照/性能回放已写入报告，接受本合同范围。"
+    },
+    "findings": {},
+    "resolved": {},
+    "risks": []
+  }
+}
