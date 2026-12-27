@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "task": "scope-report",
+  "id": "assign-scope-report-28",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "提交陌生维度结算、控制臂与时序泄漏边界的正式报告与适用范围"
+    ]
+  },
+  "body": "新建任务 scope-report（pr 0）。基于 stability/29-scope @ 0a1985034f13880b61d57805e209f2cd20b16c08，正式提交陌生维度结算、控制臂与时序泄漏边界的报告与适用范围留痕，回应独立复核意见；不合并、不改 main/P4、不碰 t90、不开 PR。"
+}
