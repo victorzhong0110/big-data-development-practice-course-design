@@ -17,10 +17,38 @@ with local_reader(80, "ml32-display-1", installation=root, scratch=private_dir,
 - 默认 C 与 base。执行方式 all 下，逐次记录 W、D、S、T 的 native、layout-fallback、native-fallback 或 skipped。没有 W 锚点时不会误记为加速成功。Worker.route_counts 汇总已完成请求，routes 对单次响应给出实际路径。可选库缺失记为 base-missing-selector。
 - 未知窗口或版本、加载异常、快照用户不存在、计算异常，会记录原因并让独立旧入口处理。错误请求直接拒绝。旧入口异常继续上抛。退出后不能复用读取函数，调用方应先结束所有请求再退出上下文。
 
-## 证据与停止条件
+## 复核修订与兼容性
 
-仓库根目录运行 `sha256sum -c stability/evidence/loader/sources.sha256`。19 项包括原清单覆盖的文件、新增的 dispatch.py 与 selector.py、其他直接依赖和固定候选清单。仅核对所列文件，不覆盖完整递归依赖。历史 unified 清单属于 58695cf 的研究结果，应在历史版本核验。
+DeepSeek 在 ebd49ae 的 Python 3.11 环境报告了 7 个导入错误。原测试用 patch.dict 恢复整个 sys.modules，可能移除测试期间第一次导入的 SciPy 和 NumPy 扩展。现在 substitute 只恢复替换过的模块名。新增的异常退出测试同时验证旧对象恢复和新导入对象保留。无需在命令行预加载 SciPy。当前环境没有 Python 3.11，原始报错仍待同环境复核。
 
-在 stability 目录运行 `python -m unittest -v test_loader_guard`。见 [16 项合成测试](evidence/loader/tests.log)。文件测试真实复制小文件，核对替换与清理。请求测试以替身代替评分、第三方模型及原生函数，验证路由记录、计数、失败回退与异常传播。没有编译或加载真实原生库。
+调用方必须传内置 int，窗口只接受 70 或 80，用户 ID 范围为 1 至 2147483647。布尔、字符串和 numpy.int64 用户 ID 一律拒绝。对接 NumPy 时由上游先确认是合法整数再显式转换。单个用户历史为空会触发整个研究快照拒载，所有有效请求转交旧入口。只有快照本身有效且用户不在快照中时，才按单次请求回退。
 
-当前环境没有 LightGBM 和私有快照。停止在隔离分支，等待独立复核。接入前需重放两窗、比较逐人 A/B/C 和可选路径计数，测量复制与二次校验的冷启动墙钟、峰值磁盘和内存，以及逐人 CPU 和延迟分位数。未触及正式测试窗。
+以下条件来自当前导出结构与读取器约定，仍须在真实数据上确认。
+
+| 数据 | 检查条件 | 兼容性风险 |
+| --- | --- | --- |
+| 历史 | 评分为 0.5 到 5 的半星倍数，时间早于截止点，指针严格递增 | 空历史、零分占位或连续评分会触发拒载 |
+| 邻居 | near 有效下标从 0 开始，允许尾部连续 -1。sim 有限且非负 | score.cpp 遇到负数停止扫描。其他负哨兵或有符号相似度会被拒绝 |
+| 召回 | pick 唯一且不越界，itemx 为每部电影四列，稠密与稀疏权重有限 | 有符号 ALS 与 EASE 允许负值。新增形状与唯一性约束可能排除旧导出 |
+
+## 可复现证据
+
+仓库根目录执行以下命令。测试需 Python、NumPy、SciPy，原生测试另需支持 C++17 的 g++。编译产物只保留在测试临时目录内。
+
+```sh
+sha256sum -c stability/evidence/loader/sources.sha256
+python stability/check_loader_sources.py
+cd stability
+python -m unittest -v test_loader_guard
+python -m unittest -v test_loader_native
+```
+
+[本轮日志](evidence/loader/tests.log)记录 Python 3.12.16 与 3.13.5 两次独立运行。每个版本各通过 17 项加载器测试和 2 项原生测试。
+
+- 文件测试使用小文件验证复制、替换、损坏拒绝与清理。读取器测试使用评分和模型替身，验证错误传播、关闭后拒绝调用、逐路计数与回退。
+- 原生测试编译 select100.cpp，经 Selector 调用真实 top32 和 top64。固定种子 42，6 种长度、2 种精度、10 轮、主辅两种路径共 240 次，均与过滤非有限值后的稳定降序前百项一致。另验证 NaN 触发主路原生负返回码，非连续切片触发布局回退，另外两路执行原生选择。回退函数使用独立排序替身，无法据此判定完整排名与旧引擎等价。
+- 新清单核对 28 个文件。检查器从 unified.py 递归解析静态导入，本次覆盖 18 个本地 Python 模块，包含 adaptive/tail.py、gate.py、ranking.py 和 research 下的间接依赖。清单另含原生选择器源码、测试、工具和候选摘要清单。检查范围限 research、adaptive、roles、stability 中的平铺模块。未覆盖动态导入、第三方包版本、部署二进制与私有矩阵。历史 unified 清单仍应在 58695cf 核验。
+
+## 接入边界
+
+当前环境缺少 LightGBM 与私有快照。未验证完整的原生评分、模型输出、真实两窗加载、临时空间峰值和冷启动性能。接入前需重放两窗，比较逐人 A/B/C 和实际路径计数，测量复制与二次校验的墙钟、峰值磁盘和内存，以及逐人 CPU 和延迟分位数。旧 P4、共享服务和正式测试窗不变。

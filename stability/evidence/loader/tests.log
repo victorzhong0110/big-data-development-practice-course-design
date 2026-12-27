@@ -1,3 +1,5 @@
+Python 3.12.16
+2.3.5 1.17.0
 test_finite (test_loader_guard.Arrays.test_finite) ... ok
 test_history (test_loader_guard.Arrays.test_history) ... ok
 test_neighbors (test_loader_guard.Arrays.test_neighbors) ... ok
@@ -14,8 +16,49 @@ test_optional (test_loader_guard.Files.test_optional) ... ok
 test_pinned (test_loader_guard.Files.test_pinned) ... ok
 test_replace_source (test_loader_guard.Files.test_replace_source) ... ok
 test_wrong_root_or_set (test_loader_guard.Files.test_wrong_root_or_set) ... ok
+test_imports_survive_failure (test_loader_guard.Isolation.test_imports_survive_failure) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 1.182s
+Ran 17 tests in 0.308s
 
 OK
+test_native_vs_stable_sort (test_loader_native.Native.test_native_vs_stable_sort) ... ok
+test_real_return_codes (test_loader_native.Native.test_real_return_codes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.822s
+
+OK
+18 local Python modules covered; 28 digests verified
+Python 3.13.5
+2.2.4 1.15.3
+test_finite (test_loader_guard.Arrays.test_finite) ... ok
+test_history (test_loader_guard.Arrays.test_history) ... ok
+test_neighbors (test_loader_guard.Arrays.test_neighbors) ... ok
+test_actual_routes (test_loader_guard.Calls.test_actual_routes) ... ok
+test_closed_reader (test_loader_guard.Calls.test_closed_reader) ... ok
+test_default_and_degraded (test_loader_guard.Calls.test_default_and_degraded) ... ok
+test_reader_load_failure_and_validation (test_loader_guard.Calls.test_reader_load_failure_and_validation) ... ok
+test_reader_routes_and_legacy_errors (test_loader_guard.Calls.test_reader_routes_and_legacy_errors) ... ok
+test_scoped_index (test_loader_guard.Calls.test_scoped_index) ... ok
+test_selector_missing_vs_loader_failure (test_loader_guard.Calls.test_selector_missing_vs_loader_failure) ... ok
+test_snapshot (test_loader_guard.Calls.test_snapshot) ... ok
+test_missing_and_corrupt (test_loader_guard.Files.test_missing_and_corrupt) ... ok
+test_optional (test_loader_guard.Files.test_optional) ... ok
+test_pinned (test_loader_guard.Files.test_pinned) ... ok
+test_replace_source (test_loader_guard.Files.test_replace_source) ... ok
+test_wrong_root_or_set (test_loader_guard.Files.test_wrong_root_or_set) ... ok
+test_imports_survive_failure (test_loader_guard.Isolation.test_imports_survive_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.229s
+
+OK
+test_native_vs_stable_sort (test_loader_native.Native.test_native_vs_stable_sort) ... ok
+test_real_return_codes (test_loader_native.Native.test_real_return_codes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.555s
+
+OK
+18 local Python modules covered; 28 digests verified

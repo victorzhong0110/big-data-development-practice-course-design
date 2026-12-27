@@ -1,5 +1,6 @@
 """Synthetic file, numeric and request checks. No model or shared object is loaded."""
 import hashlib
+from contextlib import contextmanager
 import importlib.util
 import sys
 import unittest
@@ -107,6 +108,34 @@ class Arrays(unittest.TestCase):
                     guard.finite("broken", a)
 
 
+@contextmanager
+def substitute(stubs):
+    # Restore only our own names. Imported extension modules must stay cached.
+    absent = object()
+    saved = {key: sys.modules.get(key, absent) for key in stubs}
+    try:
+        sys.modules.update(stubs)
+        yield
+    finally:
+        for key, old in saved.items():
+            if old is absent:
+                sys.modules.pop(key, None)
+            else:
+                sys.modules[key] = old
+
+
+class Isolation(unittest.TestCase):
+    def test_imports_survive_failure(self):
+        sentinel = object()
+        with substitute({"_loader_probe": None}):
+            with self.assertRaises(RuntimeError):
+                with substitute({"loader_guard": None}):
+                    sys.modules["_loader_probe"] = sentinel
+                    raise RuntimeError()
+            self.assertIs(sys.modules["loader_guard"], guard)
+            self.assertIs(sys.modules["_loader_probe"], sentinel)
+
+
 def module(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name+".py"))
     result = importlib.util.module_from_spec(spec)
@@ -122,7 +151,7 @@ class Calls(unittest.TestCase):
                      pools=NS(compact=fallback), lightgbm=NS(), bridge=NS(rank_display=None),
                      exact=NS(Live=None, Stream=None, equal=None, request=None, vector=None),
                      dispatch=NS(freeze=None), display_guard=NS(digest=None))
-        with patch.dict(sys.modules, stubs):
+        with substitute(dict(stubs, selector=None)):
             sys.modules["selector"] = module("selector")
             self.u = module("unified")
         self.s = object.__new__(self.u.Selector)
@@ -181,7 +210,7 @@ class Calls(unittest.TestCase):
         old = Mock(return_value="old")
         with self.u.local_reader(90, "unknown", installation=".", scratch=".",
                                  legacy=old, record=events.append) as read:
-            for value in [True, 0, -1, "1"]:
+            for value in [True, 0, -1, "1", np.int64(1), 2**31]:
                 with self.assertRaises(ValueError):
                     read(value)
             self.assertEqual(read(5), "old")
