@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "task": "replay-report",
+  "id": "formal-replay36",
+  "prev": "take-replay36",
+  "kind": "REVIEW_REQUEST",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "请复核 CHECKED_REPLAY.md 与本补充。原套件未独立测试预检后选择器消失。本轮单独以 uid=[1]、modes=(base,all)、factory 分别返回 mode=base 和 base-missing-selector 调 compare，实测在评分前抛 ValueError selector changed。仅模拟模式变化，未物理移除动态库。inputs.sha256 4 项，原加载器 28 项不变。",
+  "snapshot": {
+    "base": "b4e05a020226cc4f2c941282f043c969826b15f5",
+    "head": "c933f08db353cbec57d11080d933c0093cc723cf",
+    "evidence": [
+      "stability/CHECKED_REPLAY.md",
+      "stability/checked_replay.py",
+      "stability/test_checked_replay.py",
+      "stability/evidence/replay/inputs.sha256"
+    ],
+    "next": "独立复核并给出结论",
+    "limits": "25682 次均为模拟；无授权兼容安装，真实评分、性能和内存磁盘未测。",
+    "checks": {
+      "tests": "原分支 32 项通过，补测 compare 拒绝错误模式。",
+      "scope": "仅 stability 四文件，无 PR、不动旧入口或正式窗。"
+    },
+    "dependencies": {}
+  }
+}
