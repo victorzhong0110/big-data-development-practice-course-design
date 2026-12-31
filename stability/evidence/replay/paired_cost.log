@@ -1,0 +1,13 @@
+test_abort (test_paired_cost.Costs.test_abort) ... ok
+test_counterbalanced (test_paired_cost.Costs.test_counterbalanced) ... ok
+test_end_to_end (test_paired_cost.Costs.test_end_to_end) ... ok
+test_exact_cost (test_paired_cost.Costs.test_exact_cost) ... ok
+test_first_position_bias (test_paired_cost.Costs.test_first_position_bias) ... ok
+test_full_schedule (test_paired_cost.Costs.test_full_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.951s
+
+OK
+synthetic 70 users 6299 warmup 12598 timed 75588
+synthetic 80 users 6542 warmup 13084 timed 78504
