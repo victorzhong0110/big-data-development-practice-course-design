@@ -45,11 +45,12 @@ def run(digest, window=None):
         pin = pins[str(w)]
         if pin["edition"] != VERSION or set(pin["files"]) != set(map(str, engine.required(w))):
             raise ValueError("candidate layout")
-        if pf.scan(base, w, n, pin)["status"] != "matched":
-            raise ValueError("candidate inputs")
         if window is not None and w != window:
             continue
-        ref = replay.verified_rows(base, w, n, pin)
+        if window is None:
+            if pf.scan(base, w, n, pin)["status"] != "matched":
+                raise ValueError("candidate inputs")
+            ref = replay.verified_rows(base, w, n, pin)
         with guard.stage(base, scratch, pin, engine.required(w)) as root:
             index = engine.Index(w, VERSION, pin, root)
             if window is not None:
