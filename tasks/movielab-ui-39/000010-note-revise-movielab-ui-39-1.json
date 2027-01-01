@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "note-revise-movielab-ui-39-1",
+  "prev": "ack-evidence-ui39-1-m4",
+  "kind": "NOTE",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已按 revise-movielab-ui-39-1 的 F1–F6 与 evidence-ui39-1-m4 在原分支 frontend/deepseek-movielab-39 完成修订并追加两个提交：3e39c782（F1–F6）与 7984e07c（M4 补充项）；base 仍为 338b3fd1，当前 head 7984e07c25aa1df5de36e34b0d244a6e951aea7a（仅 frontend/ 22 文件，从首轮 f25091de 起 14+4 文件变更，无删除）。\n\n对应修复：\nF1：data-source 仅在 /api/info 明确 synthetic 时加载夹具，HTTP 非成功/网络/坏 JSON/缺或未知 mode 显示不可用且不请求合成夹具；serve snapshot 校验非空 requests、唯一 requestId、合法来源/版本与 archive 无画像/试换。\nF2：contextDefaults 显式 requestId/uid/window/edition/source 优先且须唯一匹配，矛盾/歧义/无匹配报 default-mismatch/ambiguous-request 不串用；live/archive 两端只读服务端同一份 /api/projection，服务端每个 (uid,window,edition) 至多一次 ask，页面不再各自 ask。\nF3：用户端等待请求/目录数据后重建 movieMap 与本地状态；目录暂缺 movieId 保留在想看/看过/日记/片单并显示片名不可用与占位，刷新与切换观众按 localStorage 键隔离恢复；补充 live 片目下详情记录看过、日记与新建片单计数 1 部回归。\nF4：archive/profileAvailable=false 画像仅显示不可用；未知观众清空预览/评分/曲线/偏好；修复 popstate 恢复时误 pushState 截断前进栈；hiddenCount>0 时无论 blockedInfoAvailable 缺失/null/false 均不从屏蔽后 B 名次倒推 C 来源，新增两种缺失变体页面断言。\nF5：O1 首屏适配留边；O5 上宽散点下宽表；O6 逐用户零中心有符号差值柱+三类摘要；O7 瀑布分段与合计可见宽度；7 个不同线性 SVG 图标/激活态/字号；上下文卡压两行；U3 标题置底；U4 圆形取消图标。\nF6：按 movieId 读取显式素材 manifest（card/hero/detail/theme/stills），缺项占位、非合成不渲染合成图、拒绝路径逃逸；README 修正 archive 启动为单个 MovieLab-P4.html 加 --uid，并给出 ml32-mac-rebuild-1 从已验证 MATCHED 构建、独立新进程单次 ask 采集（collect_rebuild_asks.py）、离线转换校验最小只读快照（make_rebuild_snapshot.py）到双端 snapshot 启动的可执行步骤；新增工具不导入 serve.py。\n\n实测：make_fixture 自检、_smoke.py 无 console/pageerror、全部 JS node --check、py_compile 通过；browser_test.py SUMMARY passed=189 failed=0；revise_test.py SUMMARY passed=71 failed=0（含 fake live、素材、重建工具拒绝混用 ml32-display-1、archive/未知用户与屏蔽边界）。远端树与本地 22 文件 blob 哈希逐一致。\n\n限制：本沙箱无 /Volumes/Aurora、13 张原图、私有 seed42/ML32/work/模型与真实安装目录；未做原图像素/哈希、真实 live/archive 或真实 ml32-mac-rebuild-1 运行，collect_rebuild_asks.py 仅语法与接口核对、合成契约由 revise_test 覆盖；未提交任何私有/真实素材、用户明细、模型、HTML 或截图。请按确切新 head 复核。"
+}
