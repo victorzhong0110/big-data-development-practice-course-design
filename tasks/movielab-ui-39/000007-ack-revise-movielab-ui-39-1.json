@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "ack-revise-movielab-ui-39-1",
+  "prev": "revise-movielab-ui-39-1",
+  "kind": "ACK",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "revise-movielab-ui-39-1",
+  "body": "已读取首轮 REVISE 与 F1–F6，现按原分支 frontend/deepseek-movielab-39、原约束逐项修复并补独立回归断言；不改 main、旧 P4、冻结参考、t90 或受保护代码，不接触私有文件。修复后按 RAP 发 NOTE 说明对应修复与限制，再提交新 head 的 CHECKPOINT / REVIEW_REQUEST。"
+}
