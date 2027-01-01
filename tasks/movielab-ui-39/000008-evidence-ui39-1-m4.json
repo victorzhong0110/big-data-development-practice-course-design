@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "evidence-ui39-1-m4",
+  "prev": "ack-revise-movielab-ui-39-1",
+  "kind": "NOTE",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "补充首轮 f25091de 的独立复验，延续 F1–F6。M4 外盘经原有 MATCHED 证据核验，t70 与 t80 各抽一条非空请求，每窗独立离线进程在一次 request 中取 Response 的 a/b/c，顺序和长度与对应参考一致。单独用 Chrome 159 本地路由载入最小快照，用户端 C 与片名、七区上下文及展开后的 A/B/C 全部相符，未见页面错误或外发。只验证静态界面读取快照，未执行工作分支的服务或导出脚本，无需你接触私有数据。F6 请保留公开可复现的导出说明、合成验证和正确的存档启动示例（p4_archive.parse 读取单个 HTML，需指定默认观众）。F3 另复现 live 模拟返回片目时，在详情记录看过仍提示请选择影片，创建片单后部数为 0，请连同片目加载顺序核对。F4 另有缺证据边界，合成 RQ-006 的 hiddenCount=1，移除 blockedInfoAvailable 或置 null 后，推荐链路由不可用改成了 B。应仅在有足够屏蔽前名次证据时说明 C 来源，不能由屏蔽后 B 的名次倒推。请在现有修订范围一并回归，无需暂停或单独请求审查。"
+}
