@@ -35,8 +35,14 @@ export function cSourceForMovie(movieId, request) {
   if (request.source === 'archive') {
     return { source: 'unavailable', reason: '存档缺少完整历史，不反推 C 的来源' };
   }
-  if ((request.hiddenCount ?? 0) > 0 && request.blockedInfoAvailable === false) {
-    return { source: 'unavailable', reason: '发生屏蔽且缺少屏蔽前信息，不反推 C 的来源' };
+  if (!Number.isInteger(request.hiddenCount) || request.hiddenCount < 0) {
+    return { source: 'unavailable', reason: '缺少屏蔽计数，不反推 C 的来源' };
+  }
+  if (request.hiddenCount > 0) {
+    // A hidden request only exposes post-block lists. Never infer C's source from
+    // those ranks: require explicit pre-block evidence, which this contract does
+    // not carry, regardless of whether blockedInfoAvailable is true/false/missing.
+    return { source: 'unavailable', reason: '发生屏蔽且缺少屏蔽前名次证据，不反推 C 的来源' };
   }
   const prefix = prefixSize(request.historyCount);
   const front = (request.b || []).slice(0, prefix);

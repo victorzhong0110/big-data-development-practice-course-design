@@ -151,6 +151,16 @@ def main():
         "contextDefaults": {"uid": "U1002", "requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"},
     }))
     p_second_viewer = write_json(TMP / "second-viewer.json", snap_second_viewer)
+    snap_blocked_missing = variant(lambda d: (next(r for r in d["requests"] if r["requestId"] == "RQ-006").pop("blockedInfoAvailable"), d.update({
+        "viewer": "U1005",
+        "contextDefaults": {"uid": "U1005", "requestId": "RQ-006", "window": 80, "edition": "ml32-display-1", "source": "live"},
+    })))
+    p_blocked_missing = write_json(TMP / "blocked-missing.json", snap_blocked_missing)
+    snap_blocked_null = variant(lambda d: (next(r for r in d["requests"] if r["requestId"] == "RQ-006").__setitem__("blockedInfoAvailable", None), d.update({
+        "viewer": "U1005",
+        "contextDefaults": {"uid": "U1005", "requestId": "RQ-006", "window": 80, "edition": "ml32-display-1", "source": "live"},
+    })))
+    p_blocked_null = write_json(TMP / "blocked-null.json", snap_blocked_null)
 
     servers = []
     browser = None
@@ -405,6 +415,35 @@ raise SystemExit(serve.main(sys.argv[1:]))
             user.locator('.nav-item[data-nav="library"]').click()
             user.wait_for_selector('#app[data-page="library"][data-tab="overview"]')
             check("f3-live: live local want persists across reload", user.locator(".want-card").count() == 1 and "Catalog15" in user.locator(".want-grid").inner_text())
+            # live catalogue metadata must allow detail watched + playlist actions
+            user.locator('.nav-item[data-nav="home"]').click()
+            user.wait_for_selector('#app[data-page="home"]')
+            user.locator('.rec-card[data-movie="M002"]').click()
+            user.wait_for_selector('#app[data-page="detail"][data-movie="M002"]')
+            user.locator('.detail-actions [data-action="open-watched"]').click()
+            user.wait_for_selector(".modal")
+            user.locator("#modalDate").fill("2025-08-05")
+            user.locator(".star-btn[data-star='4']").click()
+            user.locator("#modalReview").fill("实时片目记录")
+            user.locator("[data-action='save-watched']").click()
+            user.wait_for_selector(".modal", state="detached")
+            user.locator('.detail-actions [data-action="open-more"]').click()
+            user.wait_for_selector("#moreMenu")
+            user.locator("#moreMenu [data-action='more-new-playlist']").click()
+            user.wait_for_selector("#modalName")
+            user.locator("#modalName").fill("实时片单")
+            user.locator("[data-action='save-playlist']").click()
+            user.wait_for_selector(".modal", state="detached")
+            user.locator('.nav-item[data-nav="library"]').click()
+            user.wait_for_selector('#app[data-page="library"][data-tab="overview"]')
+            check("f3-live: detail watched saves live catalogue movie", user.locator('.watched-card .watched-main[data-movie="M002"]').count() == 1 and "Catalog2" in user.locator(".watched-grid").inner_text() and "请选择影片" not in user.locator("body").inner_text())
+            user.locator('.tab-btn[data-tab="diary"]').click()
+            user.wait_for_selector('#app[data-page="library"][data-tab="diary"]')
+            check("f3-live: diary shows live movie record", user.locator('.diary-row[data-diary-movie="M002"]').count() == 1 and "实时片目记录" in user.locator('.diary-row[data-diary-movie="M002"]').inner_text())
+            user.locator('.tab-btn[data-tab="playlists"]').click()
+            user.wait_for_selector('#app[data-page="library"][data-tab="playlists"]')
+            live_pl = user.locator('.playlist-card', has_text="实时片单")
+            check("f3-live: new playlist from live detail has one movie", live_pl.count() == 1 and live_pl.locator(".playlist-count").inner_text() == "1 部", live_pl.inner_text() if live_pl.count() else "missing")
             # observer explicit live ask for another uid uses one POST, updates projection
             obs.locator('.side-btn[data-workspace="monitoring"]').click()
             obs.wait_for_selector("#liveUidInput")
@@ -512,6 +551,25 @@ raise SystemExit(serve.main(sys.argv[1:]))
             bad_out = TMP / "bad-rebuild.json"
             tool_bad = subprocess.run([sys.executable, str(ROOT / "tools" / "make_rebuild_snapshot.py"), "--ask-output", str(bad_ask), "--out", str(bad_out)], capture_output=True, text=True, timeout=20, cwd=str(REPO))
             check("f6-rebuild: tool refuses ml32-display-1 mixed into rebuild", tool_bad.returncode == 2 and "ml32-display-1" in tool_bad.stdout and not bad_out.exists(), tool_bad.stdout + tool_bad.stderr)
+
+            # ---------------- F4 hidden-request C source evidence boundary ----------------
+            for label, snapshot_path in (("missing", p_blocked_missing), ("null", p_blocked_null)):
+                s_blocked = start_server(["--engine", "snapshot", "--snapshot-file", str(snapshot_path)])
+                servers.append(s_blocked)
+                ctx = browser.new_context(viewport={"width": 1585, "height": 992})
+                page = ctx.new_page()
+                page.goto(s_blocked["base"] + "/observer/", wait_until="networkidle")
+                page.wait_for_selector("[data-context-card]")
+                page.locator('.side-btn[data-workspace="rankings"]').click()
+                page.wait_for_selector('.rank-col[data-policy-col="C"] .rank-row')
+                page.locator('.rank-col[data-policy-col="C"] .rank-row[data-movie="M004"]').click()
+                settle(page, 80)
+                src_b = page.locator("#rightbar [data-final-source]").get_attribute("data-final-source")
+                page.locator('.rank-col[data-policy-col="C"] .rank-row[data-movie="M010"]').click()
+                settle(page, 80)
+                src_a = page.locator("#rightbar [data-final-source]").get_attribute("data-final-source")
+                check(f"f4: blocked request with {label} blockedInfoAvailable never infers C source", context_attrs(page)["request"] == "RQ-006" and src_b == "unavailable" and src_a == "unavailable" and "不由屏蔽后名次反推" in page.locator("#rightbar").inner_text(), f"{src_b} {src_a}")
+                ctx.close()
 
             # ---------------- F4 archive profile + unknown user detail clearing (synthetic server) ----------------
             ctx = browser.new_context(viewport={"width": 1585, "height": 992})

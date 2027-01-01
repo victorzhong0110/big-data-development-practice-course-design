@@ -7,7 +7,7 @@
 - **F1 错误不回落**：`shared/data-source.js` 仅在 `/api/info` 明确返回 `mode=synthetic` 时加载合成夹具；HTTP 非成功、网络错误、坏 JSON、缺失/未知 mode 一律在页面显示不可用，不请求 `synthetic-snapshot.json`。`serve.py` 的 snapshot 校验要求非空 `requests`、唯一 `requestId`、合法来源/版本与 archive 无画像/试换。
 - **F2 双端同一次结果**：`contextDefaults` 的显式 `requestId`（及 uid/window/edition/source）优先且必须唯一匹配；矛盾或无匹配会报 `default-mismatch` / `ambiguous-request`，不借用其他请求。live/archive 两端初始只读服务端同一份 `/api/projection`，服务端每个 `(uid, window, edition)` 最多执行一次 ask；页面不会各自 ask 后用相同派生 ID 假装共享。
 - **F3 数据加载顺序与本地状态**：用户端先等待请求/目录数据返回，再重建 movieMap 并读取本地状态；目录暂缺的合法 `movieId` 不会从想看、看过、日记或片单中永久删除，界面显示“片名不可用”与如实占位，刷新与切换观众后按 `movielab.user.v1.<uid>` 隔离恢复。
-- **F4 不可用上下文清空详情**：来源为 archive 或 `profileAvailable=false` 时画像只显示不可用说明；未知观众在特征/画像中不保留上一位观众的预览行、评分、曲线或偏好条。观察端历史前进不再把恢复误判为新导航（`popstate` 期间不 pushState），历史往返保持清空状态。
+- **F4 不可用上下文清空详情**：来源为 archive 或 `profileAvailable=false` 时画像只显示不可用说明；未知观众在特征/画像中不保留上一位观众的预览行、评分、曲线或偏好条。发生屏蔽（`hiddenCount>0`）且缺少屏蔽前名次证据时不从屏蔽后 B 名次倒推 C 来源（`blockedInfoAvailable` 缺失、null 或 false 均不推断）。观察端历史前进不再把恢复误判为新导航（`popstate` 期间不 pushState），历史往返保持清空状态。
 - **F5 图稿布局修正**：O1 首屏适配并留边；O5 改为上方宽散点、下方宽表；O6 主体为逐用户有符号、以 0 为中心的 NDCG@10 差值柱，三类计数仅作摘要；O7 瀑布分段与合计可见；侧栏改为 7 个不同线性 SVG 图标与清晰激活态；右栏上下文卡压缩为两行；精简重复说明；U3 竖图标题置底；U4 取消想看改为圆形图标按钮。
 - **F6 本机素材与重建快照链路**：按 `movieId` 读取显式 manifest 的本地许可图片（card/hero/detail/theme/stills），缺项保留占位，非合成模式绝不使用合成图，服务端只接受位于素材目录内的图片路径。新增离线 `collect_rebuild_asks.py`（每次观众只 ask 一次）与 `make_rebuild_snapshot.py`（纯本地转换并校验最小只读快照），支持 `ml32-mac-rebuild-1` 独立离线进程到双端快照的可执行链路。
 
@@ -27,15 +27,15 @@ python3 frontend/serve.py --engine snapshot --snapshot-file <本机快照.json> 
 python3 frontend/serve.py --engine live --installation <安装目录> --scratch <可写临时目录> \
   --catalogue <含 movies.csv 的目录> --window 80 --mode base --uid <观众 uid>
 
-# 4) 显式存档（固定 t80 / cached；每榜最多 10 项，无完整画像或试换）
-python3 frontend/serve.py --engine archive --archive <显式存档目录>
+# 4) 显式存档（p4_archive.parse 读取单个可信 HTML；固定 t80 / cached；每榜最多 10 项，无完整画像或试换）
+python3 frontend/serve.py --engine archive --archive <MovieLab-P4.html> --uid <默认观众 uid>
 ```
 
 - 用户端入口：`http://127.0.0.1:8000/user/`
 - 算法观察端入口：`http://127.0.0.1:8000/observer/`
 - `--engine live` 需要本机已核验的安装目录与可写 scratch 目录；`--mode` 默认 `base`，仅接受 `base`/`all`/`w-only`；窗口仅 `70`/`80`。live 当前只使用 `ml32-display-1`；`ml32-mac-rebuild-1` 只能走独立离线进程后由 snapshot 模式读取，不能载入常驻服务。
 - `--engine snapshot` 需要一个只含公开可展示字段的最小 JSON 快照（顶层至少含非空 `requests`，以及 `movies`、`users`、`contextDefaults` 等；`requestId` 必须唯一，archive 请求必须 `profileAvailable=false`。仓库内 `frontend/fixtures/synthetic-snapshot.json` 是合成示例，不得提交真实用户明细）。
-- `--uid` 仅用于 live/archive 模式的默认观众；未知观众不提供画像或推荐。错误时返回不可用，不会自动回退到合成数据。
+- `--uid` 仅用于 live/archive 模式的默认观众；archive 需以 `--archive` 指向单个 MovieLab-P4.html 并指定默认观众（未知观众不提供画像或推荐）。错误时返回不可用，不会自动回退到合成数据。
 - 接口：`GET /api/info`、`GET /api/snapshot`（仅 snapshot 模式）、`GET /api/projection`（live/archive 共享只读投影）、`POST /api/ask`（仅 live/archive 模式）、`GET /api/asset/<movieId>/<slot>`（仅显式许可素材）。`/api/ask` 在一次 `session` 调用的结果中同时取得 `a/b/c/source/edition/window/execution/routes`，没有通过三次请求拼接。
 
 ## 本机许可素材（F6）
@@ -128,7 +128,7 @@ python3 frontend/tests/_smoke.py
 # 端到端合成走查（189 项检查：六页、七区、状态机、边界、历史、过期异步、图标/图表几何、F1–F6 回归）
 python3 frontend/tests/browser_test.py
 
-# 独立修订回归（66 项：F1 错误不回落、F2 显式上下文与单次 ask、F3 本地状态、F4 清空详情、
+# 独立修订回归（71 项：F1 错误不回落、F2 显式上下文与单次 ask、F3 本地状态与 live 详情、F4 清空详情与屏蔽证据、
 # F6 素材 manifest 与离线重建快照工具；含 fake live 服务与真实 Chromium）
 python3 frontend/tests/revise_test.py
 ```
@@ -140,7 +140,7 @@ python3 frontend/tests/revise_test.py
 - `make_fixture.py` 自检通过；
 - `_smoke.py`：两端页面加载无 console/pageerror；
 - `browser_test.py`：`SUMMARY passed=189 failed=0`；
-- `revise_test.py`：`SUMMARY passed=66 failed=0`；
+- `revise_test.py`：`SUMMARY passed=71 failed=0`；
 - `node --check`（全部 JS）、`py_compile`（`serve.py` 与工具/测试脚本）通过；
 - 浏览器测试确认无外部请求、无控制台/页面错误，且各历史/筛选/过期响应/错误不回落分支通过。
 

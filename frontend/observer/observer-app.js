@@ -710,7 +710,7 @@ function renderRankings(s) {
   const front = prefix != null && b.hiddenCount === 0 ? b.b.slice(0, prefix) : null;
   const fill = front ? b.c.filter((id) => !front.includes(id)).length : null;
   const policyNote = b.hiddenCount > 0
-    ? `发生屏蔽 ${b.hiddenCount} 项（屏蔽后不补位）；缺少屏蔽前信息时不反推 C 的来源。`
+    ? `发生屏蔽 ${b.hiddenCount} 项（屏蔽后不补位）；缺少屏蔽前名次证据时不反推 C 的来源。`
     : (b.source === 'archive' ? '显式存档（p4-round2，cached）：无完整历史，不反推 C 的来源。' : policyText(b.historyCount));
   els.main.innerHTML = `<div class="ws-head">
       <div><h1 class="ws-title">推荐链路</h1><p class="ws-sub">同一请求三榜按 movieId 连线，缺榜不补线 · ${esc(b.edition)} · t${esc(b.window)} · ${esc(b.source)}/${esc(b.execution)}</p></div>
@@ -1243,12 +1243,12 @@ function rightRankings(s) {
     <div class="rb-section"><div class="rb-title">C 的最终来源</div>
       <div data-final-source="${esc(csrc.source)}"><span class="tag ${csrc.source === 'B' ? 'blue' : csrc.source === 'A' ? 'mint' : 'amber'}">${csrc.source === 'B' ? 'B 学习精排' : csrc.source === 'A' ? 'A 固定融合' : csrc.source === 'not-in-c' ? '未进入 C' : '不可用'}</span></div>
       <div class="rb-note">${esc(csrc.reason)}</div>
-      ${b.hiddenCount > 0 ? `<div class="rb-note">屏蔽 ${esc(b.hiddenCount)} 项（不补位）${b.blockedInfoAvailable === false ? '；缺少屏蔽前信息，不反推来源' : ''}。</div>` : ''}
+      ${b.hiddenCount > 0 ? `<div class="rb-note">屏蔽 ${esc(b.hiddenCount)} 项（不补位）；缺少屏蔽前名次证据，不由屏蔽后名次反推来源。</div>` : ''}
     </div>
     <div class="rb-section"><div class="rb-title">召回名次<span class="panel-sub">仅在有证据时显示</span></div>${recallHtml}</div>
     <div class="rb-section"><div class="rb-title">排序特征</div>${featuresHtml}</div>
     <div class="rb-section"><div class="rb-title">选择器执行路径 (routes)</div>${routesHtml}</div>
-    <div class="rb-section"><div class="rb-note" style="margin-top:0">${esc(b.source === 'archive' ? '显式存档：无完整历史，来源不反推。' : (b.hiddenCount > 0 ? '发生屏蔽：缺少屏蔽前信息时不反推 C 来源。' : policyText(b.historyCount)))}</div></div>`;
+      <div class="rb-note" style="margin-top:0">${esc(b.source === 'archive' ? '显式存档：无完整历史，来源不反推。' : (b.hiddenCount > 0 ? '发生屏蔽：缺少屏蔽前名次证据时不反推 C 来源。' : policyText(b.historyCount)))}</div></div>`;
 }
 
 function rightLab(s) {
