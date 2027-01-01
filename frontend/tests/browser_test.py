@@ -348,11 +348,29 @@ def run():
             check("obs: no brand text", "映单" not in page.locator("body").inner_text())
             side_labels = page.locator(".side-btn").all_inner_texts()
             check("obs: seven workspaces in order", side_labels == ["系统总览", "数据与特征", "用户画像", "推荐链路", "实验室", "模型版本", "运行监控"], str(side_labels))
+            side_icons = page.evaluate("""() => {
+                const btns = [...document.querySelectorAll('.side-btn')];
+                return {
+                    count: btns.length,
+                    icons: btns.filter(b => b.querySelector('svg.side-icon')).length,
+                    marks: new Set(btns.map(b => b.querySelector('svg.side-icon')?.innerHTML || '')).size,
+                    activeStroke: getComputedStyle(document.querySelector('.side-btn.is-active svg.side-icon')).stroke,
+                    inactiveStroke: getComputedStyle(document.querySelector('.side-btn:not(.is-active) svg.side-icon')).stroke,
+                    fontSize: parseFloat(getComputedStyle(document.querySelector('.side-btn')).fontSize)
+                };
+            }""")
+            check("obs: sidebar has 7 distinct linear icons, active state and legible size", side_icons["count"] == 7 and side_icons["icons"] == 7 and side_icons["marks"] == 7 and side_icons["activeStroke"] != side_icons["inactiveStroke"] and side_icons["fontSize"] >= 13, str(side_icons))
             attrs = ctx_attrs()
             check("obs: default context bound to RQ-001", attrs["uid"] == "U1001" and attrs["request"] == "RQ-001" and attrs["window"] == "80" and attrs["edition"] == "ml32-display-1" and attrs["source"] == "live" and attrs["card"] == {"uid": "U1001", "request": "RQ-001", "window": "80", "edition": "ml32-display-1", "source": "live"}, str(attrs))
             check("obs: statusbar shows synthetic and read-only", "合成示例" in page.locator("#statusbar").inner_text() and "只读" in page.locator("#statusbar").inner_text())
             check("obs: overview has 13 nodes and 18 edges", page.locator(".canvas-node").count() == 13 and page.locator(".canvas-edge").count() == 18)
             check("obs: default selected pool has blue edges and right detail", "is-selected" in page.locator('.canvas-node[data-node="pool"]').get_attribute("class") and page.locator(".canvas-edge.is-active").count() >= 6)
+            canvas_margin = page.evaluate("""() => {
+                const vp = document.querySelector('#canvasViewport').getBoundingClientRect();
+                const node = document.querySelector('.canvas-node[data-node="C"]').getBoundingClientRect();
+                return { right: vp.right - node.right, left: node.left - vp.left, top: node.top - vp.top, bottom: vp.bottom - node.bottom, scale: Number(document.querySelector('#canvasWorld').dataset.scale) };
+            }""")
+            check("obs: initial canvas fits C node inside viewport with margin", canvas_margin["right"] >= 8 and canvas_margin["left"] >= 8 and canvas_margin["top"] >= 8 and canvas_margin["bottom"] >= 8 and canvas_margin["scale"] < 1, str(canvas_margin))
             rb_text = page.locator("#rightbar").inner_text()
             check("obs: pool overview shows dedup, 4 channels, candidates", "去重数量" in rb_text and "268" in rb_text and page.locator("#rightbar .bar-row").count() == 4 and page.locator("#rightbar [data-action='open-movie-rankings']").count() == 5)
             page.screenshot(path=str(EVIDENCE / "observer-overview.png"))
@@ -454,6 +472,37 @@ def run():
             page.wait_for_timeout(40)
             check("obs: archive C source unavailable, no reverse inference", page.locator("#rightbar [data-final-source]").get_attribute("data-final-source") == "unavailable" and "存档" in page.locator("#rightbar").inner_text())
             check("obs: archive routes unavailable", page.locator("#rightbar [data-routes='unavailable']").count() == 1)
+            # F4 archive profile unavailable + unknown user clears preview + history round trip
+            page.locator('.side-btn[data-workspace="profile"]').click()
+            page.wait_for_selector('#app[data-workspace="profile"]')
+            check("obs: archive profile unavailable hides ratings and preferences", page.locator('[data-profile-unavailable="profile-unavailable"]').count() >= 1 and page.locator(".profile-line").count() == 0 and page.locator("#main table.data tbody tr").count() == 0 and page.locator("#rightbar .bar-row").count() == 0 and "未提供完整画像" in page.locator("#main").inner_text())
+            page.locator('.side-btn[data-workspace="features"]').click()
+            page.wait_for_selector('#app[data-workspace="features"]')
+            check("obs: archive features hides personal preview detail", page.locator("#rightbar [data-preview-row]").count() == 0)
+            select_value("#userSelect", "U9999")
+            check("obs: unknown user in features clears preview selection", ctx_attrs()["request"] == "" and page.locator("#rightbar [data-preview-row]").count() == 0 and page.locator("#rightbar [data-action='goto-profile']").count() == 0 and obs_state()["selection"]["previewUid"] is None, str(ctx_attrs()))
+            page.go_back()
+            page.wait_for_selector('#app[data-workspace="features"]')
+            page.wait_for_timeout(60)
+            check("obs: back to archive features keeps preview cleared", ctx_attrs()["request"] == "RQ-007" and ctx_attrs()["source"] == "archive" and page.locator("#rightbar [data-preview-row]").count() == 0, str(ctx_attrs()))
+            page.go_back()
+            page.wait_for_selector('#app[data-workspace="profile"]')
+            page.wait_for_timeout(60)
+            check("obs: back to archive profile keeps full profile hidden", ctx_attrs()["request"] == "RQ-007" and page.locator('[data-profile-unavailable="profile-unavailable"]').count() >= 1 and page.locator(".profile-line").count() == 0 and page.locator("#main table.data tbody tr").count() == 0, str(ctx_attrs()))
+            page.go_forward()
+            page.wait_for_selector('#app[data-workspace="features"]')
+            page.wait_for_timeout(60)
+            check("obs: forward to archive features keeps preview cleared", ctx_attrs()["request"] == "RQ-007" and page.locator("#rightbar [data-preview-row]").count() == 0, str(ctx_attrs()))
+            page.go_forward()
+            page.wait_for_selector('#app[data-workspace="features"]')
+            page.wait_for_timeout(60)
+            check("obs: forward to unknown user features keeps preview cleared", ctx_attrs()["uid"] == "U9999" and page.locator("#rightbar [data-preview-row]").count() == 0, str(ctx_attrs()))
+            select_value("#userSelect", "U1001")
+            settle()
+            select_value("#editionSelect", "ml32-display-1")
+            settle()
+            page.locator('.side-btn[data-workspace="rankings"]').click()
+            page.wait_for_selector('#app[data-workspace="rankings"]')
             # hidden RQ-006 + truncation
             select_value("#editionSelect", "ml32-display-1")
             settle()
@@ -563,6 +612,11 @@ def run():
             page.wait_for_selector('#app[data-workspace="lab"]')
             check("obs: lab scatter plots only 5 paired strategies", page.locator(".scatter-point").count() == 5 and page.locator("svg[data-paired-points]").get_attribute("data-paired-points") == "5")
             check("obs: lab table 6 strategies with separate metrics", page.locator("table.data tbody tr").count() == 6 and "Recall@10" in page.locator("thead").inner_text() and "Recall@100" in page.locator("thead").inner_text() and "CPU ms" in page.locator("thead").inner_text() and "墙钟 ms" in page.locator("thead").inner_text() and "未配对" in page.locator("table.data").inner_text())
+            lab_layout = page.evaluate("""() => {
+                const panels = [...document.querySelectorAll('.lab-grid > .panel')].map(p => p.getBoundingClientRect());
+                return { count: panels.length, topA: panels[0].top, bottomA: panels[0].bottom, topB: panels[1].top, widthA: panels[0].width, widthB: panels[1].width, mainW: document.querySelector('#main').clientWidth };
+            }""")
+            check("obs: lab stacks wide scatter above wide table", lab_layout["count"] == 2 and lab_layout["bottomA"] <= lab_layout["topB"] + 1 and lab_layout["widthA"] > 800 and lab_layout["widthB"] > 800 and abs(lab_layout["widthA"] - lab_layout["widthB"]) <= 2, str(lab_layout))
             page.locator('tr[data-strategy="S1"]').click()
             page.wait_for_timeout(40)
             comp = page.locator("#rightbar [data-comparable]").get_attribute("data-comparable")
@@ -612,6 +666,12 @@ def run():
             page.locator('.side-btn[data-workspace="versions"]').click()
             page.wait_for_selector('#app[data-workspace="versions"]')
             check("obs: versions histogram counts 2/1/3", page.locator('[data-version-bucket="down"]').get_attribute("data-count") == "2" and page.locator('[data-version-bucket="flat"]').get_attribute("data-count") == "1" and page.locator('[data-version-bucket="up"]').get_attribute("data-count") == "3")
+            delta_bars = page.evaluate("""() => [...document.querySelectorAll('.delta-user')].map(el => {
+                const track = el.querySelector('.delta-track').getBoundingClientRect();
+                const bar = el.querySelector('.delta-bar').getBoundingClientRect();
+                return { d: Number(el.dataset.deltaBar), w: bar.width, h: bar.height, center: (bar.top + bar.height / 2) - (track.top + track.height / 2) };
+            })""")
+            check("obs: versions charts signed per-user zero-centered delta bars", len(delta_bars) == 6 and all(b["w"] > 0 and b["h"] > 0 for b in delta_bars) and sum(1 for b in delta_bars if b["d"] < 0) == 2 and sum(1 for b in delta_bars if b["d"] == 0) == 1 and sum(1 for b in delta_bars if b["d"] > 0) == 3 and all((b["d"] < 0 and b["center"] > 0) or (b["d"] > 0 and b["center"] < 0) or (b["d"] == 0 and abs(b["center"]) <= 4) for b in delta_bars), str(delta_bars))
             check("obs: versions diff table 6 rows", page.locator("table.data tbody tr").count() == 6)
             check("obs: versions no publish action", page.locator("button", has_text="发布").count() == 0 and "未执行" in page.locator("#rightbar").inner_text())
             page.locator('tr[data-uid="U1001"]').click()
@@ -650,6 +710,8 @@ def run():
             check("obs: monitoring separates aggregate note and single request", "聚合统计" in page.locator("#main").inner_text() and "单次请求" in page.locator("#main").inner_text())
             check("obs: request list shows 11 requests with current selected", page.locator("table.data tbody tr").count() == 11 and page.locator('tr.is-selected[data-request="RQ-005"]').count() == 1)
             check("obs: waterfall shows RQ-005 four stages", page.locator('[data-waterfall-request="RQ-005"] .waterfall-row').count() == 5 and "88.7 ms" in page.locator("#rightbar").inner_text() and page.locator("#rightbar [data-request-total]").get_attribute("data-request-total") == "88.7")
+            wf_widths = page.evaluate("() => [...document.querySelectorAll('[data-waterfall-request=\"RQ-005\"] .waterfall-fill')].map(x => x.offsetWidth)")
+            check("obs: waterfall segments and total have visible widths", len(wf_widths) == 5 and all(w > 0 for w in wf_widths) and wf_widths[-1] >= max(wf_widths[:-1]), str(wf_widths))
             page.locator('tr[data-request="RQ-002"]').click()
             settle()
             attrs = ctx_attrs()

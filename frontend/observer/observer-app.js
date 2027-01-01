@@ -28,6 +28,7 @@ let lastPushedIndex = 0;
 let toastTimer = null;
 const uiState = { liveUid: '', liveError: '', liveBusy: false };
 const canvasView = { x: 0, y: 0, scale: 1 };
+let canvasFitted = false;
 let dragState = null;
 
 const COLORS = ['#7fb8ff', '#7ee2b8', '#ffb86b', '#ff8fb1', '#c9a6ff', '#f2d16b', '#8fd3ff', '#ff9f7a'];
@@ -102,6 +103,8 @@ function noMatchText(s) {
     case 'loading': return '正在绑定匹配结果…';
     case 'request-failed': return '请求失败（不自动切换数据源）';
     case 'invalid-response': return '返回记录不符合契约（不自动切换数据源）';
+    case 'ambiguous-request': return '同一观众、窗口与版本存在多条请求，无法唯一绑定；已保留筛选并清空不相容详情。';
+    case 'default-mismatch': return '初始上下文的请求标识与观众/窗口/版本不一致，无法唯一绑定；不会串用其他请求。';
     case 'no-request': return '当前筛选没有匹配请求；已保留筛选并清空不相容详情。';
     default: return '当前没有匹配结果。';
   }
@@ -184,14 +187,9 @@ function contextCardHtml() {
     ? `<div class="rb-note">${esc(noMatchText(s))}</div>`
     : (s.loading ? '<div class="rb-note">正在绑定匹配结果；旧详情已清空。</div>' : '');
   return `<div class="ctx-card${s.noMatchReason ? ' is-no-match' : ''}" data-context-card data-right-uid="${esc(c.uid ?? '')}" data-right-request="${esc(c.requestId ?? '')}" data-right-window="${esc(c.window ?? '')}" data-right-edition="${esc(c.edition ?? '')}" data-right-source="${esc(c.source ?? '')}">
-    <div class="rb-title">当前上下文</div>
-    <dl class="rb-kv">
-      <dt>用户</dt><dd data-ctx="uid">${esc(c.uid ?? '—')}</dd>
-      <dt>请求</dt><dd data-ctx="requestId">${esc(c.requestId ?? '—')}${originTag}</dd>
-      <dt>窗口</dt><dd data-ctx="window">${c.window != null ? 't' + esc(c.window) : '—'}</dd>
-      <dt>版本</dt><dd data-ctx="edition">${esc(c.edition ?? '—')}</dd>
-      <dt>来源</dt><dd data-ctx="source">${esc(c.source ?? '—')}${c.execution ? ' · ' + esc(c.execution) : ''}</dd>
-    </dl>
+    <div class="ctx-head"><span class="rb-title">当前上下文</span><span class="ctx-tag">只读</span></div>
+    <div class="ctx-line"><span class="ctx-k">观众</span><b data-ctx="uid">${esc(c.uid ?? '—')}</b><span class="ctx-k">窗口</span><span data-ctx="window">${c.window != null ? 't' + esc(c.window) : '—'}</span><span class="ctx-k">版本</span><span data-ctx="edition">${esc(c.edition ?? '—')}</span></div>
+    <div class="ctx-line"><span class="ctx-k">请求</span><span class="mono" data-ctx="requestId">${esc(c.requestId ?? '—')}</span>${originTag}<span class="ctx-k">来源</span><span data-ctx="source">${esc(c.source ?? '—')}${c.execution ? ' · ' + esc(c.execution) : ''}</span></div>
     ${note}
   </div>`;
 }
@@ -227,7 +225,9 @@ function nodeMetaText(node, s) {
       if (!s.context.uid) return '无匹配 · 不可用';
       const u = userById(s.context.uid);
       if (u?.unknown) return '未知观众 · 不可用';
-      return `${s.context.uid} · ${u?.historyCount != null ? u.historyCount + ' 条历史' : '历史不可用'}`;
+      if (!s.bound) return `${s.context.uid} · 无匹配请求，画像不可用`;
+      const hc = s.bound.historyCount != null ? s.bound.historyCount : null;
+      return `${s.context.uid} · ${hc != null ? hc + ' 条历史' : '历史不可用'}`;
     }
     case 'ease': case 'itemcf': case 'als': case 'tags': {
       const key = { ease: 'EASE', itemcf: 'ItemCF', als: 'ALS', tags: 'Tags' }[node.id];
@@ -274,7 +274,7 @@ function renderOverview(s) {
   els.main.innerHTML = `<div class="ws-head">
       <div>
         <h1 class="ws-title">系统总览</h1>
-        <p class="ws-sub">全景画布：上层离线构建，下层单次推荐；点选节点更新右侧概览与明细，双击或点右侧按钮进入对应工作区。</p>
+        <p class="ws-sub">上层离线构建、下层单次推荐；点选看右侧详情，双击进入工作区。</p>
       </div>
       <div class="ws-tabs" role="tablist" aria-label="总览控制">
         <button type="button" data-action="canvas-fit">适配画布</button>
@@ -304,6 +304,10 @@ function renderOverview(s) {
         <svg viewBox="0 0 132 84">${graph.miniNodes}<rect class="mini-view" x="0" y="0" width="132" height="84"/></svg>
       </div>
     </div>`;
+  if (!canvasFitted) {
+    fitCanvas();
+    canvasFitted = true;
+  }
 }
 
 function applyCanvasTransform() {
@@ -479,7 +483,7 @@ function renderFeatures(s) {
     }
   }
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">数据与特征</h1><p class="ws-sub">上图下表：查看字段来源、计算与分布；选择当前用户行进入画像。上下文保持同一请求与观众。</p></div>
+      <div><h1 class="ws-title">数据与特征</h1><p class="ws-sub">字段来源、血缘与预览表；点当前用户行进入画像。</p></div>
       <div class="ws-tabs" role="tablist" aria-label="数据与特征视图">
         <button type="button" class="${tab === 'overview' ? 'is-active' : ''}" data-action="features-tab" data-tab="overview">数据概览</button>
         <button type="button" class="${tab === 'lineage' ? 'is-active' : ''}" data-action="features-tab" data-tab="lineage">特征血缘</button>
@@ -515,6 +519,17 @@ function profileData(uid) {
   return { user, entries, months };
 }
 
+function profileCapability(s) {
+  if (!s.bound) {
+    return { ok: false, code: 'no-request', text: '当前筛选没有匹配请求，完整画像不可用；已清空不相容的评分、曲线与偏好。' };
+  }
+  if (s.bound.source === 'archive' || s.bound.profileAvailable === false) {
+    const why = s.bound.profileAvailable === false ? '（profileAvailable=false）' : '';
+    return { ok: false, code: 'profile-unavailable', text: `当前请求来源为 ${s.bound.source}${why}，未提供完整画像；不展示评分记录、按月曲线或高分偏好。` };
+  }
+  return { ok: true };
+}
+
 function lineChartSvg(months, series, opts = {}) {
   const W = 760; const H = 246; const L = 38; const R = 14; const T = 14; const B = 30;
   const maxVal = Math.max(1, ...series.flatMap((s) => s.values));
@@ -548,6 +563,25 @@ function renderProfile(s) {
         <label class="range-controls">观众 <select id="profileUser">${userOpts}</select></label>
       </div></div>
       <div class="empty-state" style="margin-top:12px" data-unknown-user="true">不可用：${u?.unknown ? '未知观众不提供伪个性化结果。' : '没有该观众的评分记录。'}</div>`;
+  } else if (!profileCapability(s).ok) {
+    const cap = profileCapability(s);
+    const b = s.bound;
+    body = `${s.noMatchReason ? `<div class="notice notice-warn" data-no-match="${esc(s.noMatchReason)}">${esc(noMatchText(s))}</div>` : ''}
+      <div class="panel" data-profile-unavailable="${esc(cap.code)}">
+        <div class="profile-head">
+          <div class="profile-avatar" aria-hidden="true">${esc(data.user.name.slice(0, 1))}</div>
+          <div>
+            <div style="font-size:14px;font-weight:600">${esc(data.user.name)} <span class="mono dim">${esc(data.user.uid)}</span></div>
+            <div class="dim" style="font-size:11px;margin-top:3px">${b ? `当前请求 ${esc(b.requestId)} · t${esc(b.window)} · ${esc(b.edition)} · ${esc(b.source)}/${esc(b.execution || '—')}` : '无匹配请求'}</div>
+          </div>
+          <label class="range-controls" style="margin-left:auto">观众 <select id="profileUser" aria-label="切换观众">${userOpts}</select></label>
+        </div>
+        <div class="notice notice-warn" style="margin:12px 0 0">${esc(cap.text)}</div>
+        <dl class="rb-kv" style="margin-top:12px">
+          <dt>画像能力</dt><dd>不可用（${esc(cap.code)}）</dd>
+          <dt>当前来源</dt><dd>${b ? esc(b.source) : '无请求'}${b?.profileAvailable === false ? ' · profileAvailable=false' : ''}</dd>
+        </dl>
+      </div>`;
   } else {
     const { user, entries, months } = data;
     const storedRange = s.selection.profileRange || {};
@@ -617,7 +651,7 @@ function renderProfile(s) {
     data.__range = { start, end, highSorted, maxHigh, startLabel: start ? monthLabel(start) : '—', endLabel: end ? monthLabel(end) : '—' };
   }
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">用户画像</h1><p class="ws-sub">观众评分摘要、按月多线图与记录表；筛选日期只影响本图与记录，不改全局开发窗。</p></div>
+      <div><h1 class="ws-title">用户画像</h1><p class="ws-sub">评分摘要、按月多线图与记录；日期筛选只影响本页，不改全局开发窗。</p></div>
     </div>${body}`;
   const rs = document.getElementById('rangeStart'); const re = document.getElementById('rangeEnd');
   if (rs && data?.__range) { rs.value = data.__range.start || ''; }
@@ -679,7 +713,7 @@ function renderRankings(s) {
     ? `发生屏蔽 ${b.hiddenCount} 项（屏蔽后不补位）；缺少屏蔽前信息时不反推 C 的来源。`
     : (b.source === 'archive' ? '显式存档（p4-round2，cached）：无完整历史，不反推 C 的来源。' : policyText(b.historyCount));
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">推荐链路</h1><p class="ws-sub">同一请求的 A 固定融合、B 学习精排、C 分组补位；按 movieId 连线，缺榜不补线。当前版本 ${esc(b.edition)} · 窗口 t${esc(b.window)} · ${esc(b.source)}/${esc(b.execution)}</p></div>
+      <div><h1 class="ws-title">推荐链路</h1><p class="ws-sub">同一请求三榜按 movieId 连线，缺榜不补线 · ${esc(b.edition)} · t${esc(b.window)} · ${esc(b.source)}/${esc(b.execution)}</p></div>
     </div>
     <div class="notice notice-info" data-policy-note>${esc(policyNote)}</div>
     <div class="panel rankings-wrap">
@@ -853,7 +887,7 @@ function renderLab(s) {
       </div>`;
   }
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">实验室</h1><p class="ws-sub">策略对比、实验记录、参数配置联动；比较只用同一口径、窗口、版本和测量条件，参数只读。</p></div>
+      <div><h1 class="ws-title">实验室</h1><p class="ws-sub">策略对比、记录与参数只读联动；仅同口径、窗口、版本和测量条件可比。</p></div>
       <div class="ws-tabs" role="tablist" aria-label="实验室视图">
         <button type="button" class="${tab === 'compare' ? 'is-active' : ''}" data-action="lab-tab" data-tab="compare">策略对比</button>
         <button type="button" class="${tab === 'records' ? 'is-active' : ''}" data-action="lab-tab" data-tab="records">实验记录</button>
@@ -881,8 +915,17 @@ function renderVersions(s) {
     const down = users.filter((u) => u.delta < 0);
     const flat = users.filter((u) => u.delta === 0);
     const up = users.filter((u) => u.delta > 0);
-    const maxCount = Math.max(1, down.length, flat.length, up.length);
-    const barH = (n) => Math.max(3, Math.round((n / maxCount) * 112));
+    const maxAbs = Math.max(0.001, ...users.map((u) => Math.abs(Number(u.delta) || 0)));
+    const deltaBars = users.map((u) => {
+      const d = Number(u.delta) || 0;
+      const pct = d === 0 ? 2 : Math.max(4, Math.min(48, Math.round((Math.abs(d) / maxAbs) * 48)));
+      const kind = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+      const style = d > 0 ? `bottom:50%;height:${pct}%` : d < 0 ? `top:50%;height:${pct}%` : 'top:50%;height:3px';
+      return `<button type="button" class="delta-user${s.selection.diffUid === u.uid ? ' is-selected' : ''}" data-action="select-diff-user" data-uid="${esc(u.uid)}" data-delta-bar="${esc(u.delta)}" aria-label="${esc(u.uid)} 变化 ${d > 0 ? '+' : ''}${fmtScore(d)}">
+        <span class="delta-track"><span class="delta-bar ${kind}" style="${style}"></span></span>
+        <span class="delta-uid">${esc(u.uid)}</span>
+      </button>`;
+    }).join('');
     const rows = users.map((u) => {
       const user = userById(u.uid);
       const hasReq = u.requestId && (snapshot.requests || []).some((r) => r.requestId === u.requestId);
@@ -897,13 +940,16 @@ function renderVersions(s) {
       </tr>`;
     }).join('');
     body = `<div class="panel">
-        <h2 class="panel-title">逐用户 NDCG@10 变化<span class="panel-sub">候选 − 基线；策略 B 与 C 的差异不等同重训前后</span></h2>
-        <div class="histogram" data-histogram>
-          <div class="hist-col" data-version-bucket="down" data-count="${down.length}"><div class="hist-count">${down.length}</div><div class="hist-bar down" style="height:${barH(down.length)}px"></div><div class="hist-label">下降</div></div>
-          <div class="hist-col" data-version-bucket="flat" data-count="${flat.length}"><div class="hist-count">${flat.length}</div><div class="hist-bar flat" style="height:${barH(flat.length)}px"></div><div class="hist-label">持平</div></div>
-          <div class="hist-col" data-version-bucket="up" data-count="${up.length}"><div class="hist-count">${up.length}</div><div class="hist-bar up" style="height:${barH(up.length)}px"></div><div class="hist-label">提升</div></div>
+        <h2 class="panel-title">逐用户 NDCG@10 变化<span class="panel-sub">候选 − 基线；以 0 为中心，向下珊瑚表示下降、灰为持平、向上薄荷表示提升</span></h2>
+        <div class="delta-chart" data-histogram data-delta-chart data-zero-centered="true">
+          <div class="delta-axis" aria-hidden="true"><span>+${maxAbs.toFixed(3)}</span><span>0</span><span>−${maxAbs.toFixed(3)}</span></div>
+          <div class="delta-bars">${deltaBars || '<div class="rb-note">没有逐用户差异记录（不可用）</div>'}</div>
         </div>
-        <div class="legend-row"><span><span class="tag coral">下降</span> ${down.length} 人</span><span><span class="tag">持平</span> ${flat.length} 人</span><span><span class="tag mint">提升</span> ${up.length} 人</span></div>
+        <div class="delta-summary">
+          <span class="delta-chip down" data-version-bucket="down" data-count="${down.length}"><b>${down.length}</b> 人下降</span>
+          <span class="delta-chip flat" data-version-bucket="flat" data-count="${flat.length}"><b>${flat.length}</b> 人持平</span>
+          <span class="delta-chip up" data-version-bucket="up" data-count="${up.length}"><b>${up.length}</b> 人提升</span>
+        </div>
       </div>
       <div class="panel">
         <h2 class="panel-title">差异表<span class="panel-sub">点选用户查看画像与对应请求；缺失匹配记录时如实说明</span></h2>
@@ -911,7 +957,7 @@ function renderVersions(s) {
       </div>`;
   }
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">模型版本</h1><p class="ws-sub">基线与候选联动分布、差异表、检查与前十重合率；无发布动作。对比版本与当前全局版本分开。</p></div>
+      <div><h1 class="ws-title">模型版本</h1><p class="ws-sub">逐用户差值分布、差异表与只读检查；对比版本独立于当前全局版本。</p></div>
     </div>
     <div class="panel">
       <div class="version-controls">
@@ -1022,7 +1068,7 @@ function renderMonitoring(s) {
       ${uiState.liveError ? `<span style="color:var(--coral);font-size:11px" data-live-error>${esc(uiState.liveError)}</span>` : ''}
     </div></div>` : '';
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">运行监控</h1><p class="ws-sub">总体延迟分位数与单次请求耗时分开；选具体请求查看分解，再定位到同一次推荐链路。</p></div>
+      <div><h1 class="ws-title">运行监控</h1><p class="ws-sub">聚合分位数与单次请求瀑布分开；选请求查看分解并定位到同一链路。</p></div>
       <div class="ws-tabs" role="tablist" aria-label="运行监控视图">
         <button type="button" class="${tab === 'requests' ? 'is-active' : ''}" data-action="monitor-tab" data-tab="requests">请求分析</button>
         <button type="button" class="${tab === 'resources' ? 'is-active' : ''}" data-action="monitor-tab" data-tab="resources">资源使用</button>
@@ -1088,7 +1134,11 @@ function rightOverview(s) {
 function rightFeatures(s) {
   const feature = featureById(s.selection.featureId || 'f_rating_count');
   const lineageNode = (snapshot.featureLineage?.nodes || []).find((n) => n.id === s.selection.lineageNode);
-  const row = (snapshot.featureLineage?.previewRows || []).find((r) => String(r.uid) === String(s.selection.previewUid));
+  const contextUnknown = Boolean(s.context.uid && userById(s.context.uid)?.unknown);
+  const previewUid = contextUnknown || !profileCapability(s).ok ? null : s.selection.previewUid;
+  const row = previewUid != null
+    ? (snapshot.featureLineage?.previewRows || []).find((r) => String(r.uid) === String(previewUid))
+    : null;
   let html = '<div class="rb-title">字段详情</div>';
   if (!feature) {
     html += '<div class="rb-note">该字段不可用（未记录）。</div>';
@@ -1107,7 +1157,7 @@ function rightFeatures(s) {
     html += `<div class="rb-section"><div class="rb-title">血缘节点</div><dl class="rb-kv"><dt>节点</dt><dd>${esc(lineageNode.label)}</dd><dt>类型</dt><dd>${esc(lineageNode.kind === 'source' ? '数据源' : lineageNode.kind === 'excluded' ? '排除项' : '转换')}</dd></dl></div>`;
   }
   if (row) {
-    html += `<div class="rb-section"><div class="rb-title">预览行 ${esc(row.uid)}</div><dl class="rb-kv">
+    html += `<div class="rb-section" data-preview-row="${esc(row.uid)}"><div class="rb-title">预览行 ${esc(row.uid)}</div><dl class="rb-kv">
       <dt>历史条数</dt><dd>${esc(row.historyCount ?? '不可用')}</dd>
       <dt>评分次数</dt><dd>${esc(row.f_rating_count ?? '不可用')}</dd>
       <dt>类型偏好</dt><dd>${row.f_genre_affinity != null ? Number(row.f_genre_affinity).toFixed(2) : '不可用'}</dd>
@@ -1130,6 +1180,10 @@ function rightProfile(s) {
   if (!data) {
     html = `<div class="rb-title">观众画像</div><div class="rb-note">${uid ? (userById(uid)?.unknown ? '未知观众不提供画像（不可用）。' : '没有该观众的评分记录（不可用）。') : '未选择观众。'}</div>`;
     return html;
+  }
+  const cap = profileCapability(s);
+  if (!cap.ok) {
+    return `<div class="rb-title">观众画像</div><div class="rb-note" data-profile-unavailable="${esc(cap.code)}">${esc(cap.text)}</div>`;
   }
   const { entries, months } = data;
   const storedRange = s.selection.profileRange || {};
@@ -1394,7 +1448,11 @@ function onClick(e) {
     case 'preview-row': {
       const uid = ds.uid;
       if (!uid) break;
-      if (store.getState().context.uid && String(uid) === String(store.getState().context.uid)) {
+      const st = store.getState();
+      const cur = st.context.uid;
+      if (cur && userById(cur)?.unknown) { showToast('未知观众不可选择预览行'); break; }
+      if (!profileCapability(st).ok) { showToast('当前请求未提供完整画像，不能查看个人预览行'); break; }
+      if (cur && String(uid) === String(cur)) {
         store.navigate('profile');
       } else {
         store.patchSelection({ previewUid: uid });
@@ -1508,21 +1566,29 @@ function onKeydown(e) {
 function setupHistory() {
   try { window.history.replaceState({ mvIndex: 0 }, '', window.location.pathname); } catch (err) { /* ignore */ }
   lastPushedIndex = 0;
+  let handlingPopstate = false;
   store.subscribe(() => {
     const idx = store.getHistory().index;
-    if (idx > lastPushedIndex) {
-      for (let i = lastPushedIndex + 1; i <= idx; i += 1) {
-        try { window.history.pushState({ mvIndex: i }, '', window.location.pathname); } catch (err) { /* ignore */ }
+    if (!handlingPopstate) {
+      if (idx > lastPushedIndex) {
+        for (let i = lastPushedIndex + 1; i <= idx; i += 1) {
+          try { window.history.pushState({ mvIndex: i }, '', window.location.pathname); } catch (err) { /* ignore */ }
+        }
       }
+      lastPushedIndex = idx;
     }
-    lastPushedIndex = idx;
     render();
   });
   window.addEventListener('popstate', (ev) => {
     const target = ev.state && Number.isInteger(ev.state.mvIndex) ? ev.state.mvIndex : 0;
     let guard = 0;
-    while (store.getHistory().index > target && guard++ < 20) store.back();
-    while (store.getHistory().index < target && guard++ < 20) store.forward();
+    handlingPopstate = true;
+    try {
+      while (store.getHistory().index > target && guard++ < 20) store.back();
+      while (store.getHistory().index < target && guard++ < 20) store.forward();
+    } finally {
+      handlingPopstate = false;
+    }
     lastPushedIndex = store.getHistory().index;
     if (lastPushedIndex !== target) {
       try { window.history.replaceState({ mvIndex: lastPushedIndex }, '', window.location.pathname); } catch (err) { /* ignore */ }
@@ -1547,23 +1613,9 @@ async function boot() {
       store,
       source: { mode: source.mode, synthetic: source.synthetic },
     };
-    // Real local modes: if serve.py supplied --uid, ask once for the initial viewer request.
-    if (!snapshot.synthetic && (source.mode === 'live' || source.mode === 'archive') && snapshot.viewer) {
-      try {
-        const rec = await source.loadRequest({ uid: snapshot.viewer });
-        if (rec) {
-          rebuildMaps();
-          store.adoptRecord(rec);
-        } else {
-          render();
-        }
-      } catch (err) {
-        uiState.liveError = `初始请求失败：${err.message || 'request-failed'}`;
-        render();
-      }
-    } else {
-      render();
-    }
+    // Both live and archive read the server-side read-only projection; the
+    // initial record (if any) is already bound by contextDefaults. Never ask here.
+    render();
   } catch (err) {
     els.main.innerHTML = `<div class="error-screen"><div class="error-card"><h1>页面载入失败</h1><div>${esc(err.message || '请通过 python3 frontend/serve.py 启动本地页面')}</div></div></div>`;
   }

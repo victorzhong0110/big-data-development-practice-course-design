@@ -16,6 +16,7 @@ export function routeEntries(routes) {
 export function validateRecord(rec) {
   const issues = [];
   if (!rec || typeof rec !== 'object') return ['record missing'];
+  if (typeof rec.requestId !== 'string' || !rec.requestId.trim()) issues.push('requestId');
   if (typeof rec.uid !== 'string' || !rec.uid) issues.push('uid');
   if (!WINDOWS.includes(rec.window)) issues.push('window');
   if (!ALL_SOURCES.includes(rec.source)) issues.push('source');
@@ -47,16 +48,27 @@ export function isUnknownUid(snapshot, uid) {
   return Boolean(user && user.unknown);
 }
 
-export function findMatchingRequest(snapshot, filter = {}) {
+// All matching records, deterministic order. A requestId must identify one record.
+export function findMatchingRequests(snapshot, filter = {}) {
   const list = (snapshot.requests || []).filter((r) => {
+    if (!r || typeof r !== 'object') return false;
     if (filter.requestId && r.requestId !== filter.requestId) return false;
     if (filter.uid && r.uid !== filter.uid) return false;
     if (filter.window != null && r.window !== filter.window) return false;
     if (filter.edition && r.edition !== filter.edition) return false;
+    if (filter.source && r.source !== filter.source) return false;
     return true;
   });
   list.sort((x, y) => String(x.requestId).localeCompare(String(y.requestId)));
-  return list[0] || null;
+  return list;
+}
+
+// Bind only when the selector identifies exactly one record. No first-row fallback:
+// multiple requests for the same uid/window/edition without an explicit requestId
+// are ambiguous, and a contradictory requestId/uid/window/edition yields no match.
+export function findMatchingRequest(snapshot, filter = {}) {
+  const list = findMatchingRequests(snapshot, filter);
+  return list.length === 1 ? list[0] : null;
 }
 
 export function contextFromRecord(rec) {
@@ -100,7 +112,7 @@ export function normalizeEngineResponse(payload, request) {
   const uid = String(rawUid);
   const rec = {
     requestId: payload.requestId || stableLocalRequestId({ source, edition, window, uid }),
-    requestIdOrigin: payload.requestId ? 'engine' : 'local',
+    requestIdOrigin: payload.requestIdOrigin === 'local' || !payload.requestId ? 'local' : 'engine',
     uid,
     window,
     edition,
@@ -109,8 +121,8 @@ export function normalizeEngineResponse(payload, request) {
     historyCount: Number.isInteger(payload.historyCount) ? payload.historyCount : null,
     hiddenCount: Number.isInteger(payload.hiddenCount) ? payload.hiddenCount : 0,
     blockedInfoAvailable: typeof payload.blockedInfoAvailable === 'boolean' ? payload.blockedInfoAvailable : null,
-    profileAvailable: source !== 'archive',
-    trialAvailable: false,
+    profileAvailable: typeof payload.profileAvailable === 'boolean' ? payload.profileAvailable : source !== 'archive',
+    trialAvailable: typeof payload.trialAvailable === 'boolean' ? payload.trialAvailable : false,
     routes: routeEntries(payload.routes),
     a: Array.isArray(payload.a) ? payload.a.map(String) : [],
     b: Array.isArray(payload.b) ? payload.b.map(String) : [],

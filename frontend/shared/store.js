@@ -1,6 +1,7 @@
 import { WORKSPACE_IDS } from './constants.js';
 import {
   findMatchingRequest,
+  findMatchingRequests,
   contextFromRecord,
   noMatchContext,
   isUnknownUid,
@@ -8,6 +9,7 @@ import {
 } from './contract.js';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
+const DEFAULT_EDITION = 'ml32-display-1';
 
 export function createObserverStore(snapshot, options = {}) {
   const loadRequest = options.loadRequest || (async (selector) => findMatchingRequest(snapshot, selector));
@@ -19,36 +21,84 @@ export function createObserverStore(snapshot, options = {}) {
   let trailIndex = -1;
   let state = initialState();
 
-  function initialFilter() {
+  function defaultWindow(value) { return value === 70 || value === 80 ? value : null; }
+
+  function initialDefaults() {
     const d = snapshot.contextDefaults || {};
     return {
       uid: d.uid ?? null,
-      window: WINDOWS_DEFAULT(d.window),
-      edition: d.edition || snapshot.versions?.currentEdition || 'ml32-display-1',
+      window: defaultWindow(d.window),
+      edition: d.edition || snapshot.versions?.currentEdition || DEFAULT_EDITION,
+      requestId: typeof d.requestId === 'string' && d.requestId ? d.requestId : null,
+      source: typeof d.source === 'string' && d.source ? d.source : null,
     };
   }
 
-  function WINDOWS_DEFAULT(w) { return w === 70 || w === 80 ? w : 80; }
+  function hasPreviewRow(uid) {
+    return (snapshot.featureLineage?.previewRows || []).some((row) => String(row.uid) === String(uid));
+  }
+
+  function canPreview(rec) {
+    if (!rec) return false;
+    if (rec.source === 'archive' || rec.profileAvailable === false) return false;
+    return hasPreviewRow(rec.uid);
+  }
+
+  function reasonForFilter(filter) {
+    if (isUnknownUid(snapshot, filter.uid)) return 'unknown-user';
+    if (findMatchingRequests(snapshot, { uid: filter.uid, window: filter.window, edition: filter.edition }).length > 1) return 'ambiguous-request';
+    return 'no-request';
+  }
+
+  function resolveInitial() {
+    const d = initialDefaults();
+    const selector = {};
+    if (d.requestId) selector.requestId = d.requestId;
+    if (d.uid) selector.uid = d.uid;
+    if (d.window != null) selector.window = d.window;
+    if (d.edition) selector.edition = d.edition;
+    if (d.source) selector.source = d.source;
+    const matches = findMatchingRequests(snapshot, selector);
+    const first = matches.length === 1 ? matches[0] : null;
+    let reason = null;
+    if (!first) {
+      if (d.requestId) reason = 'default-mismatch';
+      else if (matches.length > 1) reason = 'ambiguous-request';
+      else {
+        const filter = {
+          uid: d.uid,
+          window: d.window ?? 80,
+          edition: d.edition || snapshot.versions?.currentEdition || DEFAULT_EDITION,
+        };
+        reason = reasonForFilter(filter);
+      }
+    }
+    const filter = {
+      uid: d.uid ?? first?.uid ?? null,
+      window: d.window ?? first?.window ?? 80,
+      edition: d.edition || first?.edition || snapshot.versions?.currentEdition || DEFAULT_EDITION,
+    };
+    return { filter, first, reason };
+  }
 
   function initialState() {
-    const filter = initialFilter();
-    const first = findMatchingRequest(snapshot, filter);
+    const { filter, first, reason } = resolveInitial();
     const versions = snapshot.versions || {};
     const items = versions.items || [];
     const baseline = items.find((i) => i.role === 'baseline')?.edition || versions.comparisons?.[0]?.baseline || null;
     const candidate = items.find((i) => i.role === 'candidate')?.edition || versions.comparisons?.[0]?.candidate || null;
-    const context = first ? contextFromRecord(first) : noMatchContext(filter, reasonForFilter(filter));
+    const context = first ? contextFromRecord(first) : noMatchContext(filter, reason || 'no-request');
     return {
       workspace: 'overview',
       filter,
       context,
       bound: first,
-      noMatchReason: first ? null : reasonForFilter(filter),
+      noMatchReason: first ? null : (reason || 'no-request'),
       loading: null,
       selection: {
         overviewNode: 'pool',
         featureId: 'f_rating_count',
-        previewUid: first?.uid ?? filter.uid ?? null,
+        previewUid: canPreview(first) ? first.uid : null,
         movieId: first ? (first.c[0] ?? first.a[0] ?? first.b[0] ?? null) : null,
         strategyId: (snapshot.strategies || [])[0]?.id ?? null,
         recordId: null,
@@ -62,11 +112,6 @@ export function createObserverStore(snapshot, options = {}) {
       compare: { baseline, candidate },
       revision: 1,
     };
-  }
-
-  function reasonForFilter(filter) {
-    if (isUnknownUid(snapshot, filter.uid)) return 'unknown-user';
-    return 'no-request';
   }
 
   trail = [clone(state)];
@@ -90,31 +135,44 @@ export function createObserverStore(snapshot, options = {}) {
     notify();
   }
 
-  function applyRecord(rec) {
-    state.filter = { uid: rec.uid, window: rec.window, edition: rec.edition };
-    state.context = contextFromRecord(rec);
-    state.bound = rec;
-    state.noMatchReason = null;
-    state.loading = null;
-    state.selection.previewUid = rec.uid;
-    state.selection.movieId = rec.c[0] ?? rec.a[0] ?? rec.b[0] ?? null;
-    state.selection.monitorRequestId = rec.requestId;
-    state.selection.diffUid = null;
-    state.selection.expandedLists = {};
-    state.selection.recordId = null;
-  }
-
-  function clearRequestDetails(filter, reason) {
-    state.filter = filter;
-    state.context = noMatchContext(filter, reason);
-    state.bound = null;
-    state.noMatchReason = reason;
-    state.loading = null;
+  function clearIncompatibleSelection() {
+    state.selection.previewUid = null;
     state.selection.movieId = null;
     state.selection.monitorRequestId = null;
     state.selection.diffUid = null;
     state.selection.expandedLists = {};
     state.selection.recordId = null;
+  }
+
+  function applyRecord(rec) {
+    const prevUid = state.filter.uid;
+    state.filter = { uid: rec.uid, window: rec.window, edition: rec.edition };
+    state.context = contextFromRecord(rec);
+    state.bound = rec;
+    state.noMatchReason = null;
+    state.loading = null;
+    state.selection.previewUid = canPreview(rec) ? rec.uid : null;
+    state.selection.movieId = rec.c[0] ?? rec.a[0] ?? rec.b[0] ?? null;
+    state.selection.monitorRequestId = rec.requestId;
+    state.selection.diffUid = null;
+    state.selection.expandedLists = {};
+    state.selection.recordId = null;
+    if (String(prevUid ?? '') !== String(rec.uid ?? '')) {
+      state.selection.profileRange = { start: null, end: null };
+    }
+  }
+
+  function clearRequestDetails(filter, reason) {
+    state.filter = {
+      uid: filter.uid ?? null,
+      window: filter.window ?? null,
+      edition: filter.edition ?? null,
+    };
+    state.context = noMatchContext(state.filter, reason);
+    state.bound = null;
+    state.noMatchReason = reason;
+    state.loading = null;
+    clearIncompatibleSelection();
   }
 
   const api = {
@@ -160,6 +218,9 @@ export function createObserverStore(snapshot, options = {}) {
       if (Object.prototype.hasOwnProperty.call(patch, 'uid')) nextFilter.uid = patch.uid;
       if (Object.prototype.hasOwnProperty.call(patch, 'window')) nextFilter.window = patch.window;
       if (Object.prototype.hasOwnProperty.call(patch, 'edition')) nextFilter.edition = patch.edition;
+      const selector = { uid: nextFilter.uid, window: nextFilter.window, edition: nextFilter.edition };
+      if (patch.requestId) selector.requestId = patch.requestId;
+      if (patch.source) selector.source = patch.source;
       const prevUid = state.filter.uid;
       const token = ++seq;
       // Never leave the previous user's/request's details under a new filter while loading.
@@ -172,7 +233,7 @@ export function createObserverStore(snapshot, options = {}) {
       let rec = null;
       let failure = null;
       try {
-        rec = await loadRequest({ uid: nextFilter.uid, window: nextFilter.window, edition: nextFilter.edition });
+        rec = await loadRequest(selector);
       } catch (err) {
         failure = 'request-failed';
       }
@@ -208,8 +269,8 @@ export function createObserverStore(snapshot, options = {}) {
       state.bound = null;
       state.context = { ...state.context, requestId, source: null, execution: null, pending: true };
       state.noMatchReason = null;
-      state.selection.movieId = null;
-      state.selection.monitorRequestId = null;
+      clearIncompatibleSelection();
+      state.selection.profileRange = { start: null, end: null };
       state.revision += 1;
       notify();
       let rec = null;

@@ -2,6 +2,15 @@
 
 本目录是本轮 `movielab-ui-39` 的独立前端实现，基线为 `integration/movielab-unified-39 @ 338b3fd1af575ce85a1bdf551201d7e4be9d7c30`，设计说明来自 `design/movielab-ui-39 @ b0b8af944cbb30db6d1cc6b227c4790513050fd1`。旧 P4、`shared/`、`service/`、`studio2/`、`adaptive/`、`stability/`、已有数据切分与 `t90` 均未改动。
 
+## 本轮修订（revise-movielab-ui-39-1 · F1–F6）
+
+- **F1 错误不回落**：`shared/data-source.js` 仅在 `/api/info` 明确返回 `mode=synthetic` 时加载合成夹具；HTTP 非成功、网络错误、坏 JSON、缺失/未知 mode 一律在页面显示不可用，不请求 `synthetic-snapshot.json`。`serve.py` 的 snapshot 校验要求非空 `requests`、唯一 `requestId`、合法来源/版本与 archive 无画像/试换。
+- **F2 双端同一次结果**：`contextDefaults` 的显式 `requestId`（及 uid/window/edition/source）优先且必须唯一匹配；矛盾或无匹配会报 `default-mismatch` / `ambiguous-request`，不借用其他请求。live/archive 两端初始只读服务端同一份 `/api/projection`，服务端每个 `(uid, window, edition)` 最多执行一次 ask；页面不会各自 ask 后用相同派生 ID 假装共享。
+- **F3 数据加载顺序与本地状态**：用户端先等待请求/目录数据返回，再重建 movieMap 并读取本地状态；目录暂缺的合法 `movieId` 不会从想看、看过、日记或片单中永久删除，界面显示“片名不可用”与如实占位，刷新与切换观众后按 `movielab.user.v1.<uid>` 隔离恢复。
+- **F4 不可用上下文清空详情**：来源为 archive 或 `profileAvailable=false` 时画像只显示不可用说明；未知观众在特征/画像中不保留上一位观众的预览行、评分、曲线或偏好条。观察端历史前进不再把恢复误判为新导航（`popstate` 期间不 pushState），历史往返保持清空状态。
+- **F5 图稿布局修正**：O1 首屏适配并留边；O5 改为上方宽散点、下方宽表；O6 主体为逐用户有符号、以 0 为中心的 NDCG@10 差值柱，三类计数仅作摘要；O7 瀑布分段与合计可见；侧栏改为 7 个不同线性 SVG 图标与清晰激活态；右栏上下文卡压缩为两行；精简重复说明；U3 竖图标题置底；U4 取消想看改为圆形图标按钮。
+- **F6 本机素材与重建快照链路**：按 `movieId` 读取显式 manifest 的本地许可图片（card/hero/detail/theme/stills），缺项保留占位，非合成模式绝不使用合成图，服务端只接受位于素材目录内的图片路径。新增离线 `collect_rebuild_asks.py`（每次观众只 ask 一次）与 `make_rebuild_snapshot.py`（纯本地转换并校验最小只读快照），支持 `ml32-mac-rebuild-1` 独立离线进程到双端快照的可执行链路。
+
 ## 入口与启动
 
 前端由只读本地服务 `frontend/serve.py` 提供；不要用 `file://` 直接打开页面（ES module 与相对 API 需要本地 HTTP 服务）。服务不记录请求日志，不把观众、请求号或榜单写进 URL。
@@ -10,8 +19,9 @@
 # 1) 合成示例（默认；不连接真实模型）
 python3 frontend/serve.py --port 8000
 
-# 2) 本机最小只读快照（JSON，字段见下）
-python3 frontend/serve.py --engine snapshot --snapshot-file <本机快照.json>
+# 2) 本机最小只读快照（JSON，字段见下）；可选 --assets 提供许可素材
+python3 frontend/serve.py --engine snapshot --snapshot-file <本机快照.json> \
+  [--assets <含 assets.json 的素材目录>] [--asset-manifest <显式 manifest.json>]
 
 # 3) 本机实时计算：每次询问只调用一次 movie_engine.session 的 ask(uid, hidden, preview=False)
 python3 frontend/serve.py --engine live --installation <安装目录> --scratch <可写临时目录> \
@@ -23,16 +33,82 @@ python3 frontend/serve.py --engine archive --archive <显式存档目录>
 
 - 用户端入口：`http://127.0.0.1:8000/user/`
 - 算法观察端入口：`http://127.0.0.1:8000/observer/`
-- `--engine live` 需要本机已核验的安装目录与可写 scratch 目录；`--mode` 默认 `base`，仅接受 `base`/`all`/`w-only`；窗口仅 `70`/`80`。
-- `--engine snapshot` 需要一个只含公开可展示字段的最小 JSON 快照（顶层至少含 `requests`，以及 `movies`、`users`、`themes`、`explore`、`features`、`featureLineage`、`strategies`、`experimentRecords`、`versions`、`monitoring`、`contextDefaults` 等；仓库内 `frontend/fixtures/synthetic-snapshot.json` 是合成示例，不得提交真实用户明细）。
+- `--engine live` 需要本机已核验的安装目录与可写 scratch 目录；`--mode` 默认 `base`，仅接受 `base`/`all`/`w-only`；窗口仅 `70`/`80`。live 当前只使用 `ml32-display-1`；`ml32-mac-rebuild-1` 只能走独立离线进程后由 snapshot 模式读取，不能载入常驻服务。
+- `--engine snapshot` 需要一个只含公开可展示字段的最小 JSON 快照（顶层至少含非空 `requests`，以及 `movies`、`users`、`contextDefaults` 等；`requestId` 必须唯一，archive 请求必须 `profileAvailable=false`。仓库内 `frontend/fixtures/synthetic-snapshot.json` 是合成示例，不得提交真实用户明细）。
 - `--uid` 仅用于 live/archive 模式的默认观众；未知观众不提供画像或推荐。错误时返回不可用，不会自动回退到合成数据。
-- 接口：`GET /api/info`、`GET /api/snapshot`（仅 snapshot 模式）、`POST /api/ask`（仅 live/archive 模式）。`/api/ask` 在一次 `session` 调用中同时取得 `a/b/c/source/edition/window/execution/routes`，没有通过三次请求拼接。
+- 接口：`GET /api/info`、`GET /api/snapshot`（仅 snapshot 模式）、`GET /api/projection`（live/archive 共享只读投影）、`POST /api/ask`（仅 live/archive 模式）、`GET /api/asset/<movieId>/<slot>`（仅显式许可素材）。`/api/ask` 在一次 `session` 调用的结果中同时取得 `a/b/c/source/edition/window/execution/routes`，没有通过三次请求拼接。
+
+## 本机许可素材（F6）
+
+非合成模式下页面只通过 `movieId` 映射显式 manifest 中的本地素材，不会生成、外发或提交真实影片图片。示例 `<assets>/assets.json`：
+
+```json
+{
+  "M001": {
+    "card": "M001/card.jpg",
+    "hero": "M001/hero.jpg",
+    "detail": "M001/detail.jpg",
+    "theme": "M001/theme.jpg",
+    "stills": ["M001/still0.jpg", "M001/still1.jpg", "M001/still2.jpg"]
+  }
+}
+```
+
+- 路径相对 `--assets` 目录；绝对路径、逃出目录、未知槽位或非图片后缀会被服务端拒绝并退出 2。manifests 中登记但本机缺失的文件不会报错，页面按槽位显示如实占位；未登记的影片同理，不会借用其他影片的图。
+- 缺失 `hero` 等槽位时保留原有比例并显示占位文字；非合成模式任何位置都不渲染 `data-art="synthetic"` 素材。
+
+## ml32-mac-rebuild-1 离线单次计算到双端最小只读快照（F6）
+
+以下步骤在**已核验的 M4 外盘工作副本**执行（环境、依赖、`HOME`/`TMPDIR`/缓存与原始数据均按 `docs/convergence/MAC.md` 指向外盘；当前 Linux 沙箱没有这些私有输入，未实际运行）。不得混用 `ml32-display-1`，不得把候选载入 `serve.py` 常驻进程，也不为拿三榜对同一观众重复请求。
+
+1. 按 MAC.md 构建并确认候选匹配（必须看到 `MATCHED ml32-mac-rebuild-1 <sha256>`）：
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTHONPATH="$PWD/research:$PWD/adaptive:$PWD/roles:$PWD/stability:$PWD/discovery:$PYTHONPATH"
+bash discovery/rebuild_mac.sh
+python3 discovery/mac_candidate.py compare "$SHA"
+python3 discovery/check_mac_quality.py
+python3 discovery/check_mac_browser.py "$SHA"
+```
+
+2. 在独立新解释器中，对每个观众只调用一次 `ask(uid, hidden, preview=False)` 导出 JSONL。`collect_rebuild_asks.py` 复用已核验候选的摘要/布局检查与 `projector`，不修改受保护文件、不常驻、不生成模型；每行包含 `uid/source=rebuild/edition=ml32-mac-rebuild-1/window/execution/routes/a/b/c`：
+
+```sh
+# uids.txt 每行一个正整数 uid（可含 # 注释）
+python3 frontend/tools/collect_rebuild_asks.py --digest "$SHA" --window 80 \
+  --uids-file "$SCRATCH/uids.txt" --out "$SCRATCH/asks-80.jsonl"
+python3 frontend/tools/collect_rebuild_asks.py --digest "$SHA" --window 70 \
+  --uids-file "$SCRATCH/uids.txt" --out "$SCRATCH/asks-70.jsonl"
+```
+
+3. 将 JSONL 转成双端共用的最小只读快照（纯标准库离线转换，输出经 `serve.validate_snapshot_data` 校验；拒绝混入 `ml32-display-1`、重复/非法片名或超出契约的榜单；`profileAvailable=false`，不编造画像）：
+
+```sh
+python3 frontend/tools/make_rebuild_snapshot.py \
+  --ask-output "$SCRATCH/asks-80.jsonl" \
+  --catalogue "$ML32" --viewer "$VIEWER" \
+  --out "$SCRATCH/rebuild-snapshot-80.json"
+```
+
+4. 启动双端只读界面并核对同一份快照上下文（`source=rebuild`、`edition=ml32-mac-rebuild-1`；用户端默认 C 与观察端 A/B/C 来自同一条记录）：
+
+```sh
+python3 frontend/serve.py --engine snapshot \
+  --snapshot-file "$SCRATCH/rebuild-snapshot-80.json" \
+  --assets "$LICENSED_ASSETS_DIR"
+```
+
+5. 合成契约验证（不依赖私有输入）：`frontend/tests/revise_test.py` 中的 `f6-rebuild` 用例验证工具接受合法 rebuild JSONL、生成可被 `serve.py` 启动并双端读取的最小快照、观察端画像不伪造、并拒绝混入 `ml32-display-1`；`f6-live`、`f6-assets` 用例验证单次 ask 共享投影、素材按 `movieId` 接入、缺项占位与路径逃逸拒绝。
+
+**该链路的已知边界**：`collect_rebuild_asks.py` 的真实执行需要 M4 外盘已核验的 `work/` 候选、`ML32` 目录与私有依赖，本沙箱只能做语法检查与接口约定核对，不能声称已跑通真实 `ml32-mac-rebuild-1` 计算；`make_rebuild_snapshot.py` 与双端读取已用公开合成输入实测。
 
 ## 数据适配与界面约定
 
-- 共享模块位于 `frontend/shared/`：`contract.js` 校验记录（archive 限 t80/cached/每榜≤10/无画像与试换；live/rebuild 的 A/B≤100、C≤10；C 必须来自 A∪B）；`policy.js` 复刻 `stability/display_policy.py` 的 20/21、50/51 分界及「先保留 B 的 10/6/7 名再 A 去重补足」；`store.js` 是七区共享状态（同一次请求的四项上下文、过期异步 token 忽略、历史回溯、局部画像日期与全局开发窗分离、对比版本与当前版本分离）。
-- 用户端默认 C，展示合成占位图仅用于合成示例；非合成模式不生成图片，缺图/缺时长/缺剧照保留比例并显示占位与如实文字。本地想看、看过、观影日记与我的片单保存在 `localStorage` 的 `movielab.user.v1.<uid>` 下，按观众隔离，不接线上账户、不反馈给模型、不改变推荐次序。
-- 观察端 A/B/C 使用同一份绑定结果；`routes` 只作为选择器执行路径展示，不解释为影片名次、候选池大小或阶段耗时。无匹配（含未知用户）时保留筛选并清空不相容详情。
+- 共享模块位于 `frontend/shared/`：`contract.js` 校验记录（archive 限 t80/cached/每榜≤10/无画像与试换；live/rebuild 的 A/B≤100、C≤10；C 必须来自 A∪B）；`policy.js` 复刻 `stability/display_policy.py` 的 20/21、50/51 分界及「先保留 B 的 10/6/7 名再由 A 去重补足」；`store.js` 是七区共享状态（同一次请求的四项上下文、过期异步 token 忽略、历史回溯、局部画像日期与全局开发窗分离、对比版本与当前版本分离）。
+- 用户端默认 C，展示合成占位图仅用于合成示例；非合成模式只读许可素材或显示占位。本地想看、看过、观影日记与我的片单保存在 `localStorage` 的 `movielab.user.v1.<uid>` 下，按观众隔离，不接线上账户、不反馈给模型、不改变推荐次序。
+- 观察端 A/B/C 使用同一份绑定结果；`routes` 只作为选择器执行路径展示，不解释为影片名次、候选池大小或阶段耗时。无匹配（含未知用户）时保留筛选并清空不相容详情；来源为 archive 或标记 `profileAvailable=false` 时不展示画像。
 - 本轮按 U1–U6 图稿实现六个页面与操作；图稿未提供「一位试换」入口，因此未新增控件。archive 契约仍禁止试换；若后续接入既定条件成立的试换，应可撤销且不改原 C。
 - 所有合成数据与合成测试均在界面中标注「合成示例」「非真实模型输出」；真实本机结果、已有研究汇总与合成示例分别以数据来源标签区分。
 
@@ -43,32 +119,35 @@ python3 frontend/serve.py --engine archive --archive <显式存档目录>
 python3 frontend/tests/make_fixture.py
 
 # 语法检查
-node --check frontend/user/user-app.js
-node --check frontend/observer/observer-app.js
-for f in frontend/shared/*.js; do node --check "$f"; done
-python3 -m py_compile frontend/serve.py
+for f in $(find frontend -name '*.js'); do node --check "$f"; done
+python3 -m py_compile frontend/serve.py frontend/tests/*.py frontend/tools/*.py
 
 # 页面冒烟（Chromium/Playwright；需要本机已安装 playwright 与 chromium）
 python3 frontend/tests/_smoke.py
 
-# 端到端合成走查（177 项检查：六页、七区、状态机、边界、历史、过期异步、无外发请求、无控制台错误）
+# 端到端合成走查（189 项检查：六页、七区、状态机、边界、历史、过期异步、图标/图表几何、F1–F6 回归）
 python3 frontend/tests/browser_test.py
+
+# 独立修订回归（66 项：F1 错误不回落、F2 显式上下文与单次 ask、F3 本地状态、F4 清空详情、
+# F6 素材 manifest 与离线重建快照工具；含 fake live 服务与真实 Chromium）
+python3 frontend/tests/revise_test.py
 ```
 
-`browser_test.py` 与 `_smoke.py` 会把本地截图写入环境变量 `MOVIELAB_EVIDENCE_DIR` 指定的目录；未设置时写到系统临时目录下的 `movielab-evidence/`（仓库外）。截图与原件不提交到公开仓库。测试使用 1585×992 视口；界面按钮与状态由真实 Chromium 操作验证。
+`browser_test.py`、`_smoke.py` 与 `revise_test.py` 会把本地截图/证据写入环境变量 `MOVIELAB_EVIDENCE_DIR` 指定的目录；未设置时写到系统临时目录下的 `movielab-evidence/`（仓库外）。截图与原件不提交到公开仓库。测试使用 1585×992 视口；界面按钮与状态由真实 Chromium 操作验证。
 
-当前已在本机（Linux 沙箱，Playwright Chromium，synthetic 模式）实际通过：
+当前已在本机（Linux 沙箱，Playwright Chromium，synthetic 模式与合成快照/fake live 替身）实际通过：
 
 - `make_fixture.py` 自检通过；
 - `_smoke.py`：两端页面加载无 console/pageerror；
-- `browser_test.py`：`SUMMARY passed=177 failed=0`；
-- `node --check`（全部新增 JS）与 `py_compile`（`serve.py`）通过；
-- 浏览器测试确认无外部请求、无控制台/页面错误，且各历史/筛选/过期响应分支通过。
+- `browser_test.py`：`SUMMARY passed=189 failed=0`；
+- `revise_test.py`：`SUMMARY passed=66 failed=0`；
+- `node --check`（全部 JS）、`py_compile`（`serve.py` 与工具/测试脚本）通过；
+- 浏览器测试确认无外部请求、无控制台/页面错误，且各历史/筛选/过期响应/错误不回落分支通过。
 
 ## 未覆盖与限制（如实记录）
 
 1. **未能读取 Mac 外盘与 13 张原图**：本会话运行在 Linux 云沙箱，`/Volumes/Aurora` 不存在；无法逐张打开 `approved-13/png/` 做同尺寸像素级视觉比对或 SHA-256 校验。页面按 `REFERENCES.md` 的布局、位置与比例实现，并由 1585×992 合成截图与布局断言验证；原图视觉差异需要用户或 ChatGPT 在外盘本机复核。
-2. **未验证真实模型/真实数据联调**：本机没有私有 seed42/ML32 数据、`work/` 产物、LightGBM/真实模型和真实安装目录。`--engine live` 与 `--engine archive` 的适配代码已写入并做语法检查，但没有真实引擎调用、真实 A/B/C、真实评分、真实返回 HTML 或真实性能验证；`serve.py` 的 live/archive 启动路径需要在具备本机安装与数据的环境复跑。
-3. **未提交真实图稿、真实影片素材、真实用户/请求明细、模型、真实返回 HTML 或真实数据截图**到公开仓库；所有浏览器截图与原件只留在本地/外盘。
+2. **未验证真实模型/真实数据联调**：本机没有私有 seed42/ML32 数据、`work/` 产物、LightGBM/真实模型和真实安装目录。`--engine live` 与 `--engine archive` 的适配代码已写入并通过 fake live 替身/合成存档契约测试，但没有真实引擎调用、真实 A/B/C、真实评分、真实返回 HTML 或真实性能验证；`serve.py` 的 live/archive 启动路径与 `collect_rebuild_asks.py` 的真实执行需要在具备本机安装、数据与已核验 `ml32-mac-rebuild-1` 的环境复跑。真实 M4 重建结果与真实页面仍需 ChatGPT/用户负责核对。
+3. **未提交真实图稿、真实影片素材、真实用户/请求明细、模型、真实返回 HTML 或真实数据截图**到公开仓库；所有浏览器截图与原件只留在本地/外盘。素材通道仅用公开合成 PNG 验证了 manifest、接口、缺项占位与路径拒绝，未验证真实许可素材的焦点、裁切与色调。
 4. **一位试换**：本轮图稿与 PLAN 复核路径未要求新增界面，未实现 UI 入口；仅保留 archive 禁止试换的契约校验。如需验收此能力，需在具备完整历史和片目的本机环境单独核对「仅原条件成立时启用、可撤销、不改原 C」。
-5. **真实素材/图的视觉表现**：合成示例使用抽象 SVG 占位图，不代表真实电影图的焦点、裁切或色调；在真实数据接入后需按图稿检查图片焦点与缺图占位。
+5. **真实素材/图的视觉表现**：合成示例使用抽象 SVG 占位图；`ml32-mac-rebuild-1` 最小快照只含目录元信息与有序榜，不含画像、探索片目、特征或监控聚合（相关页面如实显示不可用/空状态，不编造）。

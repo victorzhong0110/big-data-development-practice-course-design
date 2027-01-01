@@ -68,21 +68,30 @@ function seedLocal() {
 }
 
 function knownMovie(id) { return state.movieMap.has(String(id)); }
+function rebuildMovieMap() {
+  state.movieMap = new Map((state.snapshot?.movies || []).map((m) => [String(m.movieId), m]));
+}
+function idList(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.map((x) => String(x)).filter((x) => x.trim()))];
+}
 
 function sanitizeLocal(raw) {
   const base = state.synthetic ? seedLocal() : { want: [], watched: {}, playlists: [], seq: 1 };
   if (!raw || typeof raw !== 'object') return base;
   const out = { want: [], watched: {}, playlists: [], seq: Number.isInteger(raw.seq) ? raw.seq : 1 };
-  if (Array.isArray(raw.want)) {
-    out.want = [...new Set(raw.want.map(String).filter(knownMovie))];
-  }
+  // Keep valid local records by movieId even when the current catalogue/source
+  // does not provide that movie yet. Missing metadata renders as an honest
+  // placeholder instead of permanently deleting the user's local state.
+  if (Array.isArray(raw.want)) out.want = idList(raw.want);
   if (raw.watched && typeof raw.watched === 'object') {
     for (const [mid, rec] of Object.entries(raw.watched)) {
-      if (!knownMovie(mid) || !rec || typeof rec !== 'object') continue;
+      const key = String(mid);
+      if (!key || !rec || typeof rec !== 'object') continue;
       if (typeof rec.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(rec.date)) continue;
       const rating = Math.round(Number(rec.rating));
       if (!Number.isInteger(rating) || rating < 1 || rating > 5) continue;
-      out.watched[mid] = { date: rec.date, rating, review: typeof rec.review === 'string' ? rec.review.slice(0, 200) : '' };
+      out.watched[key] = { date: rec.date, rating, review: typeof rec.review === 'string' ? rec.review.slice(0, 200) : '' };
     }
   }
   if (Array.isArray(raw.playlists)) {
@@ -92,8 +101,7 @@ function sanitizeLocal(raw) {
       const name = typeof pl.name === 'string' ? pl.name.trim().slice(0, 40) : '';
       if (!id || !name) continue;
       if (out.playlists.some((p) => p.id === id)) continue;
-      const movieIds = Array.isArray(pl.movieIds) ? [...new Set(pl.movieIds.map(String).filter(knownMovie))] : [];
-      out.playlists.push({ id, name, movieIds });
+      out.playlists.push({ id, name, movieIds: idList(pl.movieIds) });
     }
   }
   return out;
@@ -151,14 +159,49 @@ function artFor(kind) {
   return artUrl(kind);
 }
 
-function mediaHtml(movie, kind, { alt = '', missingLabel = '暂无图片', showTitle = true } = {}) {
-  const url = artFor(kind);
-  if (url) {
-    const label = alt || `合成示例图：${movie?.title || ''}`;
-    return `<div class="media-box"><img src="${url}" alt="${esc(label)}" data-art="synthetic"></div>`;
+function safeAssetUrl(url) {
+  if (typeof url !== 'string') return null;
+  if (!url.startsWith('/api/asset/')) return null;
+  if (/["'<>\s]/.test(url)) return null;
+  return url;
+}
+
+function localAssetFor(movie, slot) {
+  if (state.synthetic || !movie || !movie.assetUrls || typeof movie.assetUrls !== 'object') return null;
+  const urls = movie.assetUrls;
+  if (slot === 'theme') return safeAssetUrl(urls.theme) || safeAssetUrl(urls.hero);
+  return safeAssetUrl(urls[slot]);
+}
+
+function mediaHtml(movie, kind, { alt = '', missingLabel = '暂无图片', showTitle = true, slot = 'card' } = {}) {
+  if (state.synthetic) {
+    const url = artFor(kind);
+    if (url) {
+      const label = alt ? (String(alt).startsWith('合成示例') ? alt : `合成示例图：${alt}`) : `合成示例图：${movie?.title || ''}`;
+      return `<div class="media-box"><img src="${url}" alt="${esc(label)}" data-art="synthetic"></div>`;
+    }
+  } else {
+    const url = localAssetFor(movie, slot);
+    if (url) {
+      const label = alt || movie?.title || '本地素材';
+      return `<div class="media-box"><img src="${esc(url)}" alt="${esc(label)}" data-art="local" data-movie="${esc(movie?.movieId || '')}" data-slot="${esc(slot)}"></div>`;
+    }
   }
   const title = showTitle && movie?.title ? `<span class="ph-title">${esc(movie.title)}</span>` : '';
   return `<div class="media-placeholder">${title}<span>${esc(missingLabel)}</span></div>`;
+}
+
+function stillHtml(movie, index) {
+  if (state.synthetic) {
+    const kind = (movie.stills || [])[index];
+    if (kind) return mediaHtml(movie, kind, { alt: `合成示例剧照：${movie.title}` });
+  } else if (movie?.assetUrls && Array.isArray(movie.assetUrls.stills)) {
+    const url = safeAssetUrl(movie.assetUrls.stills[index]);
+    if (url) {
+      return `<div class="media-box"><img src="${esc(url)}" alt="${esc(movie.title)} 剧照 ${index + 1}" data-art="local" data-movie="${esc(movie.movieId)}" data-slot="still"></div>`;
+    }
+  }
+  return '<div class="media-placeholder"><span>剧照暂无</span></div>';
 }
 
 function showToast(message) {
@@ -246,7 +289,9 @@ function updateTopbar() {
   else delete els.app.dataset.tab;
   if (els.avatar) els.avatar.title = `当前观众：${state.viewerName}（本地记录与模型推荐隔离）`;
   if (els.badge) {
-    if (state.synthetic) {
+    if (!state.source) {
+      els.badge.hidden = true;
+    } else if (state.synthetic) {
       els.badge.hidden = false;
       els.badge.textContent = '合成示例';
       els.badge.title = state.snapshot?.label || '合成示例（非真实模型输出）';
@@ -259,9 +304,10 @@ function updateTopbar() {
       els.badge.textContent = '本机实时';
       els.badge.title = '本机实时计算（只读）';
     } else {
+      const ed = state.request?.edition || state.snapshot?.contextDefaults?.edition || '';
       els.badge.hidden = false;
-      els.badge.textContent = '本机快照';
-      els.badge.title = '本机只读快照';
+      els.badge.textContent = ed === 'ml32-mac-rebuild-1' ? '本机重建快照' : '本机快照';
+      els.badge.title = state.snapshot?.label || '本机只读快照';
     }
   }
 }
@@ -301,7 +347,7 @@ function renderHome() {
   const cards = recIds.map((id) => {
     const m = movieById(id);
     return `<button type="button" class="rec-card" data-action="open-detail" data-movie="${esc(id)}">
-      <div class="rec-media">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}` })}</div>
+      <div class="rec-media">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}</div>
       <div class="rec-title">${esc(m.title)}</div>
       <div class="rec-meta">${esc([m.year ?? '年份未知', (m.genres || []).join(' / ') || '类型未知'].join(' · '))}</div>
     </button>`;
@@ -311,7 +357,7 @@ function renderHome() {
     : `<div class="empty-state" data-empty="c-list">${state.requestError ? esc(state.requestError) : 'C 榜为空，不补位、不编造影片。'}</div>`;
   return `<section class="page home" data-page="home">
     <div class="hero" id="hero" data-hero-movie="${esc(heroId)}">
-      <div class="hero-media">${mediaHtml(heroMovie, heroMovie.heroArt || heroMovie.art, { alt: `合成示例图：${heroMovie.title}`, missingLabel: '主视觉暂无' })}</div>
+      <div class="hero-media">${mediaHtml(heroMovie, heroMovie.heroArt || heroMovie.art, { alt: heroMovie.title, missingLabel: '主视觉暂无', slot: 'hero' })}</div>
       <div class="hero-scrim"></div>
       <div class="hero-content">
         <h1 class="hero-title">${esc(heroMovie.title)}</h1>
@@ -357,16 +403,10 @@ function renderDetail() {
         <div class="cast-role">${esc(c.role || '角色未知')}</div>
       </div>`).join('')
     : '<div class="cast-empty">演职人员信息缺失</div>';
-  const stillSlots = [0, 1, 2].map((i) => {
-    const kind = (m.stills || [])[i];
-    const inner = kind
-      ? mediaHtml(m, kind, { alt: `合成示例剧照：${m.title}` })
-      : `<div class="media-placeholder"><span>剧照暂无</span></div>`;
-    return `<div class="still">${inner}</div>`;
-  }).join('');
+  const stillSlots = [0, 1, 2].map((i) => `<div class="still">${stillHtml(m, i)}</div>`).join('');
   return `<section class="page detail" data-page="detail" data-movie="${esc(m.movieId)}">
     <div class="detail-hero">
-      <div class="hero-media">${mediaHtml(m, m.detailArt || m.art, { alt: `合成示例图：${m.title}`, missingLabel: '主视觉暂无' })}</div>
+      <div class="hero-media">${mediaHtml(m, m.detailArt || m.art, { alt: m.title, missingLabel: '主视觉暂无', slot: 'detail' })}</div>
       <div class="detail-scrim"></div>
       <button type="button" class="back-btn" data-action="go-back" aria-label="返回">←</button>
       <div class="detail-info">
@@ -409,8 +449,10 @@ function tasteGridHtml() {
   return ids.map((id) => {
     const m = movieById(id);
     return `<button type="button" class="taste-card" data-action="open-detail" data-movie="${esc(id)}">
-      <div class="taste-media">${mediaHtml(m, m.art, { alt: `合成示例海报：${m.title}` })}</div>
-      <div class="taste-title">${esc(m.title)}</div>
+      <div class="taste-media">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}
+        <div class="taste-scrim"></div>
+        <div class="taste-title">${esc(m.title)}</div>
+      </div>
       <div class="taste-meta">${esc([m.year ?? '年份未知', (m.genres || []).join(' / ')].filter(Boolean).join(' · '))}</div>
     </button>`;
   }).join('');
@@ -423,10 +465,11 @@ function renderExplore() {
   const themeHtml = themes.length
     ? `<div class="themes">${themes.map((t) => {
       const m = movieById(t.movieId);
-      const url = artFor(t.art);
-      const media = url
-        ? `<img src="${url}" alt="合成示例主题图：${esc(t.title)}" data-art="synthetic">`
-        : `<div class="media-placeholder"><span>主题图暂无</span></div>`;
+      const synthUrl = state.synthetic ? artFor(t.art) : null;
+      const localUrl = !state.synthetic ? localAssetFor(m, 'theme') : null;
+      const media = state.synthetic
+        ? (synthUrl ? `<img src="${synthUrl}" alt="合成示例主题图：${esc(t.title)}" data-art="synthetic">` : `<div class="media-placeholder"><span>主题图暂无</span></div>`)
+        : (localUrl ? `<img src="${esc(localUrl)}" alt="${esc(t.title)}" data-art="local" data-movie="${esc(t.movieId)}" data-slot="theme">` : `<div class="media-placeholder" data-missing-art="theme"><span>主题图暂无</span></div>`);
       return `<button type="button" class="theme-card" data-action="open-detail" data-movie="${esc(t.movieId)}" data-theme="${esc(t.id)}">
         ${media}
         <div class="theme-scrim"></div>
@@ -507,7 +550,7 @@ function diaryListHtml() {
     const review = r.review ? esc(r.review) : '未写短评';
     return `<div class="diary-row" data-diary-movie="${esc(r.movieId)}">
       <div class="diary-date">${esc(fmtDate(r.date))}</div>
-      <button type="button" class="diary-media-btn" data-action="open-detail" data-movie="${esc(r.movieId)}" aria-label="打开${esc(m.title)}">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}` })}</button>
+      <button type="button" class="diary-media-btn" data-action="open-detail" data-movie="${esc(r.movieId)}" aria-label="打开${esc(m.title)}">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}</button>
       <div class="diary-info">
         <button type="button" class="diary-title" data-action="open-detail" data-movie="${esc(r.movieId)}" style="text-align:left;width:100%">${esc(m.title)}</button>
         <div class="diary-year">${esc(m.year ?? '年份未知')}</div>
@@ -523,7 +566,7 @@ function playlistCoverHtml(pl) {
   const firstId = pl.movieIds[0];
   if (!firstId) return '<div class="media-placeholder"><span>暂无封面</span></div>';
   const m = movieById(firstId);
-  return mediaHtml(m, m.art, { alt: `片单封面：${m.title}`, showTitle: false, missingLabel: '封面暂无' });
+  return mediaHtml(m, m.art, { alt: `片单封面：${m.title}`, showTitle: false, missingLabel: '封面暂无', slot: 'card' });
 }
 
 function renderLibrary() {
@@ -563,11 +606,11 @@ function wantGridHtml(ids) {
     const m = movieById(id);
     return `<article class="want-card">
       <button type="button" class="want-main" data-action="open-detail" data-movie="${esc(id)}">
-        <div class="want-media">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}` })}</div>
+        <div class="want-media">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}</div>
         <div class="want-title">${esc(m.title)}</div>
         <div class="want-sub"><span class="want-meta">${esc([m.year ?? '年份未知', (m.genres || []).join(' / ')].filter(Boolean).join(' · '))}</span></div>
       </button>
-      <div class="want-sub"><button type="button" class="text-btn" data-action="remove-want" data-movie="${esc(id)}">取消想看</button></div>
+      <button type="button" class="want-remove" data-action="remove-want" data-movie="${esc(id)}" aria-label="取消想看：${esc(m.title)}" title="取消想看">×</button>
     </article>`;
   }).join('')}</div>`;
 }
@@ -576,7 +619,7 @@ function watchedCardHtml(r) {
   const m = movieById(r.movieId);
   return `<article class="watched-card">
     <button type="button" class="watched-main" data-action="open-detail" data-movie="${esc(r.movieId)}">
-      <div class="watched-media">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}` })}</div>
+      <div class="watched-media">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}</div>
       <div class="watched-line"><span class="watched-title">${esc(m.title)}</span><span class="watched-date">${esc(fmtDate(r.date))}</span></div>
     </button>
   </article>`;
@@ -612,7 +655,7 @@ function renderPlaylists() {
         const m = movieById(id);
         return `<article class="playlist-movie-card">
           <button type="button" class="playlist-movie-main" data-action="open-detail" data-movie="${esc(id)}">
-            <div class="playlist-movie-media">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}` })}</div>
+            <div class="playlist-movie-media">${mediaHtml(m, m.art, { alt: m.title, slot: 'card' })}</div>
             <div class="playlist-movie-row"><span class="want-title">${esc(m.title)}</span></div>
           </button>
           <div class="want-sub"><span class="want-meta">${esc(m.year ?? '年份未知')}</span><button type="button" class="text-btn" data-action="remove-from-playlist" data-playlist="${esc(pl.id)}" data-movie="${esc(id)}">移出片单</button></div>
@@ -674,7 +717,7 @@ function renderDialog() {
           <option value="">选择一部影片</option>
           ${(state.snapshot.movies || []).map((mv) => `<option value="${esc(mv.movieId)}"${modal.movieId === mv.movieId ? ' selected' : ''}>${esc(mv.title)}（${mv.year ?? '年份未知'}）</option>`).join('')}
         </select></div>`
-      : (m ? `<div class="modal-movie"><div class="modal-thumb">${mediaHtml(m, m.art, { alt: `合成示例图：${m.title}`, showTitle: false })}</div><div><div>${esc(m.title)}</div><div style="color:var(--muted);margin-top:3px">${esc(mediaMeta(m))}</div></div></div>` : '');
+      : (m ? `<div class="modal-movie"><div class="modal-thumb">${mediaHtml(m, m.art, { alt: m.title, showTitle: false, slot: 'card' })}</div><div><div>${esc(m.title)}</div><div style="color:var(--muted);margin-top:3px">${esc(mediaMeta(m))}</div></div></div>` : '');
     const starsHtml = [1, 2, 3, 4, 5].map((i) => `<button type="button" class="star-btn${i <= modal.rating ? ' is-on' : ''}" data-action="set-star" data-star="${i}" aria-label="${i} 星" aria-pressed="${i <= modal.rating}">★</button>`).join('');
     els.dialogRoot.innerHTML = `<div class="modal-backdrop" data-action="modal-backdrop">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -695,7 +738,7 @@ function renderDialog() {
     els.dialogRoot.innerHTML = `<div class="modal-backdrop" data-action="modal-backdrop">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <h2 id="modalTitle">新建片单</h2>
-        ${modal.pendingMovieId ? `<div class="modal-movie"><div class="modal-thumb">${mediaHtml(movieById(modal.pendingMovieId), movieById(modal.pendingMovieId).art, { showTitle: false })}</div><div>保存后将加入《${esc(movieById(modal.pendingMovieId).title)}》</div></div>` : ''}
+        ${modal.pendingMovieId ? `<div class="modal-movie"><div class="modal-thumb">${mediaHtml(movieById(modal.pendingMovieId), movieById(modal.pendingMovieId).art, { showTitle: false, slot: 'card' })}</div><div>保存后将加入《${esc(movieById(modal.pendingMovieId).title)}》</div></div>` : ''}
         <div class="form-row"><label for="modalName">片单名称</label><input id="modalName" type="text" maxlength="40" value="${esc(modal.name)}" placeholder="例如：周末重看"></div>
         <div class="form-error" id="modalError">${esc(modal.error || '')}</div>
         <div class="modal-actions">
@@ -922,7 +965,7 @@ function onClick(e) {
       const date = $('#modalDate')?.value || '';
       const review = ($('#modalReview')?.value || '').trim().slice(0, 200);
       const errEl = $('#modalError');
-      if (!movieId || !knownMovie(movieId)) { if (errEl) errEl.textContent = '请选择影片。'; modal.error = '请选择影片。'; break; }
+      if (!movieId) { if (errEl) errEl.textContent = '请选择影片。'; modal.error = '请选择影片。'; break; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { if (errEl) errEl.textContent = '请选择有效的观看日期。'; modal.error = '请选择有效的观看日期。'; break; }
       if (!Number.isInteger(modal.rating) || modal.rating < 1 || modal.rating > 5) { if (errEl) errEl.textContent = '请选择 1–5 星。'; modal.error = '请选择 1–5 星。'; break; }
       state.local.watched[movieId] = { date, rating: modal.rating, review };
@@ -960,7 +1003,7 @@ function onClick(e) {
       const name = ($('#modalName')?.value || '').trim().slice(0, 40);
       if (!name) { const err = $('#modalError'); if (err) err.textContent = '请输入片单名称。'; modal.error = '请输入片单名称。'; break; }
       const id = `p_${Date.now()}_${state.local.seq++}`;
-      const movieIds = modal.pendingMovieId && knownMovie(modal.pendingMovieId) ? [modal.pendingMovieId] : [];
+      const movieIds = modal.pendingMovieId ? [String(modal.pendingMovieId)] : [];
       state.local.playlists.push({ id, name, movieIds });
       saveLocal();
       closeModal();
@@ -1062,23 +1105,40 @@ async function boot() {
     state.source = await createDataSource();
     state.snapshot = state.source.snapshot;
     state.synthetic = Boolean(state.source.synthetic);
-    state.movieMap = new Map((state.snapshot.movies || []).map((m) => [String(m.movieId), m]));
-    state.viewerId = String(state.snapshot.viewer ?? state.source.info?.viewerUid ?? '');
-    const viewer = (state.snapshot.users || []).find((u) => u.uid === state.viewerId);
+    const defaults = state.snapshot.contextDefaults && typeof state.snapshot.contextDefaults === 'object'
+      ? state.snapshot.contextDefaults : null;
+    state.viewerId = String(state.snapshot.viewer ?? state.source.info?.viewerUid ?? defaults?.uid ?? '');
+    const viewer = (state.snapshot.users || []).find((u) => String(u.uid) === state.viewerId);
     state.viewerName = viewer?.name || (state.viewerId ? `观众 ${state.viewerId}` : '未配置观众');
+    rebuildMovieMap();
     if (!state.viewerId) {
       renderError('未配置观众', '请通过 frontend/serve.py 以 --uid 指定当前观众，或载入包含 viewer 的本机只读快照。');
       return;
     }
-    state.local = loadLocal(state.viewerId);
+    const selector = {};
+    if (defaults) {
+      if (defaults.requestId) selector.requestId = String(defaults.requestId);
+      if (defaults.uid) selector.uid = String(defaults.uid);
+      if (defaults.window === 70 || defaults.window === 80) selector.window = defaults.window;
+      if (defaults.edition) selector.edition = String(defaults.edition);
+      if (defaults.source) selector.source = String(defaults.source);
+    }
+    if (!Object.keys(selector).length) selector.uid = state.viewerId;
     try {
-      const rec = await state.source.loadRequest({ uid: state.viewerId });
+      // Read the explicitly bound request first; live projections may add movie
+      // metadata while loading, so the map and local state are built afterwards.
+      const rec = await state.source.loadRequest(selector);
       if (rec) state.request = rec;
-      else { state.request = null; state.requestError = '当前观众暂无可用的推荐结果。'; }
+      else {
+        state.request = null;
+        state.requestError = '当前上下文没有匹配的请求（不会自动改用其他请求或数据源）。';
+      }
     } catch (err) {
       state.request = null;
       state.requestError = `推荐读取失败：${err.message || 'request-failed'}（不会自动切换数据源）`;
     }
+    rebuildMovieMap();
+    state.local = loadLocal(state.viewerId);
     render();
   } catch (err) {
     renderError('页面载入失败', err.message || '请通过 python3 frontend/serve.py 启动本地页面。');
