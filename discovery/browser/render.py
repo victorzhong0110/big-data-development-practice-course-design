@@ -16,8 +16,16 @@ def label(value):
 
 
 def render(view, titles, hidden=()):
+    return _render(view, titles, hidden, "ml32-display-1")
+
+
+def render_rebuild(view, titles, hidden=()):
+    return _render(view, titles, hidden, "ml32-mac-rebuild-1")
+
+
+def _render(view, titles, hidden, edition):
     result = view._result
-    require(result.edition == "ml32-display-1")
+    require(result.edition == edition)
     require(isinstance(result.window, Integral) and not isinstance(result.window, bool))
     window = int(result.window)
     require(window in (70, 80))

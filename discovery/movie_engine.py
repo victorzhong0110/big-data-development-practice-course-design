@@ -36,14 +36,26 @@ class Response:
 
 def connect(stack, window, edition, installation, scratch, catalogue, mode):
     from unified import checked_index, Worker
-    import numpy as np
 
     if type(window) is not int or window not in (70, 80) or edition != EDITION or mode not in MODES:
         raise ValueError("unavailable configuration")
+    index = stack.enter_context(checked_index(
+        window, edition, installation=installation, scratch=scratch))
+    worker = Worker(index, mode)
+    return projector(worker, index, window, edition, catalogue)
+
+
+def projector(worker, index, window, edition, catalogue, *, source="live"):
+    import numpy as np
+    if (source, edition) not in (("live", EDITION), ("rebuild", "ml32-mac-rebuild-1")):
+        raise ValueError("source and edition disagree")
     if catalogue is not None:
         from preview import MOVIES, View
         from content import Catalogue
-        from browser.render import render
+        if source == "live":
+            from browser.render import render
+        else:
+            from browser.render import render_rebuild as render
         import pandas as pd
         path = Path(catalogue)
         if not path.is_absolute():
@@ -54,10 +66,6 @@ def connect(stack, window, edition, installation, scratch, catalogue, mode):
         table = pd.read_csv(BytesIO(raw), keep_default_na=False)
         cat = Catalogue(table)
         titles = dict(zip(table.movieId, table.title, strict=True))
-    index = stack.enter_context(checked_index(
-        window, edition, installation=installation, scratch=scratch))
-    worker = Worker(index, mode)
-
     def project(uid, blocked, preview=False):
         if preview and catalogue is None:
             raise ValueError("catalogue required")
@@ -76,7 +84,7 @@ def connect(stack, window, edition, installation, scratch, catalogue, mode):
             liked = d.ids[d.m[start:end][d.r[start:end] >= 4]]
             html = render(View(result, cat, liked), titles, blocked)
         lists = tuple(tuple(mid for mid in result.movies(k) if mid not in blocked) for k in "ABC")
-        return Response("live", edition, window, worker.mode, result.routes, *lists, html)
+        return Response(source, edition, window, worker.mode, result.routes, *lists, html)
     return project
 
 

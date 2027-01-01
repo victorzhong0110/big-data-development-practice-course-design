@@ -157,3 +157,14 @@ class TestRenderer(unittest.TestCase):
                                       swap=dict(title="丙", shared=["剧情"], unfamiliar=["科幻"])))
         for token in ("987654", "历史", "额外"):
             self.assertNotIn(token, html)
+
+    def test_no_implicit_cross_edition(self):
+        from render import render_rebuild
+        f = Fixture()
+        titles = {1:"a", 2:"b", 3:"c"}
+        with self.assertRaises(ValueError):
+            render_rebuild(f, titles)
+        f._result.edition = "ml32-mac-rebuild-1"
+        with self.assertRaises(ValueError):
+            render(f, titles)
+        self.assertIn(f._result.edition, render_rebuild(f, titles))
