@@ -4,6 +4,14 @@ set -euo pipefail
 : "${ML32:?}" "${SPARK_HOME:?}" "${JAVA_HOME:?}" "${TMPDIR:?}"
 test ! -e work
 test "$(uname -s)" = Darwin
+test "$(uname -m)" = arm64
+for folder in "$PWD" "$HOME" "$TMPDIR"; do
+    case "$(cd "$folder" && pwd -P)/" in
+        /Volumes/Aurora/*) ;;
+        *) echo "Use an external workspace, HOME and TMPDIR on Aurora" >&2; exit 2 ;;
+    esac
+done
+python3 -B stability/check_loader_sources.py
 export PYTHONDONTWRITEBYTECODE=1 COPYFILE_DISABLE=1
 export SPARK_LOCAL_DIRS="$TMPDIR" CLANG_MODULE_CACHE_PATH="$TMPDIR/clang"
 export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$TMPDIR -Duser.home=$HOME -XX:-UsePerfData"
@@ -56,16 +64,22 @@ sed 's@research/ImplicitStudy.scala@work/Direct.scala@' research/spark.sh >work/
 sed '/    for seed in \[42, 17, 73\]/,/    stage("ALS")/d' adaptive/index.py >work/index42.py
 flags=(-std=c++17 -O3 -ffp-contract=off -fno-fast-math -fPIC -shared)
 clang++ "${flags[@]}" adaptive/score.cpp -o work/ad/score.so
-for name in stream select100; do
-    clang++ "${flags[@]}" "stability/$name.cpp" -o "work/dispatch/$name.so"
-done
+clang++ "${flags[@]}" stability/select100.cpp -o work/dispatch/select100.so
+# Match arm64 NumPy einsum. This exception applies only to the private W kernel.
+clang++ -O3 -std=c++17 -fPIC -shared -fno-fast-math -ffp-contract=fast \
+    stability/stream.cpp -o work/dispatch/stream.so
 python3 -Bu work/index42.py "$ML32" work/early/50 work/70 work/80 >work/index.log 2>&1
-for w in 50 70 80;do dir=work/$w; if [ "$w" = 50 ];then dir=work/early/50;fi
-ALS_SEED=42 bash work/direct.sh "$dir" >work/direct-$w.log 2>&1
-python3 -Bu work/convert.py "$dir" >>work/direct-$w.log 2>&1
-python3 -Bu roles/recover.py $w >work/recover$w.log 2>&1
-if [ "$w" = 50 ];then python3 -Bu adaptive/ranking.py full 50:42 >work/dispatch/full.log 2>&1;fi
+for w in 50 70 80; do
+    dir=work/$w
+    if [ "$w" = 50 ]; then dir=work/early/50; fi
+    ALS_SEED=42 bash work/direct.sh "$dir" >work/direct-$w.log 2>&1
+    python3 -Bu work/convert.py "$dir" >>work/direct-$w.log 2>&1
+    python3 -Bu roles/recover.py $w >work/recover$w.log 2>&1
+    if [ "$w" = 50 ]; then
+        python3 -Bu adaptive/ranking.py full 50:42 >work/dispatch/full.log 2>&1
+    fi
 done
 python3 -Bu stability/bridge_reference.py work/dispatch >work/dispatch/reference.log 2>&1
 python3 -B stability/display_guard.py record >work/dispatch/mac-display.json
+python3 -Bu discovery/check_mac_sum.py
 python3 -B discovery/mac_candidate.py build

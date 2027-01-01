@@ -1,6 +1,6 @@
 # 基于 Spark MLlib 的电影推荐
 
-**统一推荐引擎**　[使用与验收](docs/convergence/ENGINE.md) · [研究取舍](docs/convergence/DECISIONS.md) · [81 条分支清单](docs/convergence/BRANCHES.md)
+**统一推荐引擎**　[使用与验收](docs/convergence/ENGINE.md) · [M4 实测](docs/convergence/MAC.md) · [研究取舍](docs/convergence/DECISIONS.md) · [81 条分支清单](docs/convergence/BRANCHES.md)
 
 运行 `python movielab.py --help`。本集成分支提供存档回放、模型推理、输入检查、逐人对照和配对计时。保留以下 P4 演示和旧服务。
 
