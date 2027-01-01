@@ -54,10 +54,13 @@ def compare(index, factory, ref, modes, w, version):
             routes = dict(result.routes)
             if set(routes) != set("WDST") or len(result.routes) != 4:
                 raise ValueError("route layout")
-            allowed = {"base"} if mode == "base" else {"native", "native-fallback", "layout-fallback"}
-            if any(path not in allowed and (key, path) != ("W", "skipped")
-                   for key, path in routes.items()):
-                raise ValueError("unknown route")
+            for key, path in routes.items():
+                if key == "W" and path == "skipped":
+                    continue
+                accelerated = mode == "all" or (mode == "w-only" and key == "W")
+                allowed = {"native", "native-fallback", "layout-fallback"} if accelerated else {"base"}
+                if path not in allowed:
+                    raise ValueError("unknown route")
             counts[mode].update(result.routes)
     reports = []
     for mode in modes:

@@ -72,10 +72,12 @@ def savings(base, fast):
     return 100 * (1 - float(fast[:, 0].sum()) / a)
 
 
-def measure(index, factory, ref, window, version, pairs):
+def measure(index, factory, ref, window, version, pairs, candidate="all"):
     n = len(ref["uid"])
     sequence = ref["uid"][np.random.default_rng(130).permutation(n)]
-    modes = ("base", "all")
+    if candidate not in ("all", "w-only"):
+        raise ValueError("candidate")
+    modes = ("base", candidate)
     workers = {k: factory(index, k) for k in modes}
     rounds = []
     groups = {k: [] for k in modes}
@@ -99,21 +101,21 @@ def measure(index, factory, ref, window, version, pairs):
             groups[k].append(sample[k])
         for i, first in enumerate(order):
             by_order[first].append(np.stack([sample[k][i::2] for k in modes]))
-        rounds.append(dict(first=order[0], cpu_saved_pct=savings(sample["base"], sample["all"]),
+        rounds.append(dict(first=order[0], cpu_saved_pct=savings(sample["base"], sample[candidate]),
                            routes={row["mode"]:row["routes"] for row in rows}))
     total = {k: np.concatenate(groups[k]) for k in modes}
     return dict(window=window, requests_per_mode=len(total["base"]),
                 warmup_per_mode=n, rounds=rounds,
-                cpu_saved_pct=savings(total["base"], total["all"]),
+                cpu_saved_pct=savings(total["base"], total[candidate]),
                 cpu_saved_pct_by_first={k:savings(*np.concatenate(v, axis=1))
                                         for k,v in by_order.items()},
                 modes={k:metrics(v) for k,v in total.items()})
 
 
-def run(root, scratch, pairs=3):
+def run(root, scratch, pairs=3, candidate="all"):
     stage = "inputs"
     try:
-        if type(pairs) is not int or not 1 <= pairs <= 20:
+        if candidate not in ("all", "w-only") or type(pairs) is not int or not 1 <= pairs <= 20:
             raise ValueError("pairs")
         if not all(p.is_absolute() and p.is_dir() for p in (root, scratch)):
             raise ValueError("directories")
@@ -134,13 +136,13 @@ def run(root, scratch, pairs=3):
                 opened = time.perf_counter() - start
                 size = footprint(index)
                 stage = "measure"
-                result = measure(index, Worker, ref, w, VERSION, pairs)
+                result = measure(index, Worker, ref, w, VERSION, pairs, candidate)
                 result.update(index_open_s=opened, staged_logical_bytes=size)
                 windows.append(result)
                 del index
                 stage = "cleanup"
             del ref
-        return 0, dict(status="measured", pairs=pairs, windows=windows,
+        return 0, dict(status="measured", candidate=candidate, pairs=pairs, windows=windows,
                        process_peak_rss_bytes=resources())
     except Exception:
         return 2, dict(status="blocked", stage=stage)
@@ -151,7 +153,8 @@ if __name__ == "__main__":
     parser.add_argument("installation", type=Path)
     parser.add_argument("scratch", type=Path)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--candidate", choices=("all", "w-only"), default="all")
     args = parser.parse_args()
-    code, report = run(args.installation, args.scratch, args.pairs)
+    code, report = run(args.installation, args.scratch, args.pairs, args.candidate)
     print(json.dumps(report, sort_keys=True, allow_nan=False))
     raise SystemExit(code)

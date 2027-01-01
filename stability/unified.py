@@ -74,7 +74,7 @@ def verify(w, version, pin, root=Path(".")):
 def selectors(mode, expected, store=STORE):
     if mode == "base":
         return "base", best, compact
-    if mode != "all":
+    if mode not in ("all", "w-only"):
         raise ValueError("unknown execution mode")
     try:
         if digest(store / "select100.so") != expected:
@@ -82,7 +82,7 @@ def selectors(mode, expected, store=STORE):
     except FileNotFoundError:
         return "base-missing-selector", best, compact
     s = Selector(store)
-    return "all", s.primary, s.aux
+    return mode, s.primary, s.aux if mode == "all" else compact
 
 
 class Index:
@@ -224,7 +224,7 @@ class Worker:
         if i >= len(e.d.uid) or e.d.uid[i] != uid:
             raise KeyError("unknown snapshot user")
         with self.lock:
-            trace = guard.Trace(self.mode)
+            trace = guard.CheckedTrace(self.mode)
             q = request(e, i, self.stream,
                         primary_picker=lambda z: trace.call("W", self.primary, z))
             lists = rank_display(e, q, lambda j, z: trace.call("DST"[j], self.aux, z),

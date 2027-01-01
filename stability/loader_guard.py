@@ -94,9 +94,19 @@ class Trace:
         self.paths = dict.fromkeys("WDST", "skipped")
 
     def call(self, channel, picker, scores):
-        if self.mode == "all":
+        if self.mode == "all" or (self.mode == "w-only" and channel == "W"):
             ids, path = picker(scores, report=True)
         else:
-            ids, path = picker(scores), self.mode
+            ids, path = picker(scores), "base" if self.mode == "w-only" else self.mode
         self.paths[channel] = path
         return ids
+
+
+class CheckedTrace(Trace):
+    """At the Worker boundary only, allow -inf masks, reject invalid scores."""
+    def call(self, channel, picker, scores):
+        if scores.size and scores.dtype.kind == "f":
+            peak = scores.max()
+            if np.isnan(peak) or peak == np.inf:
+                raise ValueError("invalid channel scores")
+        return super().call(channel, picker, scores)
