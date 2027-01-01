@@ -1,0 +1,3984 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "label": "合成示例（非真实模型输出）",
+  "viewer": "U1001",
+  "users": [
+    {
+      "uid": "U1001",
+      "name": "观众 A",
+      "historyCount": 12,
+      "summary": {
+        "ratingCount": 12,
+        "avgRating": 4.0,
+        "highScoreRatio": 0.67
+      },
+      "ratings": [
+        {
+          "movieId": "M001",
+          "date": "2025-01-01",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-02-08",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-03-15",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-04-22",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-05-02",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-06-09",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-01-16",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-02-23",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-03-03",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-04-10",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-05-17",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-06-24",
+          "rating": 4.5
+        }
+      ]
+    },
+    {
+      "uid": "U1002",
+      "name": "观众 B",
+      "historyCount": 21,
+      "summary": {
+        "ratingCount": 21,
+        "avgRating": 4.05,
+        "highScoreRatio": 0.71
+      },
+      "ratings": [
+        {
+          "movieId": "M004",
+          "date": "2025-02-04",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-03-11",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-04-18",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-05-25",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-06-05",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-01-12",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-02-19",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-03-26",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-04-06",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-05-13",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-06-20",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-01-27",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-02-07",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-03-14",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-04-21",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-05-01",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-06-08",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-01-15",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-02-22",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-03-02",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-04-09",
+          "rating": 4.5
+        }
+      ]
+    },
+    {
+      "uid": "U1003",
+      "name": "观众 C",
+      "historyCount": 50,
+      "summary": {
+        "ratingCount": 50,
+        "avgRating": 3.99,
+        "highScoreRatio": 0.66
+      },
+      "ratings": [
+        {
+          "movieId": "M007",
+          "date": "2025-03-07",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-04-14",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-05-21",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-06-01",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-01-08",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-02-15",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-03-22",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-04-02",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-05-09",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-06-16",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-01-23",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-02-03",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-03-10",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-04-17",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-05-24",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-06-04",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-01-11",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-02-18",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-03-25",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-04-05",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-05-12",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-06-19",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-01-26",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-02-06",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-03-13",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-04-20",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-05-27",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-06-07",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-01-14",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-02-21",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-03-01",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-04-08",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-05-15",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-06-22",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-01-02",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-02-09",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-03-16",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-04-23",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-05-03",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-06-10",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-01-17",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-02-24",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-03-04",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-04-11",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-05-18",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-06-25",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-01-05",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-02-12",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-03-19",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-04-26",
+          "rating": 3.5
+        }
+      ]
+    },
+    {
+      "uid": "U1004",
+      "name": "观众 D",
+      "historyCount": 51,
+      "summary": {
+        "ratingCount": 51,
+        "avgRating": 4.03,
+        "highScoreRatio": 0.69
+      },
+      "ratings": [
+        {
+          "movieId": "M010",
+          "date": "2025-04-10",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-05-17",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-06-24",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-01-04",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-02-11",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-03-18",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-04-25",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-05-05",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-06-12",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-01-19",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-02-26",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-03-06",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-04-13",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-05-20",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-06-27",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-01-07",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-02-14",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-03-21",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-04-01",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-05-08",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-06-15",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-01-22",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-02-02",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-03-09",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-04-16",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-05-23",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-06-03",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-01-10",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-02-17",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-03-24",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-04-04",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-05-11",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-06-18",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-01-25",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-02-05",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-03-12",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-04-19",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-05-26",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-06-06",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-01-13",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-02-20",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-03-27",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-04-07",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-05-14",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-06-21",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-01-01",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-02-08",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-03-15",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-04-22",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-05-02",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-06-09",
+          "rating": 5.0
+        }
+      ]
+    },
+    {
+      "uid": "U1005",
+      "name": "观众 E",
+      "historyCount": 60,
+      "summary": {
+        "ratingCount": 60,
+        "avgRating": 4.0,
+        "highScoreRatio": 0.67
+      },
+      "ratings": [
+        {
+          "movieId": "M013",
+          "date": "2025-05-13",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-06-20",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-01-27",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-02-07",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-03-14",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-04-21",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-05-01",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-06-08",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-01-15",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-02-22",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-03-02",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-04-09",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-05-16",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-06-23",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-01-03",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-02-10",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-03-17",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-04-24",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-05-04",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-06-11",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-01-18",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-02-25",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-03-05",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-04-12",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-05-19",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-06-26",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-01-06",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-02-13",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-03-20",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-04-27",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-05-07",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-06-14",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-01-21",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-02-01",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-03-08",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-04-15",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-05-22",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-06-02",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-01-09",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-02-16",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-03-23",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-04-03",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-05-10",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-06-17",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-01-24",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-02-04",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-03-11",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M006",
+          "date": "2025-04-18",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M011",
+          "date": "2025-05-25",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M016",
+          "date": "2025-06-05",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-01-12",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-02-19",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-03-26",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-04-06",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-05-13",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-06-20",
+          "rating": 3.0
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-01-27",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-02-07",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-03-14",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-04-21",
+          "rating": 4.0
+        }
+      ]
+    },
+    {
+      "uid": "U1006",
+      "name": "观众 F",
+      "historyCount": 20,
+      "summary": {
+        "ratingCount": 20,
+        "avgRating": 4.08,
+        "highScoreRatio": 0.7
+      },
+      "ratings": [
+        {
+          "movieId": "M016",
+          "date": "2025-06-16",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M021",
+          "date": "2025-01-23",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M004",
+          "date": "2025-02-03",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M009",
+          "date": "2025-03-10",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M014",
+          "date": "2025-04-17",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M019",
+          "date": "2025-05-24",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M002",
+          "date": "2025-06-04",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M007",
+          "date": "2025-01-11",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M012",
+          "date": "2025-02-18",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M017",
+          "date": "2025-03-25",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M022",
+          "date": "2025-04-05",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M005",
+          "date": "2025-05-12",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M010",
+          "date": "2025-06-19",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M015",
+          "date": "2025-01-26",
+          "rating": 5.0
+        },
+        {
+          "movieId": "M020",
+          "date": "2025-02-06",
+          "rating": 2.5
+        },
+        {
+          "movieId": "M003",
+          "date": "2025-03-13",
+          "rating": 3.5
+        },
+        {
+          "movieId": "M008",
+          "date": "2025-04-20",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M013",
+          "date": "2025-05-27",
+          "rating": 4.0
+        },
+        {
+          "movieId": "M018",
+          "date": "2025-06-07",
+          "rating": 4.5
+        },
+        {
+          "movieId": "M001",
+          "date": "2025-01-14",
+          "rating": 5.0
+        }
+      ]
+    },
+    {
+      "uid": "U9999",
+      "name": "未知观众",
+      "unknown": true,
+      "historyCount": null,
+      "summary": null,
+      "ratings": []
+    }
+  ],
+  "movies": [
+    {
+      "movieId": "M001",
+      "title": "雨夜窗边",
+      "titleEn": "Rainlit Window",
+      "year": 2000,
+      "genres": [
+        "剧情",
+        "爱情"
+      ],
+      "durationMin": 98,
+      "synopsis": "一位录音师在雨夜重听旧磁带，循着窗边的灯光找回一段没有寄出的告白。",
+      "director": "林岚",
+      "cast": [
+        {
+          "name": "沈禾",
+          "role": "录音师"
+        },
+        {
+          "name": "陈屿",
+          "role": "旧友"
+        },
+        {
+          "name": "顾南",
+          "role": "店长"
+        }
+      ],
+      "stills": [
+        "warm-duo",
+        "warm-still-1",
+        "warm-still-2",
+        "warm-still-3"
+      ],
+      "art": "rain-window",
+      "heroArt": "rain-window",
+      "detailArt": "warm-duo",
+      "featured": true
+    },
+    {
+      "movieId": "M002",
+      "title": "海边夏日",
+      "titleEn": "Summer by the Sea",
+      "year": 2019,
+      "genres": [
+        "剧情",
+        "青春"
+      ],
+      "durationMin": 112,
+      "synopsis": "三个少年在海边小镇度过最后一个夏天，潮水退去时他们决定各自出发。",
+      "director": "周潮",
+      "cast": [
+        {
+          "name": "许麦",
+          "role": "阿远"
+        },
+        {
+          "name": "林栗",
+          "role": "小满"
+        },
+        {
+          "name": "贺川",
+          "role": "船长"
+        }
+      ],
+      "stills": [
+        "sea-summer",
+        "poster-2",
+        "poster-3"
+      ],
+      "art": "sea-summer",
+      "heroArt": "sea-summer",
+      "detailArt": "sea-summer",
+      "featured": false
+    },
+    {
+      "movieId": "M003",
+      "title": "城市夜行",
+      "titleEn": "Night Transit",
+      "year": 2021,
+      "genres": [
+        "惊悚",
+        "犯罪"
+      ],
+      "durationMin": 124,
+      "synopsis": "一名夜班司机接到无法取消的订单，穿过霓虹与高架，驶向城市未曾亮灯的角落。",
+      "director": "宋觉",
+      "cast": [
+        {
+          "name": "季衡",
+          "role": "司机"
+        },
+        {
+          "name": "白露",
+          "role": "乘客"
+        },
+        {
+          "name": "冯远",
+          "role": "调度"
+        }
+      ],
+      "stills": [
+        "city-night",
+        "poster-4",
+        "poster-5"
+      ],
+      "art": "city-night",
+      "heroArt": "city-night",
+      "detailArt": "city-night",
+      "featured": false
+    },
+    {
+      "movieId": "M004",
+      "title": "霓虹港湾",
+      "titleEn": "Neon Harbour",
+      "year": 2024,
+      "genres": [
+        "科幻",
+        "爱情"
+      ],
+      "durationMin": null,
+      "synopsis": "港口城市以灯光为语言，一名维修工与一段旧式人工智能共同寻找消失的潮汐信号。",
+      "director": "叶蓝",
+      "cast": [
+        {
+          "name": "苏禾",
+          "role": "维修工"
+        },
+        {
+          "name": "零号",
+          "role": "人工智能"
+        }
+      ],
+      "stills": [],
+      "art": "poster-4",
+      "heroArt": "poster-4",
+      "detailArt": "poster-4",
+      "featured": false
+    },
+    {
+      "movieId": "M005",
+      "title": "雾中车站",
+      "titleEn": "Station in Fog",
+      "year": 2017,
+      "genres": [
+        "悬疑",
+        "剧情"
+      ],
+      "durationMin": 101,
+      "synopsis": "清晨的支线车站被大雾封住，候车的人各自守着一个不能说的目的地。",
+      "director": "顾原",
+      "cast": [
+        {
+          "name": "沈岚",
+          "role": "站务员"
+        },
+        {
+          "name": "陆行",
+          "role": "旅客"
+        }
+      ],
+      "stills": [
+        "poster-6",
+        "poster-7",
+        "poster-8"
+      ],
+      "art": null,
+      "heroArt": null,
+      "detailArt": null,
+      "featured": false
+    },
+    {
+      "movieId": "M006",
+      "title": "夏日回声",
+      "titleEn": "Echoes of Summer",
+      "year": 2018,
+      "genres": [
+        "爱情",
+        "音乐"
+      ],
+      "durationMin": 106,
+      "synopsis": "旧琴房里总有人弹同一段旋律，两个错过彼此的人用一首歌重新对上了拍子。",
+      "director": "许声",
+      "cast": [
+        {
+          "name": "荷风",
+          "role": "钢琴师"
+        },
+        {
+          "name": "江晚",
+          "role": "歌者"
+        }
+      ],
+      "stills": [
+        "poster-9",
+        "poster-10",
+        "poster-11"
+      ],
+      "art": "poster-9",
+      "heroArt": "poster-9",
+      "detailArt": "poster-9",
+      "featured": false
+    },
+    {
+      "movieId": "M007",
+      "title": "夜班电台",
+      "titleEn": "Night Shift Radio",
+      "year": 2020,
+      "genres": [
+        "剧情",
+        "音乐"
+      ],
+      "durationMin": 94,
+      "synopsis": "凌晨两点的电台只播听众点给陌生人的歌，主播在来电里听见了自己的过去。",
+      "director": "程野",
+      "cast": [
+        {
+          "name": "闻声",
+          "role": "主播"
+        },
+        {
+          "name": "阿洛",
+          "role": "导播"
+        }
+      ],
+      "stills": [
+        "poster-12",
+        "poster-13"
+      ],
+      "art": "poster-12",
+      "heroArt": "poster-12",
+      "detailArt": "poster-12",
+      "featured": false
+    },
+    {
+      "movieId": "M008",
+      "title": "山城来信",
+      "titleEn": "Letters from the Hill",
+      "year": 2016,
+      "genres": [
+        "剧情",
+        "家庭"
+      ],
+      "durationMin": 115,
+      "synopsis": "一封寄错地址的信，把分散在山城各处的家人重新叫回同一张饭桌。",
+      "director": "何山",
+      "cast": [
+        {
+          "name": "周棠",
+          "role": "女儿"
+        },
+        {
+          "name": "老周",
+          "role": "父亲"
+        }
+      ],
+      "stills": [
+        "poster-14",
+        "poster-15"
+      ],
+      "art": "poster-14",
+      "heroArt": "poster-14",
+      "detailArt": "poster-14",
+      "featured": false
+    },
+    {
+      "movieId": "M009",
+      "title": "蓝色时刻",
+      "titleEn": "Blue Hour",
+      "year": 2015,
+      "genres": [
+        "剧情",
+        "爱情"
+      ],
+      "durationMin": 100,
+      "synopsis": "日落之后天完全黑之前的那二十分钟，两个人约定只在这一刻见面。",
+      "director": "林岚",
+      "cast": [
+        {
+          "name": "沈禾",
+          "role": "摄影师"
+        },
+        {
+          "name": "季青",
+          "role": "编辑"
+        }
+      ],
+      "stills": [
+        "poster-16",
+        "poster-17"
+      ],
+      "art": "poster-16",
+      "heroArt": "poster-16",
+      "detailArt": "poster-16",
+      "featured": false
+    },
+    {
+      "movieId": "M010",
+      "title": "逆光旅人",
+      "titleEn": "Traveller Against Light",
+      "year": 2022,
+      "genres": [
+        "冒险",
+        "剧情"
+      ],
+      "durationMin": 119,
+      "synopsis": "一名地图测绘员带着旧相机徒步穿越高原，在逆光里记录正在消失的村庄。",
+      "director": "宋觉",
+      "cast": [
+        {
+          "name": "陆原",
+          "role": "测绘员"
+        },
+        {
+          "name": "格桑",
+          "role": "向导"
+        }
+      ],
+      "stills": [
+        "poster-18",
+        "poster-19"
+      ],
+      "art": "poster-18",
+      "heroArt": "poster-18",
+      "detailArt": "poster-18",
+      "featured": false
+    },
+    {
+      "movieId": "M011",
+      "title": "木星之子",
+      "titleEn": "Child of Jupiter",
+      "year": 2023,
+      "genres": [
+        "科幻",
+        "冒险"
+      ],
+      "durationMin": 132,
+      "synopsis": "空间站最后一批少年在木星风暴来临前，决定把观测日志送回地球。",
+      "director": "叶蓝",
+      "cast": [
+        {
+          "name": "岑星",
+          "role": "站长"
+        },
+        {
+          "name": "小岚",
+          "role": "学员"
+        }
+      ],
+      "stills": [
+        "poster-20",
+        "poster-21"
+      ],
+      "art": "poster-20",
+      "heroArt": "poster-20",
+      "detailArt": "poster-20",
+      "featured": false
+    },
+    {
+      "movieId": "M012",
+      "title": "慢车北行",
+      "titleEn": "Northbound Slow Train",
+      "year": 2014,
+      "genres": [
+        "剧情",
+        "公路"
+      ],
+      "durationMin": 108,
+      "synopsis": "一列逢站必停的慢车，载着刚辞职的年轻人穿过整片北方平原。",
+      "director": "何山",
+      "cast": [
+        {
+          "name": "程北",
+          "role": "旅客"
+        },
+        {
+          "name": "列车长",
+          "role": "老郑"
+        }
+      ],
+      "stills": [
+        "poster-22",
+        "poster-23"
+      ],
+      "art": "poster-22",
+      "heroArt": "poster-22",
+      "detailArt": "poster-22",
+      "featured": false
+    },
+    {
+      "movieId": "M013",
+      "title": "猫与旧书",
+      "titleEn": "The Cat and the Old Books",
+      "year": 2019,
+      "genres": [
+        "喜剧",
+        "家庭"
+      ],
+      "durationMin": 96,
+      "synopsis": "旧书店老板收留了一只总把书签叼走的猫，也收留了整条街的故事。",
+      "director": "周潮",
+      "cast": [
+        {
+          "name": "蓝姨",
+          "role": "店主"
+        },
+        {
+          "name": "小满",
+          "role": "常客"
+        }
+      ],
+      "stills": [
+        "poster-24",
+        "poster-25"
+      ],
+      "art": "poster-24",
+      "heroArt": "poster-24",
+      "detailArt": "poster-24",
+      "featured": false
+    },
+    {
+      "movieId": "M014",
+      "title": "无声剧场",
+      "titleEn": "The Silent Theatre",
+      "year": 2013,
+      "genres": [
+        "悬疑",
+        "惊悚"
+      ],
+      "durationMin": 110,
+      "synopsis": "废弃剧场夜里仍会亮起脚灯，守夜人发现每一场演出都少一个观众。",
+      "director": "顾原",
+      "cast": [
+        {
+          "name": "白露",
+          "role": "守夜人"
+        },
+        {
+          "name": "季衡",
+          "role": "导演"
+        }
+      ],
+      "stills": [
+        "poster-26",
+        "poster-27"
+      ],
+      "art": "poster-26",
+      "heroArt": "poster-26",
+      "detailArt": "poster-26",
+      "featured": false
+    },
+    {
+      "movieId": "M015",
+      "title": "潮汐之间",
+      "titleEn": "Between Tides",
+      "year": 2018,
+      "genres": [
+        "剧情",
+        "爱情"
+      ],
+      "durationMin": 104,
+      "synopsis": "修船厂的女儿与远洋水手在潮汐表里约定归期，却总被季风改写。",
+      "director": "周潮",
+      "cast": [
+        {
+          "name": "林栗",
+          "role": "船厂女儿"
+        },
+        {
+          "name": "贺川",
+          "role": "水手"
+        }
+      ],
+      "stills": [
+        "poster-28",
+        "poster-29"
+      ],
+      "art": "poster-28",
+      "heroArt": "poster-28",
+      "detailArt": "poster-28",
+      "featured": false
+    },
+    {
+      "movieId": "M016",
+      "title": "白昼梦境",
+      "titleEn": "Daytime Reverie",
+      "year": 2021,
+      "genres": [
+        "奇幻",
+        "剧情"
+      ],
+      "durationMin": 117,
+      "synopsis": "失眠者开始在白昼里看见别人的梦，她决定逐一归还。",
+      "director": "叶蓝",
+      "cast": [
+        {
+          "name": "荷风",
+          "role": "失眠者"
+        },
+        {
+          "name": "陆行",
+          "role": "医生"
+        }
+      ],
+      "stills": [
+        "poster-30",
+        "poster-31"
+      ],
+      "art": "poster-30",
+      "heroArt": "poster-30",
+      "detailArt": "poster-30",
+      "featured": false
+    },
+    {
+      "movieId": "M017",
+      "title": "冬泳",
+      "titleEn": "Winter Swim",
+      "year": 2020,
+      "genres": [
+        "剧情",
+        "运动"
+      ],
+      "durationMin": 99,
+      "synopsis": "严寒的清晨，一群普通人跳进冰河，只为确认自己仍然能够向前。",
+      "director": "程野",
+      "cast": [
+        {
+          "name": "苏禾",
+          "role": "教练"
+        },
+        {
+          "name": "老周",
+          "role": "队员"
+        }
+      ],
+      "stills": [
+        "poster-32",
+        "poster-33"
+      ],
+      "art": "poster-32",
+      "heroArt": "poster-32",
+      "detailArt": "poster-32",
+      "featured": false
+    },
+    {
+      "movieId": "M018",
+      "title": "星期天厨房",
+      "titleEn": "Sunday Kitchen",
+      "year": 2017,
+      "genres": [
+        "喜剧",
+        "家庭"
+      ],
+      "durationMin": 103,
+      "synopsis": "一家只在星期天营业的小馆子，每位客人只能点一道关于家的菜。",
+      "director": "何山",
+      "cast": [
+        {
+          "name": "蓝姨",
+          "role": "主厨"
+        },
+        {
+          "name": "小满",
+          "role": "帮厨"
+        }
+      ],
+      "stills": [
+        "poster-34",
+        "poster-35"
+      ],
+      "art": "poster-34",
+      "heroArt": "poster-34",
+      "detailArt": "poster-34",
+      "featured": false
+    },
+    {
+      "movieId": "M019",
+      "title": "远山诊所",
+      "titleEn": "Clinic in the Hills",
+      "year": 2022,
+      "genres": [
+        "剧情",
+        "医疗"
+      ],
+      "durationMin": 111,
+      "synopsis": "年轻医生来到只有一班车的山乡诊所，在停电的夜里第一次独立完成手术。",
+      "director": "宋觉",
+      "cast": [
+        {
+          "name": "沈岚",
+          "role": "医生"
+        },
+        {
+          "name": "格桑",
+          "role": "村民"
+        }
+      ],
+      "stills": [
+        "poster-36",
+        "poster-37"
+      ],
+      "art": "poster-36",
+      "heroArt": "poster-36",
+      "detailArt": "poster-36",
+      "featured": false
+    },
+    {
+      "movieId": "M020",
+      "title": "同名片",
+      "titleEn": "Same Title A",
+      "year": 2015,
+      "genres": [
+        "剧情"
+      ],
+      "durationMin": 92,
+      "synopsis": "一部关于名字与记忆的合成示例影片，用于核对同名不同 ID 的榜单连线。",
+      "director": "林岚",
+      "cast": [
+        {
+          "name": "沈禾",
+          "role": "主角"
+        }
+      ],
+      "stills": [
+        "poster-38"
+      ],
+      "art": "poster-38",
+      "heroArt": "poster-38",
+      "detailArt": "poster-38",
+      "featured": false
+    },
+    {
+      "movieId": "M021",
+      "title": "同名片",
+      "titleEn": "Same Title B",
+      "year": 2022,
+      "genres": [
+        "惊悚"
+      ],
+      "durationMin": 105,
+      "synopsis": "另一部同名但 ID 不同的合成示例影片，用于核对按 movieId 连线。",
+      "director": "顾原",
+      "cast": [
+        {
+          "name": "白露",
+          "role": "主角"
+        }
+      ],
+      "stills": [
+        "poster-39"
+      ],
+      "art": "poster-39",
+      "heroArt": "poster-39",
+      "detailArt": "poster-39",
+      "featured": false
+    },
+    {
+      "movieId": "M022",
+      "title": "角落的星",
+      "titleEn": "Star in the Corner",
+      "year": 2024,
+      "genres": [
+        "动画",
+        "家庭"
+      ],
+      "durationMin": 88,
+      "synopsis": "一只住在城市角落的小猫，把每夜最亮的一颗星留给路过的人。",
+      "director": null,
+      "cast": [],
+      "stills": [],
+      "art": "poster-40",
+      "heroArt": "poster-40",
+      "detailArt": "poster-40",
+      "featured": false
+    }
+  ],
+  "themes": [
+    {
+      "id": "sea",
+      "title": "海边的夏天",
+      "movieId": "M002",
+      "art": "sea-summer",
+      "movieIds": [
+        "M002",
+        "M015",
+        "M006"
+      ]
+    },
+    {
+      "id": "city",
+      "title": "城市夜行",
+      "movieId": "M003",
+      "art": "city-night",
+      "movieIds": [
+        "M003",
+        "M014",
+        "M007"
+      ]
+    }
+  ],
+  "explore": {
+    "tasteTitle": "换换口味",
+    "movieIds": [
+      "M010",
+      "M011",
+      "M012",
+      "M013",
+      "M016",
+      "M022"
+    ]
+  },
+  "requests": [
+    {
+      "requestId": "RQ-001",
+      "requestIdOrigin": "fixture",
+      "uid": "U1001",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 12,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M001",
+        "M002",
+        "M003",
+        "M004",
+        "M005",
+        "M006",
+        "M007",
+        "M008",
+        "M009",
+        "M010"
+      ],
+      "b": [
+        "M002",
+        "M004",
+        "M003",
+        "M006",
+        "M005"
+      ],
+      "c": [
+        "M002",
+        "M004",
+        "M003",
+        "M006",
+        "M005",
+        "M001",
+        "M007",
+        "M008",
+        "M009",
+        "M010"
+      ],
+      "candidates": {
+        "raw": 412,
+        "dedup": 268,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 120
+          },
+          {
+            "key": "ItemCF",
+            "count": 96
+          },
+          {
+            "key": "ALS",
+            "count": 104
+          },
+          {
+            "key": "Tags",
+            "count": 88
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 86.4,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 22.1
+          },
+          {
+            "name": "精排",
+            "ms": 31.5
+          },
+          {
+            "name": "组榜",
+            "ms": 8.2
+          },
+          {
+            "name": "封装",
+            "ms": 24.6
+          }
+        ]
+      },
+      "evidence": {
+        "M002": {
+          "recallRanks": {
+            "EASE": 3,
+            "ItemCF": 2,
+            "ALS": 7,
+            "Tags": 12
+          },
+          "features": [
+            "f_ease_score",
+            "f_itemcf_score",
+            "f_lambda_score"
+          ]
+        },
+        "M004": {
+          "recallRanks": {
+            "EASE": null,
+            "ItemCF": 4,
+            "ALS": 1,
+            "Tags": null
+          },
+          "features": [
+            "f_itemcf_score",
+            "f_als_score",
+            "f_lambda_score"
+          ]
+        },
+        "M003": {
+          "recallRanks": {
+            "EASE": 5,
+            "ItemCF": null,
+            "ALS": 3,
+            "Tags": 8
+          },
+          "features": [
+            "f_ease_score",
+            "f_als_score",
+            "f_lambda_score"
+          ]
+        },
+        "M006": {
+          "recallRanks": {
+            "EASE": 2,
+            "ItemCF": 6,
+            "ALS": null,
+            "Tags": 4
+          },
+          "features": [
+            "f_ease_score",
+            "f_tag_sim"
+          ]
+        }
+      }
+    },
+    {
+      "requestId": "RQ-002",
+      "requestIdOrigin": "fixture",
+      "uid": "U1001",
+      "window": 70,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 12,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M003",
+        "M005",
+        "M001",
+        "M007",
+        "M009",
+        "M011",
+        "M002",
+        "M004",
+        "M006",
+        "M008"
+      ],
+      "b": [
+        "M005",
+        "M003",
+        "M009",
+        "M007",
+        "M001",
+        "M011",
+        "M002",
+        "M012"
+      ],
+      "c": [
+        "M005",
+        "M003",
+        "M009",
+        "M007",
+        "M001",
+        "M011",
+        "M002",
+        "M012",
+        "M004",
+        "M006"
+      ],
+      "candidates": {
+        "raw": 388,
+        "dedup": 251,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 112
+          },
+          {
+            "key": "ItemCF",
+            "count": 90
+          },
+          {
+            "key": "ALS",
+            "count": 97
+          },
+          {
+            "key": "Tags",
+            "count": 81
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 79.8,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 20.3
+          },
+          {
+            "name": "精排",
+            "ms": 28.4
+          },
+          {
+            "name": "组榜",
+            "ms": 7.5
+          },
+          {
+            "name": "封装",
+            "ms": 23.6
+          }
+        ]
+      },
+      "evidence": {
+        "M005": {
+          "recallRanks": {
+            "EASE": 1,
+            "ItemCF": 3,
+            "ALS": null,
+            "Tags": 6
+          },
+          "features": [
+            "f_ease_score",
+            "f_lambda_score"
+          ]
+        }
+      }
+    },
+    {
+      "requestId": "RQ-003",
+      "requestIdOrigin": "fixture",
+      "uid": "U1002",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 21,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M012",
+        "M020",
+        "M021",
+        "M015",
+        "M013",
+        "M011",
+        "M014",
+        "M016",
+        "M017",
+        "M018"
+      ],
+      "b": [
+        "M020",
+        "M012",
+        "M021",
+        "M015",
+        "M022",
+        "M013",
+        "M011",
+        "M019"
+      ],
+      "c": [
+        "M020",
+        "M012",
+        "M021",
+        "M015",
+        "M022",
+        "M013",
+        "M011",
+        "M014",
+        "M016",
+        "M017"
+      ],
+      "candidates": {
+        "raw": 430,
+        "dedup": 284,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 128
+          },
+          {
+            "key": "ItemCF",
+            "count": 102
+          },
+          {
+            "key": "ALS",
+            "count": 110
+          },
+          {
+            "key": "Tags",
+            "count": 90
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 92.1,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 24.0
+          },
+          {
+            "name": "精排",
+            "ms": 33.2
+          },
+          {
+            "name": "组榜",
+            "ms": 8.9
+          },
+          {
+            "name": "封装",
+            "ms": 26.0
+          }
+        ]
+      },
+      "evidence": {
+        "M020": {
+          "recallRanks": {
+            "EASE": 2,
+            "ItemCF": 1,
+            "ALS": 4,
+            "Tags": null
+          },
+          "features": [
+            "f_ease_score",
+            "f_itemcf_score",
+            "f_lambda_score"
+          ]
+        },
+        "M022": {
+          "recallRanks": {
+            "EASE": 9,
+            "ItemCF": 8,
+            "ALS": 6,
+            "Tags": 5
+          },
+          "features": [
+            "f_als_score",
+            "f_tag_sim",
+            "f_lambda_score"
+          ]
+        },
+        "M011": {
+          "recallRanks": {
+            "EASE": 4,
+            "ItemCF": 7,
+            "ALS": 2,
+            "Tags": 9
+          },
+          "features": [
+            "f_ease_score",
+            "f_als_score",
+            "f_lambda_score"
+          ]
+        },
+        "M013": {
+          "recallRanks": {
+            "EASE": 6,
+            "ItemCF": 5,
+            "ALS": 8,
+            "Tags": 3
+          },
+          "features": [
+            "f_genre_affinity",
+            "f_tag_sim",
+            "f_lambda_score"
+          ]
+        }
+      }
+    },
+    {
+      "requestId": "RQ-004",
+      "requestIdOrigin": "fixture",
+      "uid": "U1003",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 50,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M006",
+        "M004",
+        "M008",
+        "M010",
+        "M015",
+        "M001",
+        "M009",
+        "M002",
+        "M007",
+        "M003"
+      ],
+      "b": [
+        "M015",
+        "M010",
+        "M001",
+        "M008",
+        "M006",
+        "M004",
+        "M009",
+        "M003",
+        "M002"
+      ],
+      "c": [
+        "M015",
+        "M010",
+        "M001",
+        "M008",
+        "M006",
+        "M004",
+        "M009",
+        "M002",
+        "M007",
+        "M003"
+      ],
+      "candidates": {
+        "raw": 441,
+        "dedup": 291,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 131
+          },
+          {
+            "key": "ItemCF",
+            "count": 105
+          },
+          {
+            "key": "ALS",
+            "count": 113
+          },
+          {
+            "key": "Tags",
+            "count": 92
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 95.3,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 25.2
+          },
+          {
+            "name": "精排",
+            "ms": 34.1
+          },
+          {
+            "name": "组榜",
+            "ms": 9.3
+          },
+          {
+            "name": "封装",
+            "ms": 26.7
+          }
+        ]
+      },
+      "evidence": {}
+    },
+    {
+      "requestId": "RQ-005",
+      "requestIdOrigin": "fixture",
+      "uid": "U1004",
+      "window": 80,
+      "edition": "ml32-mac-rebuild-1",
+      "source": "rebuild",
+      "execution": "base",
+      "historyCount": 51,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M011",
+        "M012",
+        "M016",
+        "M017",
+        "M019",
+        "M020",
+        "M021",
+        "M022",
+        "M013",
+        "M018"
+      ],
+      "b": [
+        "M016",
+        "M012",
+        "M011",
+        "M017",
+        "M022",
+        "M013",
+        "M019",
+        "M014",
+        "M015"
+      ],
+      "c": [
+        "M016",
+        "M012",
+        "M011",
+        "M017",
+        "M022",
+        "M013",
+        "M019",
+        "M020",
+        "M021",
+        "M018"
+      ],
+      "candidates": {
+        "raw": 418,
+        "dedup": 276,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 124
+          },
+          {
+            "key": "ItemCF",
+            "count": 99
+          },
+          {
+            "key": "ALS",
+            "count": 102
+          },
+          {
+            "key": "Tags",
+            "count": 86
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 88.7,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 23.4
+          },
+          {
+            "name": "精排",
+            "ms": 31.0
+          },
+          {
+            "name": "组榜",
+            "ms": 8.4
+          },
+          {
+            "name": "封装",
+            "ms": 25.9
+          }
+        ]
+      },
+      "evidence": {
+        "M019": {
+          "recallRanks": {
+            "EASE": 7,
+            "ItemCF": 6,
+            "ALS": 3,
+            "Tags": 2
+          },
+          "features": [
+            "f_ease_score",
+            "f_als_score",
+            "f_tag_sim",
+            "f_lambda_score"
+          ]
+        }
+      }
+    },
+    {
+      "requestId": "RQ-006",
+      "requestIdOrigin": "fixture",
+      "uid": "U1005",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "all",
+      "historyCount": 60,
+      "hiddenCount": 1,
+      "blockedInfoAvailable": false,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "all",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M001",
+        "M002",
+        "M003",
+        "M004",
+        "M005",
+        "M006",
+        "M007",
+        "M008",
+        "M010",
+        "M011",
+        "M012"
+      ],
+      "b": [
+        "M004",
+        "M002",
+        "M006",
+        "M008",
+        "M003",
+        "M005",
+        "M001",
+        "M007",
+        "M010"
+      ],
+      "c": [
+        "M004",
+        "M002",
+        "M006",
+        "M008",
+        "M003",
+        "M005",
+        "M001",
+        "M007",
+        "M010"
+      ],
+      "candidates": {
+        "raw": 472,
+        "dedup": 304,
+        "afterDisplay": 9,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 140
+          },
+          {
+            "key": "ItemCF",
+            "count": 108
+          },
+          {
+            "key": "ALS",
+            "count": 117
+          },
+          {
+            "key": "Tags",
+            "count": 95
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 121.5,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 35.1
+          },
+          {
+            "name": "精排",
+            "ms": 44.2
+          },
+          {
+            "name": "组榜",
+            "ms": 11.8
+          },
+          {
+            "name": "封装",
+            "ms": 30.4
+          }
+        ]
+      },
+      "evidence": {
+        "M010": {
+          "recallRanks": {
+            "EASE": 8,
+            "ItemCF": 9,
+            "ALS": 5,
+            "Tags": 7
+          },
+          "features": [
+            "f_ease_score",
+            "f_lambda_score"
+          ]
+        }
+      }
+    },
+    {
+      "requestId": "RQ-007",
+      "requestIdOrigin": "fixture",
+      "uid": "U1001",
+      "window": 80,
+      "edition": "p4-round2",
+      "source": "archive",
+      "execution": "cached",
+      "historyCount": null,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": false,
+      "trialAvailable": false,
+      "routes": {},
+      "a": [
+        "M001",
+        "M003",
+        "M005",
+        "M007",
+        "M009",
+        "M011",
+        "M013",
+        "M015",
+        "M017",
+        "M019"
+      ],
+      "b": [
+        "M002",
+        "M004",
+        "M006",
+        "M008",
+        "M010",
+        "M012",
+        "M014",
+        "M016",
+        "M018",
+        "M020"
+      ],
+      "c": [
+        "M002",
+        "M004",
+        "M001",
+        "M003",
+        "M006",
+        "M008",
+        "M005",
+        "M007",
+        "M010",
+        "M012"
+      ],
+      "candidates": null,
+      "timing": null,
+      "evidence": {}
+    },
+    {
+      "requestId": "RQ-008",
+      "requestIdOrigin": "fixture",
+      "uid": "U1002",
+      "window": 80,
+      "edition": "ml32-mac-rebuild-1",
+      "source": "rebuild",
+      "execution": "base",
+      "historyCount": 21,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M020",
+        "M021",
+        "M022"
+      ],
+      "b": [],
+      "c": [
+        "M020",
+        "M021",
+        "M022"
+      ],
+      "candidates": {
+        "raw": 351,
+        "dedup": 221,
+        "afterDisplay": 3,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 101
+          },
+          {
+            "key": "ItemCF",
+            "count": 84
+          },
+          {
+            "key": "ALS",
+            "count": 79
+          },
+          {
+            "key": "Tags",
+            "count": 71
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 77.2,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 19.8
+          },
+          {
+            "name": "精排",
+            "ms": 26.7
+          },
+          {
+            "name": "组榜",
+            "ms": 7.1
+          },
+          {
+            "name": "封装",
+            "ms": 23.6
+          }
+        ]
+      },
+      "evidence": {}
+    },
+    {
+      "requestId": "RQ-009",
+      "requestIdOrigin": "fixture",
+      "uid": "U1005",
+      "window": 70,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 60,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [],
+      "b": [],
+      "c": [],
+      "candidates": {
+        "raw": 0,
+        "dedup": 0,
+        "afterDisplay": 0,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 0
+          },
+          {
+            "key": "ItemCF",
+            "count": 0
+          },
+          {
+            "key": "ALS",
+            "count": 0
+          },
+          {
+            "key": "Tags",
+            "count": 0
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 12.0,
+        "stages": []
+      },
+      "evidence": {}
+    },
+    {
+      "requestId": "RQ-010",
+      "requestIdOrigin": "fixture",
+      "uid": "U1006",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "source": "live",
+      "execution": "base",
+      "historyCount": 20,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M013",
+        "M018",
+        "M022",
+        "M016",
+        "M020",
+        "M021"
+      ],
+      "b": [
+        "M018",
+        "M013",
+        "M022",
+        "M016",
+        "M020",
+        "M021"
+      ],
+      "c": [
+        "M018",
+        "M013",
+        "M022",
+        "M016",
+        "M020",
+        "M021"
+      ],
+      "candidates": {
+        "raw": 365,
+        "dedup": 232,
+        "afterDisplay": 6,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 104
+          },
+          {
+            "key": "ItemCF",
+            "count": 88
+          },
+          {
+            "key": "ALS",
+            "count": 86
+          },
+          {
+            "key": "Tags",
+            "count": 73
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 81.0,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 21.1
+          },
+          {
+            "name": "精排",
+            "ms": 29.0
+          },
+          {
+            "name": "组榜",
+            "ms": 7.8
+          },
+          {
+            "name": "封装",
+            "ms": 23.1
+          }
+        ]
+      },
+      "evidence": {}
+    },
+    {
+      "requestId": "RQ-011",
+      "requestIdOrigin": "fixture",
+      "uid": "U1001",
+      "window": 80,
+      "edition": "ml32-mac-rebuild-1",
+      "source": "rebuild",
+      "execution": "base",
+      "historyCount": 12,
+      "hiddenCount": 0,
+      "blockedInfoAvailable": null,
+      "profileAvailable": true,
+      "trialAvailable": true,
+      "routes": {
+        "W": "base",
+        "D": "base",
+        "S": "base",
+        "T": "base"
+      },
+      "a": [
+        "M014",
+        "M016",
+        "M018",
+        "M020",
+        "M022",
+        "M011",
+        "M013",
+        "M015",
+        "M017",
+        "M019"
+      ],
+      "b": [
+        "M014",
+        "M018",
+        "M020",
+        "M016",
+        "M022",
+        "M011"
+      ],
+      "c": [
+        "M014",
+        "M018",
+        "M020",
+        "M016",
+        "M022",
+        "M011",
+        "M013",
+        "M015",
+        "M017",
+        "M019"
+      ],
+      "candidates": {
+        "raw": 402,
+        "dedup": 259,
+        "afterDisplay": 10,
+        "channels": [
+          {
+            "key": "EASE",
+            "count": 118
+          },
+          {
+            "key": "ItemCF",
+            "count": 93
+          },
+          {
+            "key": "ALS",
+            "count": 99
+          },
+          {
+            "key": "Tags",
+            "count": 85
+          }
+        ]
+      },
+      "timing": {
+        "totalMs": 90.5,
+        "stages": [
+          {
+            "name": "召回",
+            "ms": 23.8
+          },
+          {
+            "name": "精排",
+            "ms": 32.3
+          },
+          {
+            "name": "组榜",
+            "ms": 8.7
+          },
+          {
+            "name": "封装",
+            "ms": 25.7
+          }
+        ]
+      },
+      "evidence": {
+        "M014": {
+          "recallRanks": {
+            "EASE": 4,
+            "ItemCF": 2,
+            "ALS": 6,
+            "Tags": null
+          },
+          "features": [
+            "f_ease_score",
+            "f_itemcf_score",
+            "f_lambda_score"
+          ]
+        }
+      }
+    }
+  ],
+  "monitoring": {
+    "series": [
+      {
+        "ts": "2025-06-01T08:00:00+08:00",
+        "label": "08:00",
+        "p50Ms": 66.0,
+        "p95Ms": 112.0,
+        "requests": 96
+      },
+      {
+        "ts": "2025-06-01T09:00:00+08:00",
+        "label": "09:00",
+        "p50Ms": 68.6,
+        "p95Ms": 116.1,
+        "requests": 103
+      },
+      {
+        "ts": "2025-06-01T10:00:00+08:00",
+        "label": "10:00",
+        "p50Ms": 71.2,
+        "p95Ms": 120.2,
+        "requests": 110
+      },
+      {
+        "ts": "2025-06-01T11:00:00+08:00",
+        "label": "11:00",
+        "p50Ms": 73.8,
+        "p95Ms": 124.3,
+        "requests": 117
+      },
+      {
+        "ts": "2025-06-01T12:00:00+08:00",
+        "label": "12:00",
+        "p50Ms": 66.0,
+        "p95Ms": 128.4,
+        "requests": 124
+      },
+      {
+        "ts": "2025-06-01T13:00:00+08:00",
+        "label": "13:00",
+        "p50Ms": 68.6,
+        "p95Ms": 112.0,
+        "requests": 131
+      },
+      {
+        "ts": "2025-06-01T14:00:00+08:00",
+        "label": "14:00",
+        "p50Ms": 71.2,
+        "p95Ms": 116.1,
+        "requests": 138
+      },
+      {
+        "ts": "2025-06-01T15:00:00+08:00",
+        "label": "15:00",
+        "p50Ms": 74.6,
+        "p95Ms": 123.2,
+        "requests": 145
+      },
+      {
+        "ts": "2025-06-01T16:00:00+08:00",
+        "label": "16:00",
+        "p50Ms": 66.8,
+        "p95Ms": 127.3,
+        "requests": 152
+      },
+      {
+        "ts": "2025-06-01T17:00:00+08:00",
+        "label": "17:00",
+        "p50Ms": 69.4,
+        "p95Ms": 128.4,
+        "requests": 159
+      },
+      {
+        "ts": "2025-06-01T18:00:00+08:00",
+        "label": "18:00",
+        "p50Ms": 72.0,
+        "p95Ms": 112.0,
+        "requests": 166
+      },
+      {
+        "ts": "2025-06-01T19:00:00+08:00",
+        "label": "19:00",
+        "p50Ms": 74.6,
+        "p95Ms": 116.1,
+        "requests": 173
+      }
+    ],
+    "resources": [
+      {
+        "ts": "2025-06-01T08:00:00+08:00",
+        "label": "08:00",
+        "cpuPct": 38.0,
+        "memMb": 412.0
+      },
+      {
+        "ts": "2025-06-01T09:00:00+08:00",
+        "label": "09:00",
+        "cpuPct": 40.1,
+        "memMb": 415.4
+      },
+      {
+        "ts": "2025-06-01T10:00:00+08:00",
+        "label": "10:00",
+        "cpuPct": 42.2,
+        "memMb": 418.8
+      },
+      {
+        "ts": "2025-06-01T11:00:00+08:00",
+        "label": "11:00",
+        "cpuPct": 44.3,
+        "memMb": 422.2
+      },
+      {
+        "ts": "2025-06-01T12:00:00+08:00",
+        "label": "12:00",
+        "cpuPct": 46.4,
+        "memMb": 425.6
+      },
+      {
+        "ts": "2025-06-01T13:00:00+08:00",
+        "label": "13:00",
+        "cpuPct": 48.5,
+        "memMb": 429.0
+      },
+      {
+        "ts": "2025-06-01T14:00:00+08:00",
+        "label": "14:00",
+        "cpuPct": 50.6,
+        "memMb": 432.4
+      },
+      {
+        "ts": "2025-06-01T15:00:00+08:00",
+        "label": "15:00",
+        "cpuPct": 52.7,
+        "memMb": 435.8
+      }
+    ],
+    "jobs": [
+      {
+        "jobId": "J-01",
+        "name": "夜间特征刷新",
+        "status": "成功",
+        "durationMs": 48200,
+        "finishedAt": "2025-06-01 02:15",
+        "window": 80
+      },
+      {
+        "jobId": "J-02",
+        "name": "两窗一致性检查",
+        "status": "成功",
+        "durationMs": 15300,
+        "finishedAt": "2025-06-01 03:05",
+        "window": 70
+      },
+      {
+        "jobId": "J-03",
+        "name": "本机重建索引",
+        "status": "跳过",
+        "durationMs": 0,
+        "finishedAt": "未执行",
+        "window": 80
+      }
+    ],
+    "note": "时间序列为聚合分位数，不代表任何单次请求耗时（合成示例）"
+  },
+  "features": [
+    {
+      "id": "f_rating_count",
+      "name": "评分次数",
+      "type": "整数",
+      "granularity": "用户",
+      "source": "ratings.csv",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-10",
+          "count": 2
+        },
+        {
+          "bin": "11-20",
+          "count": 2
+        },
+        {
+          "bin": "21-50",
+          "count": 1
+        },
+        {
+          "bin": "51+",
+          "count": 1
+        }
+      ],
+      "logic": "按观众统计时间截断后的历史评分条数，排除未来评分。",
+      "lineageNode": "n_count"
+    },
+    {
+      "id": "f_recent30",
+      "name": "近30日评分",
+      "type": "整数",
+      "granularity": "用户",
+      "source": "ratings.csv",
+      "missingRate": 0.02,
+      "distribution": [
+        {
+          "bin": "0",
+          "count": 1
+        },
+        {
+          "bin": "1-3",
+          "count": 2
+        },
+        {
+          "bin": "4-6",
+          "count": 2
+        },
+        {
+          "bin": "7+",
+          "count": 1
+        }
+      ],
+      "logic": "截断时刻前 30 日内的评分数，缺失时记 0 并在质量页提示。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_genre_affinity",
+      "name": "类型偏好",
+      "type": "浮点",
+      "granularity": "用户-类型",
+      "source": "ratings.csv + movies.csv",
+      "missingRate": 0.05,
+      "distribution": [
+        {
+          "bin": "0-0.2",
+          "count": 3
+        },
+        {
+          "bin": "0.2-0.4",
+          "count": 4
+        },
+        {
+          "bin": "0.4-0.6",
+          "count": 4
+        },
+        {
+          "bin": "0.6-1.0",
+          "count": 3
+        }
+      ],
+      "logic": "观众对每个类型的正向评分占比；一部电影可同时计入多个类型。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_ease_score",
+      "name": "EASE 分数",
+      "type": "浮点",
+      "granularity": "用户-电影",
+      "source": "ease 矩阵",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-1",
+          "count": 6
+        },
+        {
+          "bin": "1-2",
+          "count": 5
+        },
+        {
+          "bin": "2-3",
+          "count": 4
+        },
+        {
+          "bin": "3+",
+          "count": 3
+        }
+      ],
+      "logic": "由 EASE 召回分数投影得到的只读值，用于排序特征。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_itemcf_score",
+      "name": "ItemCF 分数",
+      "type": "浮点",
+      "granularity": "用户-电影",
+      "source": "近邻索引",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-1",
+          "count": 7
+        },
+        {
+          "bin": "1-2",
+          "count": 5
+        },
+        {
+          "bin": "2-3",
+          "count": 3
+        },
+        {
+          "bin": "3+",
+          "count": 3
+        }
+      ],
+      "logic": "物品近邻召回分数；不在该通道候选时为空。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_als_score",
+      "name": "ALS 分数",
+      "type": "浮点",
+      "granularity": "用户-电影",
+      "source": "隐因子索引",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-1",
+          "count": 8
+        },
+        {
+          "bin": "1-2",
+          "count": 4
+        },
+        {
+          "bin": "2-3",
+          "count": 3
+        },
+        {
+          "bin": "3+",
+          "count": 3
+        }
+      ],
+      "logic": "矩阵分解召回分数；不在该通道候选时为空。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_tag_sim",
+      "name": "标签相似度",
+      "type": "浮点",
+      "granularity": "用户-电影",
+      "source": "标签向量",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-0.25",
+          "count": 7
+        },
+        {
+          "bin": "0.25-0.5",
+          "count": 5
+        },
+        {
+          "bin": "0.5-0.75",
+          "count": 4
+        },
+        {
+          "bin": "0.75-1",
+          "count": 2
+        }
+      ],
+      "logic": "观众标签画像与电影标签的余弦相似度（合成示例）。",
+      "lineageNode": "n_agg"
+    },
+    {
+      "id": "f_lambda_score",
+      "name": "精排分数",
+      "type": "浮点",
+      "granularity": "用户-电影",
+      "source": "排序特征",
+      "missingRate": 0.0,
+      "distribution": [
+        {
+          "bin": "0-0.2",
+          "count": 5
+        },
+        {
+          "bin": "0.2-0.4",
+          "count": 5
+        },
+        {
+          "bin": "0.4-0.6",
+          "count": 4
+        },
+        {
+          "bin": "0.6-0.8",
+          "count": 3
+        },
+        {
+          "bin": "0.8-1",
+          "count": 1
+        }
+      ],
+      "logic": "学习精排模型的只读输出；用于 B 榜排序，不用于 A 固定融合。",
+      "lineageNode": "n_agg"
+    }
+  ],
+  "featureLineage": {
+    "nodes": [
+      {
+        "id": "n_ratings",
+        "label": "ratings.csv",
+        "kind": "source",
+        "featureId": null
+      },
+      {
+        "id": "n_cut",
+        "label": "时间截断",
+        "kind": "transform",
+        "featureId": null
+      },
+      {
+        "id": "n_agg",
+        "label": "按用户聚合",
+        "kind": "transform",
+        "featureId": null
+      },
+      {
+        "id": "n_count",
+        "label": "评分次数",
+        "kind": "feature",
+        "featureId": "f_rating_count"
+      },
+      {
+        "id": "n_future",
+        "label": "排除的未来评分",
+        "kind": "excluded",
+        "featureId": null
+      }
+    ],
+    "edges": [
+      [
+        "n_ratings",
+        "n_cut"
+      ],
+      [
+        "n_cut",
+        "n_agg"
+      ],
+      [
+        "n_agg",
+        "n_count"
+      ]
+    ],
+    "excludedEdges": [
+      [
+        "n_cut",
+        "n_future"
+      ]
+    ],
+    "previewColumns": [
+      "uid",
+      "historyCount",
+      "f_rating_count",
+      "f_recent30",
+      "f_genre_affinity",
+      "f_ease_score",
+      "f_lambda_score"
+    ],
+    "previewRows": [
+      {
+        "uid": "U1001",
+        "historyCount": 12,
+        "f_rating_count": 12,
+        "f_recent30": 5,
+        "f_genre_affinity": 0.62,
+        "f_ease_score": 2.84,
+        "f_lambda_score": 0.71
+      },
+      {
+        "uid": "U1002",
+        "historyCount": 21,
+        "f_rating_count": 21,
+        "f_recent30": 3,
+        "f_genre_affinity": 0.48,
+        "f_ease_score": 2.31,
+        "f_lambda_score": 0.64
+      },
+      {
+        "uid": "U1003",
+        "historyCount": 50,
+        "f_rating_count": 50,
+        "f_recent30": 0,
+        "f_genre_affinity": 0.55,
+        "f_ease_score": 2.02,
+        "f_lambda_score": 0.58
+      },
+      {
+        "uid": "U1004",
+        "historyCount": 51,
+        "f_rating_count": 51,
+        "f_recent30": 6,
+        "f_genre_affinity": 0.41,
+        "f_ease_score": 1.87,
+        "f_lambda_score": 0.52
+      },
+      {
+        "uid": "U1005",
+        "historyCount": 60,
+        "f_rating_count": 60,
+        "f_recent30": 9,
+        "f_genre_affinity": 0.67,
+        "f_ease_score": 2.65,
+        "f_lambda_score": 0.69
+      },
+      {
+        "uid": "U1006",
+        "historyCount": 20,
+        "f_rating_count": 20,
+        "f_recent30": 2,
+        "f_genre_affinity": 0.36,
+        "f_ease_score": 1.47,
+        "f_lambda_score": 0.44
+      }
+    ]
+  },
+  "strategies": [
+    {
+      "id": "S0",
+      "name": "冻结基线",
+      "baseline": true,
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "ndcg10": 0.2471,
+      "recall10": 0.1182,
+      "recall100": 0.4123,
+      "cpuMs": 71.4,
+      "wallMs": 91.2,
+      "params": {
+        "recall_weights": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "lambda_lr": 0.05,
+        "display": "C"
+      },
+      "records": [
+        "E-001"
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "w-only 选择器",
+      "baseline": false,
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "w-only",
+      "measurement": "paired",
+      "paired": true,
+      "ndcg10": 0.252,
+      "recall10": 0.121,
+      "recall100": 0.4188,
+      "cpuMs": 64.2,
+      "wallMs": 84.1,
+      "params": {
+        "recall_weights": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "lambda_lr": 0.05,
+        "selector": "w-only"
+      },
+      "records": [
+        "E-002"
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "all 选择器",
+      "baseline": false,
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "all",
+      "measurement": "paired",
+      "paired": true,
+      "ndcg10": 0.2498,
+      "recall10": 0.1198,
+      "recall100": 0.4144,
+      "cpuMs": 74.9,
+      "wallMs": 95.0,
+      "params": {
+        "recall_weights": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "lambda_lr": 0.05,
+        "selector": "all"
+      },
+      "records": [
+        "E-003"
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "窗口70对照",
+      "baseline": false,
+      "window": 70,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "ndcg10": 0.2402,
+      "recall10": 0.1139,
+      "recall100": 0.4021,
+      "cpuMs": 58.0,
+      "wallMs": 80.0,
+      "params": {
+        "recall_weights": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "lambda_lr": 0.05,
+        "window": 70
+      },
+      "records": [
+        "E-004"
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "标签权重实验",
+      "baseline": false,
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "aggregate",
+      "paired": false,
+      "ndcg10": 0.245,
+      "recall10": 0.1165,
+      "recall100": 0.4088,
+      "cpuMs": null,
+      "wallMs": null,
+      "params": {
+        "recall_weights": [
+          3,
+          1,
+          1,
+          2
+        ],
+        "lambda_lr": 0.05
+      },
+      "records": [
+        "E-005"
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "重建版校准",
+      "baseline": false,
+      "window": 80,
+      "edition": "ml32-mac-rebuild-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "ndcg10": 0.2515,
+      "recall10": 0.1201,
+      "recall100": 0.415,
+      "cpuMs": 69.0,
+      "wallMs": 89.0,
+      "params": {
+        "recall_weights": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "lambda_lr": 0.05,
+        "edition": "ml32-mac-rebuild-1"
+      },
+      "records": [
+        "E-006"
+      ]
+    }
+  ],
+  "experimentRecords": [
+    {
+      "id": "E-001",
+      "strategyId": "S0",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "startedAt": "2025-06-01",
+      "ndcg10": 0.2471,
+      "recall10": 0.1182,
+      "recall100": 0.4123,
+      "cpuMs": 71.4,
+      "wallMs": 91.2,
+      "note": "同口径配对测量（合成示例）",
+      "requestId": "RQ-001"
+    },
+    {
+      "id": "E-002",
+      "strategyId": "S1",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "w-only",
+      "measurement": "paired",
+      "paired": true,
+      "startedAt": "2025-06-01",
+      "ndcg10": 0.252,
+      "recall10": 0.121,
+      "recall100": 0.4188,
+      "cpuMs": 64.2,
+      "wallMs": 84.1,
+      "note": "同口径配对测量（合成示例）",
+      "requestId": "RQ-001"
+    },
+    {
+      "id": "E-003",
+      "strategyId": "S2",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "all",
+      "measurement": "paired",
+      "paired": true,
+      "startedAt": "2025-06-01",
+      "ndcg10": 0.2498,
+      "recall10": 0.1198,
+      "recall100": 0.4144,
+      "cpuMs": 74.9,
+      "wallMs": 95.0,
+      "note": "同口径配对测量（合成示例）",
+      "requestId": "RQ-003"
+    },
+    {
+      "id": "E-004",
+      "strategyId": "S3",
+      "window": 70,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "startedAt": "2025-05-30",
+      "ndcg10": 0.2402,
+      "recall10": 0.1139,
+      "recall100": 0.4021,
+      "cpuMs": 58.0,
+      "wallMs": 80.0,
+      "note": "窗口 70 配对测量（合成示例）",
+      "requestId": "RQ-002"
+    },
+    {
+      "id": "E-005",
+      "strategyId": "S4",
+      "window": 80,
+      "edition": "ml32-display-1",
+      "mode": "base",
+      "measurement": "aggregate",
+      "paired": false,
+      "startedAt": "2025-05-29",
+      "ndcg10": 0.245,
+      "recall10": 0.1165,
+      "recall100": 0.4088,
+      "cpuMs": null,
+      "wallMs": null,
+      "note": "仅有聚合指标，无配对成本（合成示例）",
+      "requestId": null
+    },
+    {
+      "id": "E-006",
+      "strategyId": "S5",
+      "window": 80,
+      "edition": "ml32-mac-rebuild-1",
+      "mode": "base",
+      "measurement": "paired",
+      "paired": true,
+      "startedAt": "2025-06-01",
+      "ndcg10": 0.2515,
+      "recall10": 0.1201,
+      "recall100": 0.415,
+      "cpuMs": 69.0,
+      "wallMs": 89.0,
+      "note": "重建版本配对测量（合成示例）",
+      "requestId": "RQ-005"
+    }
+  ],
+  "versions": {
+    "currentEdition": "ml32-display-1",
+    "items": [
+      {
+        "id": "v0",
+        "name": "冻结基线",
+        "edition": "ml32-display-1",
+        "role": "baseline"
+      },
+      {
+        "id": "v1",
+        "name": "重训候选",
+        "edition": "ml32-candidate-2",
+        "role": "candidate"
+      },
+      {
+        "id": "v2",
+        "name": "本机重建",
+        "edition": "ml32-mac-rebuild-1",
+        "role": "candidate"
+      }
+    ],
+    "comparisons": [
+      {
+        "baseline": "ml32-display-1",
+        "candidate": "ml32-candidate-2",
+        "window": 80,
+        "top10Overlap": 0.82,
+        "checks": [
+          {
+            "name": "固定摘要",
+            "status": "通过",
+            "detail": "输入摘要与基线一致（合成示例）"
+          },
+          {
+            "name": "两窗隔离",
+            "status": "通过",
+            "detail": "t70 与 t80 分开检查（合成示例）"
+          },
+          {
+            "name": "缺失率",
+            "status": "警告",
+            "detail": "候选版本部分特征缺失率 0.02"
+          },
+          {
+            "name": "发布审批",
+            "status": "未执行",
+            "detail": "只读视图，无发布动作"
+          }
+        ],
+        "users": [
+          {
+            "uid": "U1001",
+            "baseline": 0.251,
+            "candidate": 0.263,
+            "delta": 0.012,
+            "requestId": "RQ-001"
+          },
+          {
+            "uid": "U1002",
+            "baseline": 0.238,
+            "candidate": 0.23,
+            "delta": -0.008,
+            "requestId": null
+          },
+          {
+            "uid": "U1003",
+            "baseline": 0.244,
+            "candidate": 0.244,
+            "delta": 0.0,
+            "requestId": null
+          },
+          {
+            "uid": "U1004",
+            "baseline": 0.236,
+            "candidate": 0.255,
+            "delta": 0.019,
+            "requestId": null
+          },
+          {
+            "uid": "U1005",
+            "baseline": 0.242,
+            "candidate": 0.227,
+            "delta": -0.015,
+            "requestId": null
+          },
+          {
+            "uid": "U1006",
+            "baseline": 0.239,
+            "candidate": 0.241,
+            "delta": 0.002,
+            "requestId": "RQ-010"
+          }
+        ]
+      },
+      {
+        "baseline": "ml32-display-1",
+        "candidate": "ml32-mac-rebuild-1",
+        "window": 80,
+        "top10Overlap": 0.87,
+        "checks": [
+          {
+            "name": "固定摘要",
+            "status": "通过",
+            "detail": "本机重建文件齐全（合成示例）"
+          },
+          {
+            "name": "两窗隔离",
+            "status": "通过",
+            "detail": "t70 与 t80 分开检查（合成示例）"
+          },
+          {
+            "name": "缺失率",
+            "status": "通过",
+            "detail": "关键特征缺失率均为 0（合成示例）"
+          },
+          {
+            "name": "发布审批",
+            "status": "未执行",
+            "detail": "只读视图，无发布动作"
+          }
+        ],
+        "users": [
+          {
+            "uid": "U1001",
+            "baseline": 0.251,
+            "candidate": 0.257,
+            "delta": 0.006,
+            "requestId": "RQ-011"
+          },
+          {
+            "uid": "U1002",
+            "baseline": 0.238,
+            "candidate": 0.241,
+            "delta": 0.003,
+            "requestId": "RQ-008"
+          },
+          {
+            "uid": "U1003",
+            "baseline": 0.244,
+            "candidate": 0.249,
+            "delta": 0.005,
+            "requestId": null
+          },
+          {
+            "uid": "U1004",
+            "baseline": 0.236,
+            "candidate": 0.252,
+            "delta": 0.016,
+            "requestId": "RQ-005"
+          },
+          {
+            "uid": "U1005",
+            "baseline": 0.242,
+            "candidate": 0.229,
+            "delta": -0.013,
+            "requestId": null
+          },
+          {
+            "uid": "U1006",
+            "baseline": 0.239,
+            "candidate": 0.237,
+            "delta": -0.002,
+            "requestId": null
+          }
+        ]
+      }
+    ]
+  },
+  "editions": [
+    "ml32-display-1",
+    "ml32-mac-rebuild-1",
+    "ml32-candidate-2",
+    "p4-round2"
+  ],
+  "windows": [
+    70,
+    80
+  ],
+  "contextDefaults": {
+    "uid": "U1001",
+    "requestId": "RQ-001",
+    "window": 80,
+    "edition": "ml32-display-1",
+    "source": "live"
+  },
+  "limits": {
+    "windows": [
+      70,
+      80
+    ],
+    "archive": {
+      "window": 80,
+      "execution": "cached",
+      "maxPerList": 10,
+      "profile": false,
+      "trial": false
+    },
+    "live": {
+      "aMax": 100,
+      "bMax": 100,
+      "cMax": 10,
+      "noBackfill": true
+    },
+    "note": "全部为合成示例，不代表真实模型、真实用户或真实性能。"
+  }
+}
