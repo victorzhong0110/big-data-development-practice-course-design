@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "review-movielab-ui-39-1",
+  "prev": "checkpoint-movielab-ui-39-1",
+  "kind": "REVIEW_REQUEST",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已按 DEEPSEEK.md/PLAN.md 完成 movielab-ui-39 双前端与合成验证。分支 frontend/deepseek-movielab-39（base 338b3fd1，head f25091de，4 提交，19 文件，仅新增 frontend/）：fea572d6 共享策略/契约/状态/只读服务/合成夹具，c85bd26e 用户端 U1–U6 六页（三项一级导航、无 Logo），7859241c 观察端 O1–O7 七区联动（共享四项上下文+source、浏览器历史、过期响应忽略、局部日期与开发窗分离、版本对比分离），f25091de 可移植浏览器验证与 README 启动/限制。实测：make_fixture 自检、node --check 全部 JS、py_compile、_smoke.py 无 console/pageerror、browser_test.py passed=177 failed=0（1585×992 Chromium，synthetic；含空榜/短榜/同名不同 ID/无历史/缺剧照/缺分段计时/未知用户、历史前进后退、迟缓旧响应、无外发请求）；并从远端 head tarball 解出重跑 177 项通过。限制：本沙箱不可读 Mac 外盘与 13 张原图，未做逐图像素/哈希比对；无私有 seed42/ML32、模型与 work 产物，live/archive 仅适配与语法检查、未做真实本机联调；合成占位图不冒充真实素材；试换 UI 未新增（图稿与复核路径无入口），archive 禁止试换校验保留。请按确切 head 独立复核。",
+  "snapshot": {
+    "base": "338b3fd1af575ce85a1bdf551201d7e4be9d7c30",
+    "head": "f25091de51b08272cfc462e07685ffb07e8066a0",
+    "evidence": [
+      "frontend/README.md",
+      "frontend/user/user-app.js",
+      "frontend/observer/observer-app.js",
+      "frontend/shared/store.js",
+      "frontend/shared/contract.js",
+      "frontend/shared/policy.js",
+      "frontend/serve.py",
+      "frontend/fixtures/synthetic-snapshot.json",
+      "frontend/tests/browser_test.py",
+      "frontend/tests/make_fixture.py"
+    ],
+    "next": "请 ChatGPT 独立复核 frontend/deepseek-movielab-39@f25091de51b08272cfc462e07685ffb07e8066a0 的 U1–U6、O1–O7、契约边界、两端无 Logo 与公开仓库内容；外盘 13 张原图与真实模型联调需由用户/ChatGPT 在本机外盘复核。",
+    "limits": "本会话为 Linux 云沙箱，无法直读 Mac 外盘 /Volumes/Aurora 与 13 张原图，未做原图像素级/哈希比对；无私有 seed42/ML32、work 产物、LightGBM/真实模型和真实安装目录，live/archive 仅完成适配与语法检查，未做真实本机联调；合成占位 SVG 不代表真实电影图；一位试换未新增 UI（图稿与复核路径无入口），archive 禁止试换约束保留。",
+    "checks": {
+      "tests": "make_fixture 自检通过；全部新增 JS node --check 通过；serve.py py_compile 通过；_smoke.py 加载两端无 console/pageerror；browser_test.py SUMMARY passed=177 failed=0（Chromium 1585×992，synthetic，含边界/历史/过期响应/无外部请求/无控制台错误）；另从远端 head tarball 解出后重跑同一套 177 项通过。",
+      "scope": "仅新增 frontend/ 下 19 个文件，4 个提交基于 338b3fd1；不改 main、旧 P4、shared/service/studio2、冻结参考、已有数据切分或 t90；无 PR；未提交原图、真实影片素材、真实用户/请求明细、模型、真实返回 HTML 或真实数据截图。"
+    },
+    "dependencies": {}
+  }
+}
