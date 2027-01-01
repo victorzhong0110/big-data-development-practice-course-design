@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>算法观察端</title>
+  <link rel="stylesheet" href="./observer.css">
+</head>
+<body>
+  <div id="app" class="app" data-workspace="overview" data-synthetic="">
+    <aside class="sidebar" aria-label="工作区导航">
+      <div class="sidebar-top" aria-hidden="true"></div>
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="overview"><span class="side-dot"></span>系统总览</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="features"><span class="side-dot"></span>数据与特征</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="profile"><span class="side-dot"></span>用户画像</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="rankings"><span class="side-dot"></span>推荐链路</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="lab"><span class="side-dot"></span>实验室</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="versions"><span class="side-dot"></span>模型版本</button>
+        <button type="button" class="side-btn" data-action="workspace" data-workspace="monitoring"><span class="side-dot"></span>运行监控</button>
+      </nav>
+    </aside>
+    <header class="topbar">
+      <div class="crumbs" id="crumbs">
+        <span class="crumb-root">工作台</span><span class="crumb-sep">/</span><span id="crumbWorkspace">系统总览</span>
+      </div>
+      <div class="top-context">
+        <label class="ctx-select">观众<select id="userSelect" aria-label="当前观众"></select></label>
+        <div class="window-seg" role="group" aria-label="开发时间窗">
+          <button type="button" data-action="set-window" data-window="70">t70</button>
+          <button type="button" data-action="set-window" data-window="80">t80</button>
+        </div>
+        <label class="ctx-select">版本<select id="editionSelect" aria-label="当前版本"></select></label>
+        <div class="history-replay" aria-label="历史回放">
+          <span class="replay-label">历史回放</span>
+          <button type="button" id="btnBack" data-action="history-back" aria-label="后退">←</button>
+          <button type="button" id="btnForward" data-action="history-forward" aria-label="前进">→</button>
+        </div>
+      </div>
+      <div class="context-chips" id="contextChips"></div>
+    </header>
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="rightbar" id="rightbar" aria-label="所选对象信息"></aside>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./observer-app.js"></script>
+</body>
+</html>
