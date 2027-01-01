@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户端</title>
+  <link rel="stylesheet" href="./user.css">
+</head>
+<body>
+  <div id="app" class="app" data-page="home" data-synthetic="">
+    <header class="topbar" id="topbar">
+      <div class="brand-space" aria-hidden="true"></div>
+      <nav class="primary-nav" aria-label="一级导航">
+        <button type="button" class="nav-item" data-action="nav" data-nav="home">首页</button>
+        <button type="button" class="nav-item" data-action="nav" data-nav="explore">探索</button>
+        <button type="button" class="nav-item" data-action="nav" data-nav="library">资料库</button>
+      </nav>
+      <div class="top-actions">
+        <span class="synthetic-badge" id="syntheticBadge" hidden>合成示例</span>
+        <button type="button" class="icon-btn" data-action="search-focus" aria-label="搜索">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="avatar" id="avatarBtn" data-action="avatar" aria-label="当前观众"></button>
+      </div>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+  <div id="dialogRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./user-app.js"></script>
+</body>
+</html>
