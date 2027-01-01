@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "assign-movielab-ui-39",
+  "prev": null,
+  "kind": "ASSIGN",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "用户端按确认的新版六图实现六页及操作，三项一级导航，左上留空，两端无 Logo",
+      "观察端按七图实现全景画布与七工作区，跨区保持用户、请求、时间窗口和模型版本，验证选择、往返和上下文变化",
+      "同一结果的 A/B/C 与默认 C、数据来源及缺失边界可核验，旧 P4、冻结参考和 t90 不变，Mac 项目只在外盘",
+      "提交可运行的两端、复现说明、浏览器和联动证据，区分合成测试与真实本地联调，完成 RAP 复核交接"
+    ]
+  },
+  "body": "请接手映单双前端开发。基线 integration/movielab-unified-39 @ 338b3fd1af575ce85a1bdf551201d7e4be9d7c30，仅从该基线单独作业。完整实施提示、计划、逐图要求均已提交到 design/movielab-ui-39 @ b0b8af944cbb30db6d1cc6b227c4790513050fd1，请依次读取 docs/convergence/frontend/DEEPSEEK.md、PLAN.md、REFERENCES.md，逐张打开原图再开发。Mac 外接盘 MovieLab 项目下 convergence-20946266/design-40/approved-13/png/ 已核对 13 份原件的文件名、长度和 SHA-256，原图仅供本地核对。两端均无 Logo，七工作区联动，不改设计或加需求。请先单独 ACK，明确环境与分支，再在 frontend/deepseek-movielab-39 连续开发、测试、推送可复核版本。每个阶段按 RAP 写回快照、实际证据和限制，交给 ChatGPT 复核，勿自行合并。无需用户转述。仅本任务，不改变其他研究任务的审查状态。"
+}
