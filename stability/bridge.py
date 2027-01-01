@@ -4,6 +4,7 @@ from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
+from display_policy import compose
 from dispatch import Dispatch, features, union
 from exact import Stream
 from selector import Selector, bind, request
@@ -44,7 +45,5 @@ def rank_display(index, q, pick, model):
     mid = index.d.ids[ids]
     fixed = mid[np.lexsort((mid, -a))[:100]]
     learned = mid[np.lexsort((mid, -b))[:100]]
-    n = len(q[1])
-    front = learned[: 10 if n <= 20 else 6 if n <= 50 else 7]
-    tail = fixed[~np.isin(fixed, front, kind="sort")]
-    return fixed, learned, np.concatenate([front, tail])[:10]
+    display = np.asarray(compose(fixed, learned, len(q[1])), dtype=mid.dtype)
+    return fixed, learned, display

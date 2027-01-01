@@ -1,5 +1,9 @@
 # 基于 Spark MLlib 的电影推荐
 
+**统一推荐引擎**　[使用与验收](docs/convergence/ENGINE.md) · [研究取舍](docs/convergence/DECISIONS.md) · [81 条分支清单](docs/convergence/BRANCHES.md)
+
+运行 `python movielab.py --help`。本集成分支提供存档回放、模型推理、输入检查、逐人对照和配对计时。保留以下 P4 演示和旧服务。
+
 数据科学与大数据技术课程设计 · M4 单机复现 · P4 交互验收版
 
 目标是交付可运行、可解释、能复测的电影推荐系统。Scala 与 Spark 完成文本 ETL、HDFS 存取和 MLlib ALS 训练。系统提供多路召回、排序、多目标重排和交互式展示。以相同数据、机器和工作负载比较成熟方案，记录每种配置适合的条件。

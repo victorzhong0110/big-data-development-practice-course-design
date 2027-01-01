@@ -95,8 +95,41 @@ class Inputs(unittest.TestCase):
                 pin["files"][name] = hashlib.sha256(path.read_bytes()).hexdigest()
             pin["optional"] = self.pin["optional"]
             pins[w] = pin
+        for w, pin in pins.items():
+            for name in pin["files"]:
+                path = self.root / name
+                saved = path.read_bytes()
+                for reason in ("missing","digest"):
+                    with self.subTest(window=w, file=name, reason=reason):
+                        if reason == "missing":
+                            path.unlink()
+                        else:
+                            path.write_bytes(b"wrong")
+                        row = rp.scan(self.root, w, rp.AUDIENCE[w], pin)
+                        self.assertEqual(row["status"], "blocked")
+                        expected = {name:reason}
+                        if name == rp.DISPLAY:
+                            expected[f"work/dispatch/reference{w}.npz"] = "no-trusted-target"
+                        self.assertEqual(row["issues"], expected)
+                path.write_bytes(saved)
+
         with patch("sys.argv", ["check", str(self.root)]), patch.object(
                 rp.guard, "pinned", side_effect=pins.__getitem__):
+            # Corrupt one reference while every other input is valid.
+            for w in rp.AUDIENCE:
+                ref = self.ref.with_name(f"reference{w}.npz")
+                saved = ref.read_bytes()
+                ref.write_bytes(b"broken")
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(rp.main(), 2)
+                rows = json.loads(out.getvalue())
+                self.assertEqual([r["status"] for r in rows],
+                                 ["blocked" if k == w else "matched" for k in (70,80)])
+                self.assertNotIn(str(self.root), out.getvalue())
+                self.assertNotIn(targets[str(w)], out.getvalue())
+                ref.write_bytes(saved)
+
             for code in (0, 1, 2):
                 if code == 1:
                     self.opt.unlink()
