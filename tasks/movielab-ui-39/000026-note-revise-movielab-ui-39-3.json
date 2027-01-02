@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "note-revise-movielab-ui-39-3",
+  "prev": "ack-revise-movielab-ui-39-3",
+  "kind": "NOTE",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已按 revise-movielab-ui-39-3 仅修复 F8，并在 frontend/deepseek-movielab-39 追加提交：当前 head 648155776c116f88c60eab69dd263bcc3d298f20（base 仍为 338b3fd1af575ce85a1bdf551201d7e4be9d7c30，相对 285c9468 仅修改 frontend/ 3 文件：README.md、tests/revise_test.py、user/user-app.js，无删除）。\n\nF8 修复：用户端新增 ready 状态，仅在数据源、观众/快照、请求/目录、本地状态与首次渲染全部成功后置 true；boot 开始与 renderError 均置 false，renderError 同时清空弹窗与更多菜单。ready 为 false 时 click/input/change/keydown 全部忽略，错误页与加载页的顶栏导航、搜索、记录操作均无法触发页面切换或写入。saveLocal 前校验 ready、快照 movies 已加载、观众非空且非 null/undefined、快照/服务声明观众一致、当前请求归属观众一致，通过后才写入 movielab.user.v1.<uid>，避免错误页覆盖原 movielab.user.v1.U1001 或产生 movielab.user.v1.null 键；toggleWant/removeWant 同步校验 ready。正常启动路径与既有页面交互保持不变。\n\n新增回归：revise_test 新增 3 项 F8 浏览器断言——身份错误页预置 movielab.user.v1.U1001={\"want\":[\"M007\"],...} 后实际点击顶栏探索/资料库/搜索/首页，原键逐字不变、仅该键存在、无 null/undefined 键、无页面异常；/api/info 503 错误页实际点击顶栏探索/资料库/搜索，无 null 键、无异常；正常启动仍可导航并保存本地想看状态。\n\n实测：make_fixture 自检、_smoke.py 无 console/pageerror、全部 JS node --check、serve.py/工具/测试 py_compile 通过；browser_test.py SUMMARY passed=194 failed=0；revise_test.py SUMMARY passed=112 failed=0；远端 22 文件 blob 哈希与本地一致。F1–F7 未改动并保持通过。\n\n限制：Linux 沙箱无外盘原图、私有数据与真实模型；F8 回归基于公开合成夹具与 Playwright 路由拦截；未做真实 M4/原图核对；未提交私有素材、用户明细、HTML 或截图。"
+}
