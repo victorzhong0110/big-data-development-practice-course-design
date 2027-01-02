@@ -1,4 +1,5 @@
 import { createDataSource } from '../shared/data-source.js';
+import { initialBindingConflict } from '../shared/contract.js';
 import { artUrl } from '../shared/art.js';
 import {
   esc, fmtDate, mediaMeta, monthLabel, stars, fmtDuration
@@ -1124,10 +1125,23 @@ async function boot() {
       if (defaults.source) selector.source = String(defaults.source);
     }
     if (!Object.keys(selector).length) selector.uid = state.viewerId;
+    const conflict = initialBindingConflict(state.snapshot, selector, state.viewerId);
+    if (conflict) {
+      state.request = null;
+      state.requestError = '当前观众与默认上下文的请求归属不一致，已拒绝展示与写入。';
+      renderError('观众身份不一致', `默认上下文指向观众 ${conflict.uid} 的请求，当前观众为 ${state.viewerId}；已拒绝展示与写入，不会串用其他观众的推荐或本地状态。`);
+      return;
+    }
     try {
       // Read the explicitly bound request first; live projections may add movie
       // metadata while loading, so the map and local state are built afterwards.
       const rec = await state.source.loadRequest(selector);
+      if (rec && String(rec.uid) !== String(state.viewerId)) {
+        state.request = null;
+        state.requestError = '返回请求不属于当前观众，已拒绝展示与写入。';
+        renderError('观众身份不一致', `返回的请求属于观众 ${rec.uid}，当前观众为 ${state.viewerId}；已拒绝展示与写入，不会串用其他观众的推荐或本地状态。`);
+        return;
+      }
       if (rec) state.request = rec;
       else {
         state.request = null;

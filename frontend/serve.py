@@ -302,6 +302,38 @@ def validate_snapshot_data(data):
                 raise ValueError(f"contextDefaults {key} must be a string")
         if defaults.get("window") is not None and (isinstance(defaults.get("window"), bool) or defaults.get("window") not in (70, 80)):
             raise ValueError("contextDefaults window must be 70 or 80")
+    raw_viewer = data.get("viewer")
+    if raw_viewer is not None:
+        if isinstance(raw_viewer, bool) or not isinstance(raw_viewer, (str, int)) or not str(raw_viewer).strip():
+            raise ValueError("viewer must be a non-empty string")
+        viewer_id = str(raw_viewer).strip()
+    elif normalized_defaults is not None and isinstance(normalized_defaults.get("uid"), str) and normalized_defaults["uid"].strip():
+        viewer_id = normalized_defaults["uid"].strip()
+    else:
+        viewer_id = None
+    if normalized_defaults is not None and viewer_id is not None:
+        default_uid = normalized_defaults.get("uid")
+        if isinstance(default_uid, str) and default_uid.strip() and default_uid.strip() != viewer_id:
+            raise ValueError("contextDefaults uid conflicts with viewer")
+        default_request_id = normalized_defaults.get("requestId")
+        if isinstance(default_request_id, str) and default_request_id.strip():
+            by_id = next((rec for rec in normalized_requests if rec["requestId"] == default_request_id.strip()), None)
+            if by_id is not None and by_id["uid"] != viewer_id:
+                raise ValueError("contextDefaults requestId belongs to another viewer")
+        selector = {}
+        if isinstance(default_request_id, str) and default_request_id.strip():
+            selector["requestId"] = default_request_id.strip()
+        if isinstance(default_uid, str) and default_uid.strip():
+            selector["uid"] = default_uid.strip()
+        if normalized_defaults.get("window") in (70, 80):
+            selector["window"] = normalized_defaults["window"]
+        if isinstance(normalized_defaults.get("edition"), str) and normalized_defaults["edition"]:
+            selector["edition"] = normalized_defaults["edition"]
+        if isinstance(normalized_defaults.get("source"), str) and normalized_defaults["source"]:
+            selector["source"] = normalized_defaults["source"]
+        matched = [rec for rec in normalized_requests if all(rec.get(key) == value for key, value in selector.items())]
+        if any(rec["uid"] != viewer_id for rec in matched):
+            raise ValueError("contextDefaults binds another viewer's request")
     out = copy.deepcopy(data)
     out["requests"] = normalized_requests
     out["movies"] = movies

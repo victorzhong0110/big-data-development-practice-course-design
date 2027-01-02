@@ -105,6 +105,7 @@ function noMatchText(s) {
     case 'invalid-response': return '返回记录不符合契约（不自动切换数据源）';
     case 'ambiguous-request': return '同一观众、窗口与版本存在多条请求，无法唯一绑定；已保留筛选并清空不相容详情。';
     case 'default-mismatch': return '初始上下文的请求标识与观众/窗口/版本不一致，无法唯一绑定；不会串用其他请求。';
+    case 'viewer-mismatch': return '初始上下文的观众与请求所属观众不一致，已拒绝展示或写入；不会串用其他观众的数据。';
     case 'no-request': return '当前筛选没有匹配请求；已保留筛选并清空不相容详情。';
     default: return '当前没有匹配结果。';
   }
@@ -1722,6 +1723,7 @@ async function boot() {
     rebuildMaps();
     store = createObserverStore(snapshot, {
       loadRequest: (selector) => source.loadRequest(selector),
+      viewerUid: source.info?.viewerUid ?? null,
     });
     setupHistory();
     window.__movielab = {

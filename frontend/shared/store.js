@@ -2,6 +2,8 @@ import { WORKSPACE_IDS } from './constants.js';
 import {
   findMatchingRequest,
   findMatchingRequests,
+  initialBindingConflict,
+  viewerIdForSnapshot,
   contextFromRecord,
   noMatchContext,
   isUnknownUid,
@@ -13,6 +15,7 @@ const DEFAULT_EDITION = 'ml32-display-1';
 
 export function createObserverStore(snapshot, options = {}) {
   const loadRequest = options.loadRequest || (async (selector) => findMatchingRequest(snapshot, selector));
+  const externalViewerUid = options.viewerUid ?? null;
   const maxTrail = options.maxTrail ?? 200;
   let listeners = new Set();
   let seq = 0;
@@ -58,6 +61,19 @@ export function createObserverStore(snapshot, options = {}) {
     if (d.window != null) selector.window = d.window;
     if (d.edition) selector.edition = d.edition;
     if (d.source) selector.source = d.source;
+    const conflict = initialBindingConflict(snapshot, selector, externalViewerUid);
+    if (conflict) {
+      const viewer = String(conflict.viewer ?? viewerIdForSnapshot(snapshot, { viewerUid: externalViewerUid }) ?? '');
+      return {
+        filter: {
+          uid: viewer || d.uid,
+          window: d.window ?? 80,
+          edition: d.edition || snapshot.versions?.currentEdition || DEFAULT_EDITION,
+        },
+        first: null,
+        reason: 'viewer-mismatch',
+      };
+    }
     const matches = findMatchingRequests(snapshot, selector);
     const first = matches.length === 1 ? matches[0] : null;
     let reason = null;

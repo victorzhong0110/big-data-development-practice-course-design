@@ -71,6 +71,41 @@ export function findMatchingRequest(snapshot, filter = {}) {
   return list.length === 1 ? list[0] : null;
 }
 
+export function viewerIdForSnapshot(snapshot, info = null) {
+  const raw = snapshot?.viewer ?? info?.viewerUid;
+  if (raw !== undefined && raw !== null && String(raw).trim() !== '') return String(raw).trim();
+  const defaults = snapshot?.contextDefaults;
+  if (defaults && typeof defaults === 'object' && defaults.uid !== undefined && defaults.uid !== null && String(defaults.uid).trim() !== '') {
+    return String(defaults.uid).trim();
+  }
+  return null;
+}
+
+// Initial binding must never adopt another viewer's uid/request. Later explicit
+// observer filter changes are separate user actions and are checked by the store.
+export function initialBindingConflict(snapshot, selector = {}, viewerUid = null) {
+  const viewer = viewerUid !== undefined && viewerUid !== null && String(viewerUid).trim() !== ''
+    ? String(viewerUid).trim()
+    : viewerIdForSnapshot(snapshot);
+  if (!viewer) return null;
+  const selectedUid = selector && selector.uid !== undefined && selector.uid !== null ? String(selector.uid).trim() : '';
+  if (selectedUid && selectedUid !== viewer) {
+    return { viewer, reason: 'selector-uid', uid: selectedUid };
+  }
+  if (selector && selector.requestId) {
+    const rec = (snapshot?.requests || []).find((r) => r && r.requestId === selector.requestId);
+    if (rec && String(rec.uid).trim() !== viewer) {
+      return { viewer, reason: 'request-uid', uid: String(rec.uid).trim(), requestId: rec.requestId };
+    }
+  }
+  const matches = findMatchingRequests(snapshot, selector || {});
+  const foreign = matches.find((r) => String(r.uid).trim() !== viewer);
+  if (foreign) {
+    return { viewer, reason: 'matched-uid', uid: String(foreign.uid).trim(), requestId: foreign.requestId };
+  }
+  return null;
+}
+
 export function contextFromRecord(rec) {
   return {
     uid: rec.uid,

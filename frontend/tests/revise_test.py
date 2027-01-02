@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent regression checks for revisions F1-F7.
+"""Independent regression checks for revisions F1-F7 and viewer identity boundary.
 
 Covers: strict data-source failure (no synthetic fallback), shared snapshot
 context binding and ambiguity, local-state persistence with missing catalogue
@@ -285,6 +285,21 @@ def main():
         "contextDefaults": {"uid": "U1002", "requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"},
     }))
     p_second_viewer = write_json(TMP / "second-viewer.json", snap_second_viewer)
+    snap_identity_uid = variant(lambda d: d.update({
+        "viewer": "U1001",
+        "contextDefaults": {"uid": "U1002", "requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"},
+    }))
+    p_identity_uid = write_json(TMP / "identity-uid.json", snap_identity_uid)
+    snap_identity_uid_only = variant(lambda d: d.update({
+        "viewer": "U1001",
+        "contextDefaults": {"uid": "U1002", "window": 80, "edition": "ml32-display-1", "source": "live"},
+    }))
+    p_identity_uid_only = write_json(TMP / "identity-uid-only.json", snap_identity_uid_only)
+    snap_identity_request = variant(lambda d: d.update({
+        "viewer": "U1001",
+        "contextDefaults": {"requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"},
+    }))
+    p_identity_request = write_json(TMP / "identity-request.json", snap_identity_request)
     snap_blocked_missing = variant(lambda d: (next(r for r in d["requests"] if r["requestId"] == "RQ-006").pop("blockedInfoAvailable"), d.update({
         "viewer": "U1005",
         "contextDefaults": {"uid": "U1005", "requestId": "RQ-006", "window": 80, "edition": "ml32-display-1", "source": "live"},
@@ -357,6 +372,48 @@ def main():
                 check(f"f1: data-source rejects {key} without fixture fallback", (not case["ok"]) and all("synthetic-snapshot.json" not in u for u in case["calls"]), str(case))
             check("f1: data-source only enters synthetic on explicit mode", ds_cases["synthetic_ok"]["ok"] and ds_cases["synthetic_ok"]["synthetic"] is True and ds_cases["synthetic_ok"]["mode"] == "synthetic", str(ds_cases["synthetic_ok"]))
             ctx.close()
+
+            # ---------------- Identity boundary: viewer vs request uid ----------------
+            for label, path, needle in (
+                ("contextDefaults uid conflicts with viewer", p_identity_uid, "contextDefaults uid conflicts with viewer"),
+                ("contextDefaults uid-only conflicts with viewer", p_identity_uid_only, "contextDefaults uid conflicts with viewer"),
+                ("requestId-only belonging to another viewer", p_identity_request, "belongs to another viewer"),
+            ):
+                code, out = run_blocked(["--engine", "snapshot", "--snapshot-file", str(path)])
+                check(f"identity: snapshot validation rejects {label}", code == 2 and '"status": "blocked"' in out and needle in out, out)
+
+            identity_cases = (
+                ("uid+requestId conflict", {"uid": "U1002", "requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"}),
+                ("requestId-only conflict", {"requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"}),
+            )
+            for label, defaults in identity_cases:
+                bad_snap = copy.deepcopy(FIXTURE)
+                bad_snap["viewer"] = "U1001"
+                bad_snap["contextDefaults"] = defaults
+                bad_body = json.dumps(bad_snap, ensure_ascii=False)
+                ctx_i = browser.new_context(viewport={"width": 1585, "height": 992})
+                u_page = ctx_i.new_page()
+                u_page.route("**/fixtures/synthetic-snapshot.json", lambda route, _request=None, body=bad_body: route.fulfill(status=200, content_type="application/json", body=body))
+                u_page.goto(s_syn["base"] + "/user/", wait_until="networkidle")
+                u_page.wait_for_selector(".error-card")
+                u_text = u_page.locator("body").inner_text()
+                u_keys = u_page.evaluate("() => Object.keys(localStorage)")
+                check(f"identity: user rejects {label} without showing or writing",
+                      "观众身份不一致" in u_text and "已拒绝展示与写入" in u_text
+                      and u_page.locator(".rec-card").count() == 0
+                      and u_page.locator(".detail-actions").count() == 0
+                      and u_keys == [], f"text={u_text[:160]} keys={u_keys}")
+                o_page = ctx_i.new_page()
+                o_page.route("**/fixtures/synthetic-snapshot.json", lambda route, _request=None, body=bad_body: route.fulfill(status=200, content_type="application/json", body=body))
+                o_page.goto(s_syn["base"] + "/observer/", wait_until="networkidle")
+                o_page.wait_for_selector('[data-no-match="viewer-mismatch"]')
+                o_attrs = context_attrs(o_page)
+                state_ok = o_page.evaluate("() => { const s = window.__movielab.getState(); return s.bound === null && s.context.requestId === null && s.context.uid === 'U1001'; }")
+                check(f"identity: observer rejects {label} and leaves nothing bound",
+                      o_attrs["uid"] == "U1001" and o_attrs["request"] == ""
+                      and o_page.locator('[data-no-match="viewer-mismatch"]').count() == 1
+                      and state_ok, f"attrs={o_attrs} state_ok={state_ok}")
+                ctx_i.close()
 
             # ---------------- F2: explicit contextDefaults and no fallback ----------------
             s_def = start_server(["--engine", "snapshot", "--snapshot-file", str(p_defaults)])
