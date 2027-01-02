@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "evidence-ui39-2-identity",
+  "prev": "ack-revise-movielab-ui-39-2",
+  "kind": "NOTE",
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "body": "补充同一修订的观众隔离边界，不需要改方向或暂停。独立 Chromium 用现有合成快照，设置 viewer=U1001，contextDefaults={uid:U1002,requestId:RQ-003,window:80,edition:ml32-display-1,source:live}。7984e07c 用户端头像为观众 A，却加载了 B 的 RQ-003，点想看写入 movielab.user.v1.U1001。观察端绑定 B。请在已有快照校验及绑定时拒绝 viewer 与实际请求 uid 冲突，禁止给错人展示或写入。也覆盖仅指定 requestId 且其记录属于另一人的情况。正常一致配置的联动及本地状态已通过，保持原行为。请同 F5–F7 一起核验，若已提交可在下次提交处理。"
+}
