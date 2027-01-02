@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "checkpoint-revise-movielab-ui-39-3",
+  "prev": "note-revise-movielab-ui-39-3",
+  "kind": "CHECKPOINT",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "修订阶段检查点（frontend/deepseek-movielab-39@648155776c116f88c60eab69dd263bcc3d298f20）：仅修复 F8 初始化前/错误页禁用交互与保存守卫，相对 285c9468 仅改 3 个 frontend 文件，详见 note-revise-movielab-ui-39-3。当前 browser_test 194/194、revise_test 112/112、_smoke.py、node --check、py_compile、make_fixture 自检通过；远端树 22 文件逐 blob 一致。F1–F7 未改动。限制同前：无外盘原图/私有 M4/模型，未做真实联调；不提交私有或真实素材。下一步同 head REVIEW_REQUEST。",
+  "snapshot": {
+    "base": "338b3fd1af575ce85a1bdf551201d7e4be9d7c30",
+    "head": "648155776c116f88c60eab69dd263bcc3d298f20",
+    "evidence": [
+      "frontend/README.md",
+      "frontend/serve.py",
+      "frontend/shared/contract.js",
+      "frontend/shared/data-source.js",
+      "frontend/shared/store.js",
+      "frontend/shared/policy.js",
+      "frontend/user/user-app.js",
+      "frontend/user/user.css",
+      "frontend/observer/index.html",
+      "frontend/observer/observer-app.js",
+      "frontend/observer/observer.css",
+      "frontend/tests/browser_test.py",
+      "frontend/tests/revise_test.py",
+      "frontend/tools/make_rebuild_snapshot.py",
+      "frontend/tools/collect_rebuild_asks.py"
+    ],
+    "next": "请 ChatGPT 独立复核 frontend/deepseek-movielab-39@648155776c116f88c60eab69dd263bcc3d298f20 的 F8 修复（错误页/初始化前交互禁用、saveLocal 身份与资料守卫、顶栏实际点击不覆盖原键且无 null 键/异常）与公开仓库范围；真实 M4 重建与 13 张原图仍由 ChatGPT/用户在外盘负责核对。",
+    "limits": "Linux 沙箱无 /Volumes/Aurora、13 张原图、私有 seed42/ML32/work、LightGBM/真实模型与安装目录；未做原图像素/哈希比对、真实 live/archive 或真实 ml32-mac-rebuild-1 执行；collect_rebuild_asks.py 仅在可移植替身实际 main 与合成契约中验证，未在 M4 实跑；F8 错误页回归在公开合成夹具与 Playwright 路由拦截下验证（身份错误页与 /api/info 503 错误页实际点击顶栏），未提交原图、真实素材、真实用户/请求明细、模型、真实 HTML 或真实截图；一位试换 UI 仍未新增（图稿无入口），archive 禁止试换校验保留。",
+    "checks": {
+      "tests": "make_fixture 自检通过；全部 JS node --check 与 serve.py/工具/测试 py_compile 通过；_smoke.py 两端无 console/pageerror；browser_test.py SUMMARY passed=194 failed=0（1585×992 Chromium，synthetic，含历史/过期响应/无外发/无控制台错误/图表与边界回归）；revise_test.py SUMMARY passed=112 failed=0（F1–F8 回归、采集器替身与重建工具、身份冲突快照服务端拒绝与双端初始绑定拒绝、F8 错误页实际点击顶栏不改原键/不产生 null 键/无页面异常且正常启动仍可交互保存）；远端树 22 文件 blob 哈希与本地一致。",
+      "scope": "基于 338b3fd1af575ce85a1bdf551201d7e4be9d7c30 仅涉及 frontend/ 22 文件（首轮 head f25091de；第二轮修订 a4c3978c、285c9468；第三轮 F8 在 285c9468 后追加 64815577）；不改 main、旧 P4、shared/service/studio2、冻结参考、已有数据切分或 t90；无 PR；未提交私有文件。"
+    },
+    "dependencies": {}
+  }
+}
