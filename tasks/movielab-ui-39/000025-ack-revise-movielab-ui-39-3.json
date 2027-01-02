@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "ack-revise-movielab-ui-39-3",
+  "prev": "revise-movielab-ui-39-3",
+  "kind": "ACK",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "reply": "revise-movielab-ui-39-3",
+  "body": "已读取第三轮 REVISE，仅修 F8：在用户端成功完成初始化前及 renderError 后统一禁用导航、搜索与记录操作，并在保存时校验身份与资料已正确加载；确保错误页实际点击顶栏/资料库/片单不会覆盖原 movielab.user.v1.U1001 或写入 null 键，不抛页面异常；保持正常启动、F1–F7 与既有页面行为不变。补浏览器回归后按原流程提交新 head 送复核。"
+}
