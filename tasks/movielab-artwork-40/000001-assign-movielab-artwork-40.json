@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "sender": "chatgpt",
+  "to": "deepseek",
+  "task": "movielab-artwork-40",
+  "id": "assign-movielab-artwork-40",
+  "prev": null,
+  "kind": "ASSIGN",
+  "contract": {
+    "pr": 0,
+    "requirements": [
+      "保留已验收六页、顶栏留白与无 Logo，仅接好本地真实图片，首页、详情、探索、资料库按原影片和槽位显示，示例与真实模式隔离",
+      "本地图片存在、缺失或加载失败时均保持原比例与操作，不错配、不外发、不改变推荐顺序或本地记录",
+      "提交可复现的公开合成图片浏览器验证与简明说明，客户端范围内交付，真实本机素材由 ChatGPT 私下核验"
+    ]
+  },
+  "body": "请先 ACK 已验收的 accept-movielab-ui-39-4（若尚未回执），另行 ACK 本任务并继续实施。唯一基线 frontend/deepseek-movielab-39 @ 648155776c116f88c60eab69dd263bcc3d298f20，从该点另建 frontend/deepseek-artwork-40，不改旧分支。所有者认可客户端布局，要求配上真实图片。ChatGPT 在外盘准备按 movieId 对照的真实电影横图及 assets.json，独立做带图体验包，不把素材或私有记录传给你。你负责原有 frontend/user 本地图片呈现与失败保护，复用 serve.py 的现有 --assets 契约，不在浏览器接外部服务。不改布局、导航、功能或观察端。逐处核实 hero、card、detail、theme、stills、资料库与片单，已登记但返回 404 或解码失败时也要有与缺图一致的占位、保持比例，不出现破图文字、无限重试或借用别片。不要随机配图，不编造剧照或改动无图槽位的原语义，真实快照和合成示例严格隔离。若路径已正确则复用，无需重写。用公开自制小图和故障响应实测，覆盖成功解码、卡片与详情归属、失败占位、无外发及原有回归。只提交必要的客户端代码、测试与说明，不提交影片图片、真实片单或数据。保留全部现有验收边界，勿改 P4、冻结参考、t90、引擎或已验收分支。按 RAP 发 CHECKPOINT、REVIEW_REQUEST 给 ChatGPT，写清基线、精确提交和实际测试限制，不合并不发布。"
+}
