@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Independent regression checks for revision F1-F6.
+"""Independent regression checks for revisions F1-F7.
 
 Covers: strict data-source failure (no synthetic fallback), shared snapshot
 context binding and ambiguity, local-state persistence with missing catalogue
 metadata and viewer isolation, live server single-ask projection, archive /
-unknown-user detail clearing, licensed local assets, and the offline
-ml32-mac-rebuild-1 snapshot contract tool. Synthetic/public data only.
+unknown-user detail clearing, licensed local assets, the offline
+ml32-mac-rebuild-1 collector/snapshot contract tools, hidden-request cache
+isolation, and the O3/O6/O7 revision chart contracts. Synthetic/public data only.
 """
 import base64
 import copy
+import hashlib
 import json
 import os
 import socket
@@ -105,7 +107,139 @@ def settle(page, ms=80):
     page.wait_for_timeout(ms)
 
 
+def get_json(url):
+    with urllib.request.urlopen(url, timeout=5) as resp:
+        return resp.status, json.loads(resp.read().decode("utf-8"))
+
+
+def post_json(url, payload):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8")
+        try:
+            return exc.code, json.loads(body)
+        except Exception:
+            return exc.code, {"raw": body}
+
+
+def fixture_genre_share(data, uid, month, genre):
+    movies = {m["movieId"]: m for m in data["movies"]}
+    user = next(u for u in data["users"] if u["uid"] == uid)
+    rows = [r for r in user["ratings"] if r["date"][:7] == month]
+    if not rows:
+        return None
+    hit = sum(1 for r in rows if genre in movies[r["movieId"]]["genres"])
+    return hit / len(rows)
+
+
+def collector_stub_checks():
+    fake_repo = TMP / "collector-repo"
+    for name in ("research", "adaptive", "roles", "stability", "discovery"):
+        (fake_repo / name).mkdir(parents=True, exist_ok=True)
+    research = fake_repo / "research"
+    (research / "movie_engine.py").write_text("\n".join([
+        "import os, types",
+        "",
+        "def validate(uid, hidden):",
+        "    values = tuple(hidden)",
+        "    if any(type(x) is not int or not 0 < x < 2**31 for x in (uid, *values)):",
+        "        raise ValueError('invalid identifier')",
+        "    return frozenset(values)",
+        "",
+        "def projector(worker, index, window, edition, catalogue, *, source='live'):",
+        "    def ask(uid, hidden, preview=False):",
+        "        hidden_text = ','.join(map(str, sorted(hidden)))",
+        "        with open(os.environ['COLLECTOR_ASK_LOG'], 'a', encoding='utf-8') as fh:",
+        "            fh.write(f'{uid}|{window}|{edition}|{source}|{preview}|{hidden_text}\\n')",
+        "        return types.SimpleNamespace(",
+        "            source=source, edition=edition, window=window, execution=worker.mode,",
+        "            routes={'W': 'base', 'D': 'base', 'S': 'base', 'T': 'base'},",
+        "            a=(101, 102, 103), b=(103, 102), c=(103, 101))",
+        "    return ask",
+    ]) + "\n", encoding="utf-8")
+    (research / "replay_preflight.py").write_text("DISPLAY = None\n", encoding="utf-8")
+    (research / "unified.py").write_text("\n".join([
+        "import os",
+        "from pathlib import Path",
+        "",
+        "VERSION = 'ml32-display-1'",
+        "STORE = Path(os.environ['COLLECTOR_STORE'])",
+        "EXPECTED = STORE / 'mac-display.json'",
+        "",
+        "def required(window):",
+        "    return ['index.bin']",
+        "",
+        "class Index:",
+        "    def __init__(self, window, version, pin, root):",
+        "        self.window = window",
+        "        self.version = version",
+        "        self.pin = pin",
+        "        self.root = root",
+        "",
+        "class Worker:",
+        "    def __init__(self, index, mode):",
+        "        self.index = index",
+        "        self.mode = mode",
+    ]) + "\n", encoding="utf-8")
+    (research / "loader_guard.py").write_text("\n".join([
+        "from contextlib import contextmanager",
+        "",
+        "@contextmanager",
+        "def stage(repo, scratch, pin, files):",
+        "    yield scratch",
+    ]) + "\n", encoding="utf-8")
+    store = fake_repo / "store"
+    store.mkdir()
+    pins = {"80": {"edition": "ml32-mac-rebuild-1", "files": ["index.bin"]}}
+    candidate = store / "mac-candidate.json"
+    candidate.write_text(json.dumps(pins), encoding="utf-8")
+    digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+    ml32 = fake_repo / "ml32"
+    ml32.mkdir()
+    tmpd = fake_repo / "tmp"
+    tmpd.mkdir()
+    ask_log = fake_repo / "collector-asks.log"
+    out = fake_repo / "asks.jsonl"
+    env = os.environ.copy()
+    env.update({"COLLECTOR_STORE": str(store), "COLLECTOR_ASK_LOG": str(ask_log),
+                "ML32": str(ml32), "TMPDIR": str(tmpd)})
+    tool = ROOT / "tools" / "collect_rebuild_asks.py"
+    proc = subprocess.run([sys.executable, str(tool), "--digest", digest, "--window", "80",
+                           "--uid", "1001", "--uid", "1001", "--uid", "1002", "--out", str(out)],
+                          capture_output=True, text=True, timeout=30, cwd=str(fake_repo), env=env)
+    try:
+        report = json.loads(proc.stdout.strip().splitlines()[-1]) if proc.stdout.strip() else {}
+    except Exception:
+        report = {}
+    check("f6-collector: actual main runs to completion and reports 2 requests", proc.returncode == 0 and report.get("status") == "ok" and report.get("requests") == 2 and out.exists(), proc.stdout + proc.stderr)
+    lines = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines() if line.strip()] if out.exists() else []
+    check("f6-collector: non-empty valid uids are written once each and deduplicated", [r["uid"] for r in lines] == ["1001", "1002"], str(lines))
+    check("f6-collector: JSONL carries rebuild metadata and single ordered lists", len(lines) == 2 and all(r["source"] == "rebuild" and r["edition"] == "ml32-mac-rebuild-1" and r["window"] == 80 and r["execution"] == "base" and r["routes"]["W"] == "base" and r["a"] == ["101", "102", "103"] and r["b"] == ["103", "102"] and r["c"] == ["103", "101"] for r in lines), str(lines))
+    ask_lines = ask_log.read_text(encoding="utf-8").splitlines() if ask_log.exists() else []
+    check("f6-collector: one ask per unique uid, preview false, empty hidden", len(ask_lines) == 2 and ask_lines[0].startswith("1001|80|ml32-mac-rebuild-1|rebuild|False|") and ask_lines[1].startswith("1002|80|ml32-mac-rebuild-1|rebuild|False|"), str(ask_lines))
+    empty_out = fake_repo / "empty.jsonl"
+    proc_empty = subprocess.run([sys.executable, str(tool), "--digest", digest, "--window", "80", "--out", str(empty_out)],
+                                capture_output=True, text=True, timeout=30, cwd=str(fake_repo), env=env)
+    check("f6-collector: empty uid input is blocked before writing", proc_empty.returncode == 2 and '"status": "blocked"' in proc_empty.stdout and not empty_out.exists(), proc_empty.stdout + proc_empty.stderr)
+    cat = fake_repo / "cat"
+    cat.mkdir()
+    (cat / "movies.csv").write_text("movieId,title,genres\n101,Movie 101 (2001),剧情\n102,Movie 102 (2002),喜剧\n103,Movie 103 (2003),悬疑\n", encoding="utf-8")
+    snap = fake_repo / "rebuild-snapshot.json"
+    conv = subprocess.run([sys.executable, str(ROOT / "tools" / "make_rebuild_snapshot.py"), "--ask-output", str(out),
+                           "--catalogue", str(cat), "--viewer", "1001", "--out", str(snap)],
+                          capture_output=True, text=True, timeout=30, cwd=str(REPO))
+    check("f6-collector: JSONL converts to validated minimal snapshot", conv.returncode == 0 and snap.exists(), conv.stdout + conv.stderr)
+    if snap.exists():
+        data = json.loads(snap.read_text(encoding="utf-8"))
+        check("f6-collector: minimal snapshot keeps rebuild source, viewer and catalogue titles", data["contextDefaults"] == {"uid": "1001", "requestId": "local:rebuild:80:ml32-mac-rebuild-1:1001", "window": 80, "edition": "ml32-mac-rebuild-1", "source": "rebuild"} and len(data["requests"]) == 2 and all(r["source"] == "rebuild" and r["edition"] == "ml32-mac-rebuild-1" and r["profileAvailable"] is False and r["hiddenCount"] == 0 for r in data["requests"]) and {m["movieId"]: m["title"] for m in data["movies"]} == {"101": "Movie 101", "102": "Movie 102", "103": "Movie 103"}, str(data.get("contextDefaults")))
+
+
 def main():
+    collector_stub_checks()
     invalid_snapshot_cases = []
     bad_missing = variant(lambda d: d.pop("requests", None))
     invalid_snapshot_cases.append(("missing requests", bad_missing))
@@ -458,6 +592,88 @@ raise SystemExit(serve.main(sys.argv[1:]))
             check("f2-live: repeated load of same selector reuses projection", len(ask_lines) == 2, str(ask_lines))
             ctx.close()
 
+            # ---------------- F7: hidden request caching and default isolation ----------------
+            f7_dir = TMP / "fake-hidden"
+            (f7_dir / "inst").mkdir(parents=True, exist_ok=True)
+            (f7_dir / "scratch").mkdir(parents=True, exist_ok=True)
+            f7_wrapper = f7_dir / "live_wrapper.py"
+            f7_wrapper.write_text("""import contextlib, os, sys, types
+sys.path.insert(0, os.environ["ML_FRONTEND"])
+def session(**params):
+    def ask(uid, hidden, preview=False):
+        with open(os.environ["ML_ASK_LOG"], "a", encoding="utf-8") as fh:
+            fh.write(f"{uid}|{list(hidden)!r}|{preview}\\n")
+        if int(uid) != 1001:
+            raise KeyError("unknown snapshot user")
+        return types.SimpleNamespace(
+            source="live", edition="ml32-display-1", window=params.get("window", 80),
+            execution=params.get("mode", "base") or "base",
+            routes={"W": "base", "D": "base", "S": "base", "T": "base"},
+            a=("101", "102", "103", "104"), b=("102", "103"), c=("102", "101", "103"))
+    return contextlib.nullcontext(ask)
+mod = types.ModuleType("movie_engine")
+mod.session = session
+sys.modules["movie_engine"] = mod
+import serve
+raise SystemExit(serve.main(sys.argv[1:]))
+""", encoding="utf-8")
+            f7_cat = f7_dir / "catalogue"
+            f7_cat.mkdir()
+            (f7_cat / "movies.csv").write_text("movieId,title,genres\n101,Movie 101 (2001),剧情\n102,Movie 102 (2002),喜剧\n103,Movie 103 (2003),悬疑\n104,Movie 104 (2004),剧情\n", encoding="utf-8")
+            base_lists = {"a": ["101", "102", "103", "104"], "b": ["102", "103"], "c": ["102", "101", "103"]}
+            f7_args = ["--engine", "live", "--installation", str(f7_dir / "inst"), "--scratch", str(f7_dir / "scratch"),
+                       "--window", "80", "--mode", "base", "--catalogue", str(f7_cat), "--uid", "1001"]
+            log1 = f7_dir / "asks-default-first.log"
+            s_f7a = start_server(f7_args, wrapper=f7_wrapper,
+                                 env_extra={"ML_FRONTEND": str(ROOT), "ML_ASK_LOG": str(log1)})
+            servers.append(s_f7a)
+            status, proj1 = get_json(s_f7a["base"] + "/api/projection")
+            default_rec = proj1["requests"][0] if proj1.get("requests") else {}
+            asks1 = log1.read_text(encoding="utf-8").splitlines() if log1.exists() else []
+            check("f7: default-first projection keeps one unfiltered shared record", status == 200 and len(proj1["requests"]) == 1 and all(default_rec.get(k) == v for k, v in base_lists.items()) and default_rec.get("hiddenCount") == 0 and default_rec.get("requestId") == "local:live:80:ml32-display-1:1001" and len(asks1) == 1 and asks1[0].startswith("1001|[]|False"), f"{default_rec} asks={asks1}")
+            status, hidden1 = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001, "hidden": [102]})
+            asks1 = log1.read_text(encoding="utf-8").splitlines()
+            check("f7: hidden request after default is filtered without backfill and accurate count", status == 200 and hidden1.get("a") == ["101", "103", "104"] and hidden1.get("b") == ["103"] and hidden1.get("c") == ["101", "103"] and hidden1.get("hiddenCount") == 1 and hidden1.get("blockedInfoAvailable") is False, str(hidden1))
+            check("f7: hidden response gets separate identity and never exposes blocked list", hidden1.get("requestId") not in ("", None, default_rec.get("requestId")) and "hidden" not in hidden1 and "102" not in hidden1.get("movies", {}) and "102" not in str(hidden1.get("requestId")), str(hidden1.get("requestId")))
+            check("f7: hidden query reuses default ask (no extra engine call)", len(asks1) == 1, str(asks1))
+            status, hidden1b = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001, "hidden": [102]})
+            check("f7: repeated hidden query is stable and still no extra ask", hidden1b.get("requestId") == hidden1.get("requestId") and hidden1b.get("a") == hidden1.get("a") and hidden1b.get("c") == hidden1.get("c") and hidden1b.get("hiddenCount") == 1 and len(log1.read_text(encoding="utf-8").splitlines()) == 1, str(hidden1b.get("requestId")))
+            status, hidden1c = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001, "hidden": [102, 102]})
+            check("f7: duplicate hidden ids are deduplicated to the same view", hidden1c.get("requestId") == hidden1.get("requestId") and hidden1c.get("hiddenCount") == 1 and hidden1c.get("a") == hidden1.get("a"), str(hidden1c.get("requestId")))
+            status, hidden2 = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001, "hidden": [104]})
+            check("f7: different hidden set gets independent filtered view", status == 200 and hidden2.get("a") == ["101", "102", "103"] and hidden2.get("b") == ["102", "103"] and hidden2.get("c") == ["102", "101", "103"] and hidden2.get("hiddenCount") == 1 and hidden2.get("requestId") != hidden1.get("requestId"), str(hidden2))
+            status, hidden_absent = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001, "hidden": [999]})
+            check("f7: hidden id absent from lists leaves lists intact with zero removed", status == 200 and all(hidden_absent.get(k) == v for k, v in base_lists.items()) and hidden_absent.get("hiddenCount") == 0, str(hidden_absent))
+            status, proj_after = get_json(s_f7a["base"] + "/api/projection")
+            check("f7: default projection and context unchanged after hidden queries", len(proj_after["requests"]) == 1 and proj_after["requests"][0] == default_rec and proj_after.get("contextDefaults", {}).get("requestId") == default_rec.get("requestId") and len(proj_after.get("users", [])) == 1, str(proj_after.get("contextDefaults")))
+            status, default_again = post_json(s_f7a["base"] + "/api/ask", {"uid": 1001})
+            check("f7: default request after hidden returns unfiltered shared record", status == 200 and all(default_again.get(k) == v for k, v in base_lists.items()) and default_again.get("requestId") == default_rec.get("requestId") and default_again.get("hiddenCount") == 0 and len(log1.read_text(encoding="utf-8").splitlines()) == 1, str(default_again.get("requestId")))
+            bad_payloads = [
+                {"uid": 1001, "hidden": "x"}, {"uid": 1001, "hidden": [True]}, {"uid": 1001, "hidden": [0]},
+                {"uid": 1001, "hidden": [-1]}, {"uid": 1001, "hidden": ["102"]}, {"uid": 1001, "hidden": [2 ** 31]},
+                {"uid": 1001, "hidden": [102], "extra": 1}, {"uid": True}, {"uid": 0},
+            ]
+            bad_results = []
+            for payload in bad_payloads:
+                st, body = post_json(s_f7a["base"] + "/api/ask", payload)
+                bad_results.append((payload, st, body))
+            check("f7: invalid hidden and request inputs fail without touching cache", all(st == 200 and body.get("error") == "invalid-request" for _, st, body in bad_results) and len(log1.read_text(encoding="utf-8").splitlines()) == 1, str(bad_results))
+            status, unknown_hidden = post_json(s_f7a["base"] + "/api/ask", {"uid": 9999, "hidden": [102]})
+            status, proj_unknown = get_json(s_f7a["base"] + "/api/projection")
+            check("f7: unknown user hidden request stays unavailable and does not pollute projection", unknown_hidden.get("error") == "unavailable-user" and len(proj_unknown["requests"]) == 1 and proj_unknown["requests"][0] == default_rec and len(proj_unknown.get("users", [])) == 1, str(unknown_hidden))
+            log2 = f7_dir / "asks-hidden-first.log"
+            s_f7b = start_server(f7_args, wrapper=f7_wrapper,
+                                 env_extra={"ML_FRONTEND": str(ROOT), "ML_ASK_LOG": str(log2)})
+            servers.append(s_f7b)
+            status, hidden_first = post_json(s_f7b["base"] + "/api/ask", {"uid": 1001, "hidden": [102]})
+            asks2 = log2.read_text(encoding="utf-8").splitlines() if log2.exists() else []
+            check("f7: hidden-first returns filtered view while asking default once", status == 200 and hidden_first.get("a") == ["101", "103", "104"] and hidden_first.get("b") == ["103"] and hidden_first.get("c") == ["101", "103"] and hidden_first.get("hiddenCount") == 1 and len(asks2) == 1 and asks2[0].startswith("1001|[]|False"), f"{hidden_first} asks={asks2}")
+            status, proj_first = get_json(s_f7b["base"] + "/api/projection")
+            rec_first = proj_first["requests"][0] if proj_first.get("requests") else {}
+            check("f7: hidden-first does not pollute default projection or identity", len(proj_first["requests"]) == 1 and all(rec_first.get(k) == v for k, v in base_lists.items()) and rec_first.get("hiddenCount") == 0 and rec_first.get("requestId") == "local:live:80:ml32-display-1:1001" and rec_first.get("requestId") != hidden_first.get("requestId") and len(log2.read_text(encoding="utf-8").splitlines()) == 1, str(rec_first))
+            status, default_after_hidden_first = post_json(s_f7b["base"] + "/api/ask", {"uid": 1001})
+            check("f7: default request after hidden-first returns same unfiltered shared record", status == 200 and all(default_after_hidden_first.get(k) == v for k, v in base_lists.items()) and default_after_hidden_first.get("requestId") == rec_first.get("requestId") and default_after_hidden_first.get("hiddenCount") == 0 and len(log2.read_text(encoding="utf-8").splitlines()) == 1, str(default_after_hidden_first.get("requestId")))
+
             # ---------------- F6: licensed local assets ----------------
             assets_dir = TMP / "assets"
             (assets_dir / "M002").mkdir(parents=True)
@@ -604,6 +820,143 @@ raise SystemExit(serve.main(sys.argv[1:]))
             page.wait_for_selector('#app[data-workspace="features"]')
             settle(page, 100)
             check("f4: history forward restores unknown user without stale U1001 preview", context_attrs(page)["uid"] == "U9999" and page.locator("#rightbar [data-preview-row]").count() == 0)
+            ctx.close()
+            # ---------------- F5 independent: O6 histogram, O3 empty-month shares, O7 waterfall modes ----------------
+            ctx = browser.new_context(viewport={"width": 1585, "height": 992})
+            page = ctx.new_page()
+            page.goto(s_syn["base"] + "/observer/", wait_until="networkidle")
+            page.wait_for_selector("[data-context-card]")
+            page.locator('.side-btn[data-workspace="versions"]').click()
+            page.wait_for_selector('#app[data-workspace="versions"]')
+            o6 = page.evaluate("""() => {
+                const chart = document.querySelector('[data-delta-chart]');
+                if (!chart) return null;
+                const box = chart.querySelector('.delta-bars').getBoundingClientRect();
+                const bins = [...chart.querySelectorAll('[data-histogram-bin]')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    const plot = el.querySelector('.delta-plot').getBoundingClientRect();
+                    const barEl = el.querySelector('[data-bin-bar]');
+                    const bar = barEl.getBoundingClientRect();
+                    return { side: el.dataset.side, index: Number(el.dataset.binIndex), from: Number(el.dataset.binFrom), to: Number(el.dataset.binTo),
+                        count: Number(el.dataset.count), uids: el.dataset.uids, x: r.left + r.width / 2, barH: bar.height, plotH: plot.height, cls: barEl.className };
+                });
+                return { width: Number(chart.dataset.binWidth), perSide: Number(chart.dataset.binsPerSide), maxCount: Number(chart.dataset.maxCount),
+                    xAxis: chart.dataset.xAxis, yAxis: chart.dataset.yAxis, center: box.left + box.width / 2,
+                    yLabels: [...chart.querySelectorAll('.delta-yaxis span')].map(s => s.textContent.trim()), bins };
+            }""")
+            first_comp = FIXTURE["versions"]["comparisons"][0]
+            delta_by_uid = {u["uid"]: u["delta"] for u in first_comp["users"]}
+            o6_bins = o6["bins"]
+            o6_down = [b for b in o6_bins if b["side"] == "down"]
+            o6_up = [b for b in o6_bins if b["side"] == "up"]
+            o6_zero = [b for b in o6_bins if b["side"] == "zero"]
+            o6_bin_uids = [uid for b in o6_bins for uid in (b["uids"].split(",") if b["uids"] else [])]
+            zero_expected = sorted(uid for uid, d in delta_by_uid.items() if d == 0)
+            check("f5-o6: nine equal-width bins with zero centered single column and count axis", o6["xAxis"] == "delta" and o6["yAxis"] == "count" and o6["perSide"] == 4 and len(o6_bins) == 9 and len(o6_down) == 4 and len(o6_up) == 4 and len(o6_zero) == 1 and o6_bins[4]["side"] == "zero" and abs(o6_zero[0]["x"] - o6["center"]) <= 3 and all(abs((b["to"] - b["from"]) - o6["width"]) < 1e-9 for b in o6_down + o6_up) and o6_bins[0]["cls"] == "delta-bar down" and o6_bins[-1]["cls"] == "delta-bar up", str(o6)[:700])
+            check("f5-o6: fixture deltas land once on the correct side and zero stays single", sorted(o6_bin_uids) == sorted(delta_by_uid) and len(o6_bin_uids) == len(delta_by_uid) and sorted(o6_zero[0]["uids"].split(",") if o6_zero[0]["uids"] else []) == zero_expected and all(delta_by_uid[u] < 0 for b in o6_down for u in (b["uids"].split(",") if b["uids"] else [])) and all(delta_by_uid[u] > 0 for b in o6_up for u in (b["uids"].split(",") if b["uids"] else [])), f"{o6_bin_uids} vs {sorted(delta_by_uid)}")
+            check("f5-o6: sparse counts keep true heights and empty bins draw no bar", o6["maxCount"] == max(b["count"] for b in o6_bins) and o6["yLabels"][0] == str(o6["maxCount"]) and o6["yLabels"][-1] == "0" and all((b["count"] == 0 and b["barH"] <= 0.5) or (b["count"] > 0 and b["barH"] > 0 and abs(b["barH"] / b["plotH"] - b["count"] / o6["maxCount"]) < 0.03) for b in o6_bins), str(o6["yLabels"]))
+            ctx.close()
+
+            def mutate_gap(d):
+                for u in d["users"]:
+                    if u["uid"] == "U1001":
+                        ratings = [r for r in u["ratings"] if r["date"][:7] != "2025-02"]
+                        total = sum(r["rating"] for r in ratings)
+                        u["ratings"] = ratings
+                        u["historyCount"] = len(ratings)
+                        u["summary"] = {"ratingCount": len(ratings), "avgRating": round(total / len(ratings), 2),
+                                        "highScoreRatio": round(sum(1 for r in ratings if r["rating"] >= 4) / len(ratings), 2)}
+            gap_snap = variant(mutate_gap)
+            gap_path = write_json(TMP / "gap-snapshot.json", gap_snap)
+            s_gap = start_server(["--engine", "snapshot", "--snapshot-file", str(gap_path)])
+            servers.append(s_gap)
+            ctx = browser.new_context(viewport={"width": 1585, "height": 992})
+            page = ctx.new_page()
+            page.goto(s_gap["base"] + "/observer/", wait_until="networkidle")
+            page.wait_for_selector("[data-context-card]")
+            page.locator('.side-btn[data-workspace="profile"]').click()
+            page.wait_for_selector('#app[data-workspace="profile"]')
+            gap_chart = page.evaluate("""() => {
+                const box = document.querySelector('.chart-box');
+                const svg = box?.querySelector('svg');
+                return { empty: box?.dataset.emptyMonths || '', metric: box?.dataset.chartMetric || '',
+                    yAxis: svg?.dataset.yAxis || '', yMax: svg?.dataset.yMax || '',
+                    ticks: [...(svg?.querySelectorAll('text.axis-label') || [])].map(t => t.textContent.trim()),
+                    points: [...(svg?.querySelectorAll('circle[data-point-genre]') || [])].map(c => ({ genre: c.dataset.pointGenre, month: c.dataset.month, value: Number(c.dataset.value) })),
+                    months: [...new Set([...(svg?.querySelectorAll('circle[data-point-genre]') || [])].map(c => c.dataset.month))] };
+            }""")
+            gap_rows = page.locator("table.data tbody tr").count()
+            gap_user = next(u for u in gap_snap["users"] if u["uid"] == "U1001")
+            gap_points_ok = all(abs(p["value"] - fixture_genre_share(gap_snap, "U1001", p["month"], p["genre"])) < 1e-6 for p in gap_chart["points"])
+            check("f5-o3: empty month is not plotted as a fabricated share", "2025-02" in gap_chart["empty"].split(",") and "2025-02" not in gap_chart["months"] and gap_points_ok and len(gap_chart["points"]) > 0, str(gap_chart)[:600])
+            check("f5-o3: profile y axis is 0-100% and records keep filtered months", gap_chart["yAxis"] == "percent" and gap_chart["yMax"] == "1" and all(t in gap_chart["ticks"] for t in ["0%", "25%", "50%", "75%", "100%"]) and gap_rows == len(gap_user["ratings"]) and set(gap_chart["months"]) == {"2025-01", "2025-03", "2025-04", "2025-05", "2025-06"}, f"rows={gap_rows} months={gap_chart['months']}")
+            page.locator("#rangeStart").select_option("2025-01")
+            page.locator("#rangeEnd").select_option("2025-03")
+            settle(page, 80)
+            gap_range_months = set(page.evaluate("() => [...document.querySelectorAll('.chart-box circle[data-point-genre]')].map(c => c.dataset.month)"))
+            gap_range_rows = page.locator("table.data tbody tr").count()
+            gap_expected_rows = len([r for r in gap_user["ratings"] if "2025-01" <= r["date"][:7] <= "2025-03"])
+            check("f5-o3: date range including an empty month still omits that month", gap_range_months == {"2025-01", "2025-03"} and "2025-02" not in gap_range_months and gap_range_rows == gap_expected_rows, f"{gap_range_months} rows={gap_range_rows}")
+            ctx.close()
+
+            def mutate_explicit(d):
+                rec = next(r for r in d["requests"] if r["requestId"] == "RQ-001")
+                rec["timing"] = {"totalMs": 110.0, "stages": [
+                    {"name": "召回", "ms": 22.1, "startMs": 5.0},
+                    {"name": "精排", "ms": 31.5, "startMs": 30.0},
+                    {"name": "组榜", "ms": 8.2, "startMs": 65.0},
+                    {"name": "封装", "ms": 24.6, "startMs": 80.0},
+                ]}
+            explicit_snap = variant(mutate_explicit)
+            explicit_path = write_json(TMP / "explicit-start-snapshot.json", explicit_snap)
+            s_explicit = start_server(["--engine", "snapshot", "--snapshot-file", str(explicit_path)])
+            servers.append(s_explicit)
+            ctx = browser.new_context(viewport={"width": 1585, "height": 992})
+            page = ctx.new_page()
+            page.goto(s_explicit["base"] + "/observer/", wait_until="networkidle")
+            page.wait_for_selector("[data-context-card]")
+            page.locator('.side-btn[data-workspace="monitoring"]').click()
+            page.wait_for_selector('#app[data-workspace="monitoring"]')
+            wf_explicit = page.evaluate("""() => {
+                const box = document.querySelector('[data-waterfall-request="RQ-001"]');
+                if (!box) return null;
+                const stages = [...box.querySelectorAll('[data-stage-fill]')].map(el => {
+                    const track = el.closest('.waterfall-track').getBoundingClientRect();
+                    const r = el.getBoundingClientRect();
+                    return { start: Number(el.dataset.startMs), ms: Number(el.dataset.ms), left: r.left - track.left, width: r.width, trackW: track.width };
+                });
+                const totalEl = box.querySelector('[data-total-fill]');
+                const tt = totalEl.closest('.waterfall-track').getBoundingClientRect();
+                const tr = totalEl.getBoundingClientRect();
+                return { mode: box.dataset.waterfallMode, scale: Number(box.dataset.scaleTotalMs), stages,
+                    total: { left: tr.left - tt.left, width: tr.width, trackW: tt.width },
+                    ticks: [...box.querySelectorAll('.waterfall-ticks span')].map(x => x.textContent.trim()) };
+            }""")
+            ex_starts = [s["start"] for s in wf_explicit["stages"]]
+            ex_ok = wf_explicit["mode"] == "explicit-start" and abs(wf_explicit["scale"] - 110.0) < 1e-6 and all(abs(a - b) < 1e-6 for a, b in zip(ex_starts, [5.0, 30.0, 65.0, 80.0]))
+            ex_geom = all(abs(s["left"] - (s["start"] / wf_explicit["scale"]) * s["trackW"]) <= 2.5 and abs(s["width"] - (s["ms"] / wf_explicit["scale"]) * s["trackW"]) <= 2.5 and s["width"] > 0 for s in wf_explicit["stages"])
+            check("f5-o7: recorded stage starts use real explicit offsets on shared scale", ex_ok and ex_geom and wf_explicit["stages"][0]["left"] > 1.5 and abs(wf_explicit["stages"][1]["left"] - (30.0 / 110.0) * wf_explicit["stages"][1]["trackW"]) <= 2.5 and abs(wf_explicit["total"]["width"] - wf_explicit["total"]["trackW"]) <= 2.5 and "0 ms" in wf_explicit["ticks"] and any("110.0 ms" in t for t in wf_explicit["ticks"]), str(wf_explicit))
+            ctx.close()
+
+            def mutate_indeterminate(d):
+                r1 = next(r for r in d["requests"] if r["requestId"] == "RQ-001")
+                r1["timing"] = {"totalMs": 86.4, "stages": [{"name": "召回", "ms": 22.1}, {"name": "精排", "ms": None}, {"name": "组榜", "ms": 8.2}, {"name": "封装", "ms": 24.6}]}
+                r2 = next(r for r in d["requests"] if r["requestId"] == "RQ-002")
+                r2["timing"] = {"totalMs": 79.8, "stages": [{"name": "召回", "ms": 20.3, "startMs": 2.0}, {"name": "精排", "ms": 28.4}, {"name": "组榜", "ms": 7.5}, {"name": "封装", "ms": 23.6}]}
+            indet_snap = variant(mutate_indeterminate)
+            indet_path = write_json(TMP / "indeterminate-snapshot.json", indet_snap)
+            s_indet = start_server(["--engine", "snapshot", "--snapshot-file", str(indet_path)])
+            servers.append(s_indet)
+            ctx = browser.new_context(viewport={"width": 1585, "height": 992})
+            page = ctx.new_page()
+            page.goto(s_indet["base"] + "/observer/", wait_until="networkidle")
+            page.wait_for_selector("[data-context-card]")
+            page.locator('.side-btn[data-workspace="monitoring"]').click()
+            page.wait_for_selector('#app[data-workspace="monitoring"]')
+            check("f5-o7: missing stage ms refuses to fabricate waterfall but keeps total", page.locator('[data-waterfall-request="RQ-001"][data-waterfall-mode="unavailable"]').count() == 1 and page.locator('[data-timing="indeterminate"]').count() == 1 and page.locator('[data-waterfall-request="RQ-001"] [data-stage-fill]').count() == 0 and "不编造" in page.locator("body").inner_text() and page.locator("#rightbar [data-request-total]").get_attribute("data-request-total") == "86.4", page.locator("#main").inner_text()[:300])
+            page.locator('tr[data-request="RQ-002"]').click()
+            settle(page, 80)
+            check("f5-o7: partial recorded stage starts also refuse to mix inference", page.locator('[data-waterfall-request="RQ-002"][data-waterfall-mode="unavailable"]').count() == 1 and page.locator('[data-waterfall-request="RQ-002"] [data-stage-fill]').count() == 0 and page.locator("#rightbar [data-request-total]").get_attribute("data-request-total") == "79.8", page.locator("#main").inner_text()[:300])
             ctx.close()
             browser.close()
             browser = None

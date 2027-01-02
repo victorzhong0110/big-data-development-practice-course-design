@@ -108,7 +108,6 @@ def main(argv=None):
                     "b": [str(x) for x in result.b],
                     "c": [str(x) for x in result.c],
                 })
-                del result_uid
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(
             "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records),

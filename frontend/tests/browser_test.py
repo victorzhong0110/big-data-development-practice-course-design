@@ -41,6 +41,16 @@ def find_free_port():
         return s.getsockname()[1]
 
 
+def genre_share(uid, month, genre):
+    movies = {m["movieId"]: m for m in FIXTURE["movies"]}
+    user = next(u for u in FIXTURE["users"] if u["uid"] == uid)
+    rows = [r for r in user["ratings"] if r["date"][:7] == month]
+    if not rows:
+        return None
+    hit = sum(1 for r in rows if genre in movies[r["movieId"]]["genres"])
+    return hit / len(rows)
+
+
 def run():
     port = find_free_port()
     srv = subprocess.Popen(
@@ -579,6 +589,23 @@ def run():
             page.locator('.side-btn[data-workspace="profile"]').click()
             page.wait_for_selector('#app[data-workspace="profile"]')
             check("obs: profile shows summary and multi-line chart", page.locator(".profile-line").count() >= 2 and page.locator("table.data tbody tr").count() == 12)
+            prof = page.evaluate("""() => {
+                const box = document.querySelector('.chart-box');
+                const svg = box?.querySelector('svg');
+                return {
+                    metric: box?.dataset.chartMetric || '',
+                    yAxis: svg?.dataset.yAxis || '',
+                    yMax: svg?.dataset.yMax || '',
+                    ticks: [...(svg?.querySelectorAll('text.axis-label') || [])].map(t => t.textContent.trim()),
+                    points: [...(svg?.querySelectorAll('circle[data-point-genre]') || [])].map(c => ({genre: c.dataset.pointGenre, month: c.dataset.month, value: Number(c.dataset.value)})),
+                    lines: svg?.querySelectorAll('.profile-line').length || 0,
+                };
+            }""")
+            pct_ticks = ["0%", "25%", "50%", "75%", "100%"]
+            share_ok = len(prof["points"]) > 0 and all(abs(p["value"] - genre_share("U1001", p["month"], p["genre"])) < 1e-6 for p in prof["points"])
+            check("obs: profile chart is 0-100% genre share per month (records denominator)", prof["metric"] == "genre-month-share" and prof["yAxis"] == "percent" and prof["yMax"] == "1" and all(t in prof["ticks"] for t in pct_ticks) and share_ok and prof["lines"] >= 2, str(prof)[:600])
+            months_shown = {p["month"] for p in prof["points"]}
+            check("obs: profile chart covers all six months of records", months_shown == {"2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"}, str(sorted(months_shown)))
             check("obs: profile right shows high-score preference bars", page.locator("#rightbar .bar-row").count() >= 1 and page.locator("[data-profile-range]").count() == 1)
             before_range = page.evaluate("() => ({...document.querySelector('#app').dataset})")
             page.locator("#rangeStart").select_option("2025-03")
@@ -588,6 +615,9 @@ def run():
             rows_range = page.locator("table.data tbody tr").count()
             expected_rows = len([r for r in FIXTURE["users"][0]["ratings"] if "2025-03" <= r["date"][:7] <= "2025-04"])
             check("obs: date range filters records only, keeps window", rows_range == expected_rows and after_range["contextWindow"] == before_range["contextWindow"] == "80" and after_range["contextRequest"] == "RQ-001", f"rows={rows_range} expected={expected_rows}")
+            range_months = set(page.evaluate("() => [...document.querySelectorAll('.chart-box circle[data-point-genre]')].map(c => c.dataset.month)"))
+            range_points = page.evaluate("() => [...document.querySelectorAll('.chart-box circle[data-point-genre]')].map(c => ({genre: c.dataset.pointGenre, month: c.dataset.month, value: Number(c.dataset.value)}))")
+            check("obs: profile date range filters chart months and keeps ratios", range_months == {"2025-03", "2025-04"} and all(abs(p["value"] - genre_share("U1001", p["month"], p["genre"])) < 1e-6 for p in range_points), str(range_months))
             check("obs: profile right range updated", "2025 年 3 月" in page.locator("[data-profile-range]").inner_text() and "2025 年 4 月" in page.locator("[data-profile-range]").inner_text())
             page.locator("#rightbar [data-action='goto-rankings']").click()
             page.wait_for_selector('#app[data-workspace="rankings"]')
@@ -666,12 +696,38 @@ def run():
             page.locator('.side-btn[data-workspace="versions"]').click()
             page.wait_for_selector('#app[data-workspace="versions"]')
             check("obs: versions histogram counts 2/1/3", page.locator('[data-version-bucket="down"]').get_attribute("data-count") == "2" and page.locator('[data-version-bucket="flat"]').get_attribute("data-count") == "1" and page.locator('[data-version-bucket="up"]').get_attribute("data-count") == "3")
-            delta_bars = page.evaluate("""() => [...document.querySelectorAll('.delta-user')].map(el => {
-                const track = el.querySelector('.delta-track').getBoundingClientRect();
-                const bar = el.querySelector('.delta-bar').getBoundingClientRect();
-                return { d: Number(el.dataset.deltaBar), w: bar.width, h: bar.height, center: (bar.top + bar.height / 2) - (track.top + track.height / 2) };
-            })""")
-            check("obs: versions charts signed per-user zero-centered delta bars", len(delta_bars) == 6 and all(b["w"] > 0 and b["h"] > 0 for b in delta_bars) and sum(1 for b in delta_bars if b["d"] < 0) == 2 and sum(1 for b in delta_bars if b["d"] == 0) == 1 and sum(1 for b in delta_bars if b["d"] > 0) == 3 and all((b["d"] < 0 and b["center"] > 0) or (b["d"] > 0 and b["center"] < 0) or (b["d"] == 0 and abs(b["center"]) <= 4) for b in delta_bars), str(delta_bars))
+            delta_bars = page.evaluate("""() => {
+                const chart = document.querySelector('[data-delta-chart]');
+                if (!chart) return null;
+                const barsBox = chart.querySelector('.delta-bars').getBoundingClientRect();
+                return {
+                    width: Number(chart.dataset.binWidth),
+                    perSide: Number(chart.dataset.binsPerSide),
+                    maxCount: Number(chart.dataset.maxCount),
+                    center: barsBox.left + barsBox.width / 2,
+                    yLabels: [...chart.querySelectorAll('.delta-yaxis span')].map(s => s.textContent.trim()),
+                    bins: [...chart.querySelectorAll('[data-histogram-bin]')].map(el => {
+                        const rect = el.getBoundingClientRect();
+                        const plot = el.querySelector('.delta-plot').getBoundingClientRect();
+                        const bar = el.querySelector('[data-bin-bar]');
+                        const br = bar.getBoundingClientRect();
+                        return { side: el.dataset.side, index: Number(el.dataset.binIndex), from: Number(el.dataset.binFrom), to: Number(el.dataset.binTo),
+                            count: Number(el.dataset.count), uids: el.dataset.uids, x: rect.left + rect.width / 2, barH: br.height, barW: br.width,
+                            plotH: plot.height, cls: bar.className, bg: getComputedStyle(bar).backgroundColor };
+                    })
+                };
+            }""")
+            bins = delta_bars["bins"]
+            down_bins = [b for b in bins if b["side"] == "down"]
+            up_bins = [b for b in bins if b["side"] == "up"]
+            zero_bins = [b for b in bins if b["side"] == "zero"]
+            zero_center = abs(zero_bins[0]["x"] - delta_bars["center"]) if len(zero_bins) == 1 else 999
+            counts_ok = sum(b["count"] for b in down_bins) == 2 and sum(b["count"] for b in up_bins) == 3 and sum(b["count"] for b in zero_bins) == 1 and sum(b["count"] for b in bins) == 6
+            geometry_ok = delta_bars["perSide"] == 4 and len(bins) == 9 and len(down_bins) == 4 and len(up_bins) == 4 and len(zero_bins) == 1 and bins[4]["side"] == "zero" and zero_center <= 3 and all(b["x"] < zero_bins[0]["x"] for b in down_bins) and all(b["x"] > zero_bins[0]["x"] for b in up_bins)
+            bars_ok = all((b["count"] == 0 and b["barH"] <= 0.5) or (b["count"] > 0 and b["barH"] > 0 and b["barW"] > 0) for b in bins) and all(abs(b["barH"] / b["plotH"] - b["count"] / delta_bars["maxCount"]) < 0.03 for b in bins if b["count"] > 0)
+            colors_ok = all(b["cls"] == "delta-bar down" for b in down_bins) and all(b["cls"] == "delta-bar up" for b in up_bins) and all(b["cls"] == "delta-bar flat" for b in zero_bins) and down_bins[0]["bg"] != up_bins[0]["bg"]
+            check("obs: versions histogram is zero-centered NDCG@10 delta distribution by count", geometry_ok and counts_ok and bars_ok and colors_ok and delta_bars["maxCount"] == 1 and delta_bars["yLabels"][0] == "1" and delta_bars["yLabels"][-1] == "0", str(delta_bars)[:900])
+            check("obs: versions histogram bins are equal-width intervals on both sides", abs((up_bins[0]["to"] - up_bins[0]["from"]) - delta_bars["width"]) < 1e-9 and abs((down_bins[0]["to"] - down_bins[0]["from"]) - delta_bars["width"]) < 1e-9 and abs(down_bins[-1]["to"]) < 1e-9 and abs(up_bins[0]["from"]) < 1e-9 and delta_bars["width"] > 0, str(delta_bars["width"]))
             check("obs: versions diff table 6 rows", page.locator("table.data tbody tr").count() == 6)
             check("obs: versions no publish action", page.locator("button", has_text="发布").count() == 0 and "未执行" in page.locator("#rightbar").inner_text())
             page.locator('tr[data-uid="U1001"]').click()
@@ -691,6 +747,12 @@ def run():
             select_value("#versionCandidate", "ml32-mac-rebuild-1")
             check("obs: compare candidate select does not change global context", ctx_attrs()["edition"] == "ml32-display-1" and ctx_attrs()["request"] == "RQ-003" and page.locator("#versionCandidate").input_value() == "ml32-mac-rebuild-1")
             check("obs: rebuild comparison counts 2/0/4", page.locator('[data-version-bucket="down"]').get_attribute("data-count") == "2" and page.locator('[data-version-bucket="flat"]').get_attribute("data-count") == "0" and page.locator('[data-version-bucket="up"]').get_attribute("data-count") == "4")
+            rebuilt_counts = page.evaluate("""() => {
+                const bs = [...document.querySelectorAll('[data-histogram-bin]')];
+                const sum = (side) => bs.filter(b => b.dataset.side === side).reduce((a, b) => a + Number(b.dataset.count), 0);
+                return { down: sum('down'), flat: sum('zero'), up: sum('up'), bins: bs.length, max: Number(document.querySelector('[data-delta-chart]').dataset.maxCount) };
+            }""")
+            check("obs: rebuild comparison histogram updates counts 2/0/4", rebuilt_counts == {"down": 2, "flat": 0, "up": 4, "bins": 9, "max": 2}, str(rebuilt_counts))
             page.locator('tr[data-uid="U1004"]').click()
             page.wait_for_timeout(40)
             check("obs: rebuild diff user links RQ-005", page.locator("#rightbar [data-action='open-request'][data-request='RQ-005']").count() == 1)
@@ -710,8 +772,26 @@ def run():
             check("obs: monitoring separates aggregate note and single request", "聚合统计" in page.locator("#main").inner_text() and "单次请求" in page.locator("#main").inner_text())
             check("obs: request list shows 11 requests with current selected", page.locator("table.data tbody tr").count() == 11 and page.locator('tr.is-selected[data-request="RQ-005"]').count() == 1)
             check("obs: waterfall shows RQ-005 four stages", page.locator('[data-waterfall-request="RQ-005"] .waterfall-row').count() == 5 and "88.7 ms" in page.locator("#rightbar").inner_text() and page.locator("#rightbar [data-request-total]").get_attribute("data-request-total") == "88.7")
-            wf_widths = page.evaluate("() => [...document.querySelectorAll('[data-waterfall-request=\"RQ-005\"] .waterfall-fill')].map(x => x.offsetWidth)")
-            check("obs: waterfall segments and total have visible widths", len(wf_widths) == 5 and all(w > 0 for w in wf_widths) and wf_widths[-1] >= max(wf_widths[:-1]), str(wf_widths))
+            wf = page.evaluate("""() => {
+                const box = document.querySelector('[data-waterfall-request="RQ-005"]');
+                if (!box) return null;
+                const stages = [...box.querySelectorAll('[data-stage-fill]')].map(el => {
+                    const track = el.closest('.waterfall-track').getBoundingClientRect();
+                    const r = el.getBoundingClientRect();
+                    return { start: Number(el.dataset.startMs), ms: Number(el.dataset.ms), left: r.left - track.left, width: r.width, trackW: track.width };
+                });
+                const totalEl = box.querySelector('[data-total-fill]');
+                const totalTrack = totalEl.closest('.waterfall-track').getBoundingClientRect();
+                const totalRect = totalEl.getBoundingClientRect();
+                return { mode: box.dataset.waterfallMode, scale: Number(box.dataset.scaleTotalMs), stages,
+                    total: { left: totalRect.left - totalTrack.left, width: totalRect.width, trackW: totalTrack.width },
+                    ticks: [...box.querySelectorAll('.waterfall-ticks span')].map(x => x.textContent.trim()) };
+            }""")
+            stages = wf["stages"]
+            expected_starts = [0.0, 23.4, 54.4, 62.8]
+            stage_ok = wf["mode"] == "cumulative" and abs(wf["scale"] - 88.7) < 1e-6 and len(stages) == 4 and all(abs(a - b) < 1e-6 for a, b in zip([s["start"] for s in stages], expected_starts))
+            offset_ok = all(abs(s["left"] - (s["start"] / wf["scale"]) * s["trackW"]) <= 2.5 and s["width"] > 0 and abs(s["width"] - (s["ms"] / wf["scale"]) * s["trackW"]) <= 2.5 for s in stages)
+            check("obs: waterfall uses shared ms scale with cumulative stage offsets", stage_ok and offset_ok and stages[0]["left"] <= 1.5 and stages[1]["left"] > stages[0]["left"] and wf["total"]["left"] <= 1.5 and abs(wf["total"]["width"] - wf["total"]["trackW"]) <= 2.5 and "0 ms" in wf["ticks"] and any("88.7 ms" in t for t in wf["ticks"]), str(wf))
             page.locator('tr[data-request="RQ-002"]').click()
             settle()
             attrs = ctx_attrs()

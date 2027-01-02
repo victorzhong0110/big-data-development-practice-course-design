@@ -58,6 +58,7 @@ class State:
         self.projection = None
         self.initial_attempted = False
         self.initial_error = None
+        self.hidden_views = {}
         self.ask_count = 0
 
 
@@ -499,6 +500,7 @@ def setup_engine(args):
     STATE.initial_attempted = False
     STATE.initial_error = None
     STATE.ask_count = 0
+    STATE.hidden_views = {}
 
 
 def record_from_result(uid, result, window, edition):
@@ -589,12 +591,35 @@ def perform_ask_locked(uid, hidden, window, edition):
     uid_text = str(uid)
     existing = next((r for r in proj["requests"]
                      if r["uid"] == uid_text and r["window"] == window and r["edition"] == edition), None)
-    if existing is not None:
+    if existing is None:
+        # One shared unfiltered ask per selector. A non-empty hidden request is
+        # derived below and never replaces or mutates the default projection.
+        result = STATE.ask(uid, [], preview=False)
+        STATE.ask_count += 1
+        rec = record_from_result(uid, result, window, edition)
+        existing = add_record_to_projection(rec)
+    if not hidden:
         return existing
-    result = STATE.ask(uid, hidden, preview=False)
-    STATE.ask_count += 1
-    rec = record_from_result(uid, result, window, edition)
-    return add_record_to_projection(rec)
+    key = (existing["requestId"], frozenset(hidden))
+    cached = STATE.hidden_views.get(key)
+    if cached is not None:
+        return cached
+    blocked = {str(mid) for mid in hidden}
+    visible = lambda seq: [mid for mid in seq if mid not in blocked]
+    a, b, c = visible(existing["a"]), visible(existing["b"]), visible(existing["c"])
+    removed = sorted({mid for mid in (*existing["a"], *existing["b"], *existing["c"])
+                      if mid in blocked})
+    visible_ids = set(a) | set(b) | set(c)
+    view = copy.deepcopy(existing)
+    view["requestId"] = f"{existing['requestId']}:filtered-view-{len(STATE.hidden_views) + 1}"
+    view["a"], view["b"], view["c"] = a, b, c
+    view["hiddenCount"] = len(removed)
+    view["blockedInfoAvailable"] = False
+    if isinstance(view.get("evidence"), dict):
+        view["evidence"] = {k: v for k, v in view["evidence"].items() if k in visible_ids}
+    view = normalize_record(view)
+    STATE.hidden_views[key] = view
+    return view
 
 
 def ensure_initial_projection():
@@ -653,9 +678,17 @@ def engine_ask(payload):
             return {"error": "request-failed"}
         if payload.get("edition") is not None and payload["edition"] != STATE.edition:
             return {"error": "request-failed"}
-        hidden = payload.get("hidden", [])
-        if not isinstance(hidden, list):
+        raw_hidden = payload.get("hidden", [])
+        if not isinstance(raw_hidden, list):
             return {"error": "invalid-request"}
+        hidden = []
+        seen_hidden = set()
+        for item in raw_hidden:
+            if isinstance(item, bool) or not isinstance(item, int) or not 0 < item < 2 ** 31:
+                return {"error": "invalid-request"}
+            if item not in seen_hidden:
+                seen_hidden.add(item)
+                hidden.append(item)
         with STATE.lock:
             rec = perform_ask_locked(uid, hidden, STATE.window, STATE.edition)
             return api_response(rec)

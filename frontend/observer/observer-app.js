@@ -532,22 +532,41 @@ function profileCapability(s) {
 
 function lineChartSvg(months, series, opts = {}) {
   const W = 760; const H = 246; const L = 38; const R = 14; const T = 14; const B = 30;
-  const maxVal = Math.max(1, ...series.flatMap((s) => s.values));
+  const fixedMax = isNum(opts.yMax) ? opts.yMax : null;
+  const maxVal = fixedMax ?? Math.max(1, ...series.flatMap((s) => s.values.filter(isNum)));
   const plotW = W - L - R; const plotH = H - T - B;
   const xAt = (i) => months.length <= 1 ? L + plotW / 2 : L + (i / (months.length - 1)) * plotW;
-  const yAt = (v) => T + plotH - (v / maxVal) * plotH;
-  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => {
-    const y = yAt(maxVal * f);
-    return `<line class="grid-line" x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"/><text class="axis-label" x="${L - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end">${Math.round(maxVal * f)}</text>`;
+  const yAt = (v) => T + plotH - (Math.max(0, Math.min(maxVal, v)) / maxVal) * plotH;
+  const tickFracs = Array.isArray(opts.yTicks) && opts.yTicks.length ? opts.yTicks : [0, 0.25, 0.5, 0.75, 1];
+  const formatY = opts.formatY || ((v) => String(Math.round(v)));
+  const formatValue = opts.formatValue || ((v) => String(v));
+  const grid = tickFracs.map((f) => {
+    const val = maxVal * f;
+    const y = yAt(val);
+    return `<line class="grid-line" x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"/><text class="axis-label" x="${L - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end">${esc(formatY(val))}</text>`;
   }).join('');
   const step = months.length > 8 ? Math.ceil(months.length / 8) : 1;
   const xLabels = months.map((mo, i) => i % step === 0 ? `<text class="axis-label" x="${xAt(i).toFixed(1)}" y="${H - 9}" text-anchor="middle">${esc(mo.slice(2).replace('-', '/'))}</text>` : '').join('');
   const lines = series.map((s) => {
-    const pts = s.values.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-    const dots = s.values.map((v, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.7" fill="${s.color}"><title>${esc(s.name)} · ${esc(months[i])} · ${v}</title></circle>`).join('');
-    return `<polyline class="profile-line" data-genre="${esc(s.name)}" points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+    const segments = [];
+    let current = [];
+    s.values.forEach((v, i) => {
+      if (isNum(v)) {
+        current.push({ i, v });
+      } else if (current.length) {
+        segments.push(current);
+        current = [];
+      }
+    });
+    if (current.length) segments.push(current);
+    return segments.map((seg) => {
+      const pts = seg.map(({ i, v }) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+      const dots = seg.map(({ i, v }) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.7" fill="${s.color}" data-point-genre="${esc(s.name)}" data-month="${esc(months[i])}" data-value="${v}"><title>${esc(s.name)} · ${esc(months[i])} · ${esc(formatValue(v))}</title></circle>`).join('');
+      const poly = seg.length >= 2 ? `<polyline class="profile-line" data-genre="${esc(s.name)}" points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+      return poly + dots;
+    }).join('');
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || '按月多线图')}">${grid}${xLabels}${lines}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || '按月多线图')}" data-y-axis="${esc(opts.yAxis || 'value')}" data-y-min="0" data-y-max="${maxVal}">${grid}${xLabels}${lines}</svg>`;
 }
 
 function renderProfile(s) {
@@ -595,10 +614,19 @@ function renderProfile(s) {
     const genreTotals = new Map();
     for (const e of entries) for (const g of e.genres) genreTotals.set(g, (genreTotals.get(g) || 0) + 1);
     const topGenres = [...genreTotals.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh')).slice(0, 6).map(([g]) => g);
+    const validEntries = filtered.filter((e) => e.month);
+    const monthTotals = new Map();
+    for (const e of validEntries) monthTotals.set(e.month, (monthTotals.get(e.month) || 0) + 1);
+    const emptyMonths = rangeMonths.filter((mo) => !(monthTotals.get(mo) > 0));
     const series = topGenres.map((g, idx) => ({
       name: g,
       color: COLORS[idx % COLORS.length],
-      values: rangeMonths.map((mo) => filtered.filter((e) => e.month === mo && e.genres.includes(g)).length),
+      values: rangeMonths.map((mo) => {
+        const total = monthTotals.get(mo) || 0;
+        if (!total) return null;
+        const count = validEntries.filter((e) => e.month === mo && e.genres.includes(g)).length;
+        return count / total;
+      }),
     }));
     const highGenres = new Map();
     for (const e of filtered) if (Number(e.rating) >= 4) for (const g of e.genres) highGenres.set(g, (highGenres.get(g) || 0) + 1);
@@ -611,8 +639,8 @@ function renderProfile(s) {
       highScoreRatio: entries.length ? entries.filter((e) => Number(e.rating) >= 4).length / entries.length : null,
     };
     const recordsRows = filtered.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map((e) => `<tr><td class="mono">${esc(e.date)}</td><td>${esc(e.movie.title)}</td><td class="muted">${esc(e.genres.join(' / ') || '类型未知')}</td><td class="num">${Number(e.rating).toFixed(1)}</td></tr>`).join('');
-    const chartHtml = filtered.length && rangeMonths.length
-      ? `<div class="chart-box" data-chart-genres="${esc(topGenres.join(','))}">${lineChartSvg(rangeMonths, series, { label: '按月评分条数多线图' })}</div>
+    const chartHtml = filtered.length && rangeMonths.length && monthTotals.size
+      ? `<div class="chart-box" data-chart-genres="${esc(topGenres.join(','))}" data-chart-metric="genre-month-share" data-y-axis="percent" data-empty-months="${esc(emptyMonths.join(','))}">${lineChartSvg(rangeMonths, series, { label: '按月类型记录占比多线图', yMax: 1, yTicks: [0, 0.25, 0.5, 0.75, 1], formatY: (v) => `${Math.round(v * 100)}%`, formatValue: (v) => `${(v * 100).toFixed(1)}%`, yAxis: 'percent' })}</div>
          <div class="chart-legend">${series.map((sr) => `<span class="legend-item"><span class="legend-swatch" style="background:${sr.color}"></span>${esc(sr.name)}</span>`).join('')}</div>`
       : '<div class="empty-state">该日期范围没有评分记录。</div>';
     body = `${s.noMatchReason ? `<div class="notice notice-warn" data-no-match="${esc(s.noMatchReason)}">${esc(noMatchText(s))} 画像按当前观众 ${esc(uid)} 显示；查看推荐链路需要匹配请求。</div>` : ''}
@@ -633,7 +661,7 @@ function renderProfile(s) {
       </div>
       <div class="panel">
         <div class="ws-head" style="margin-bottom:6px">
-          <div><h2 class="panel-title" style="margin:0">按月评分条数<span class="panel-sub">按影片类型分线；一部电影有多个类型时分别计入</span></h2></div>
+          <div><h2 class="panel-title" style="margin:0">按月类型兴趣占比<span class="panel-sub">纵轴 0%–100%；分母为当月全部有效影片记录数，一部电影有多个类型时分别计入；空月不绘制比例</span></h2></div>
           <div class="range-controls">
             <label>日期筛选 <select id="rangeStart" aria-label="起始月份">${monthOpts}</select></label>
             <span>至</span>
@@ -651,7 +679,7 @@ function renderProfile(s) {
     data.__range = { start, end, highSorted, maxHigh, startLabel: start ? monthLabel(start) : '—', endLabel: end ? monthLabel(end) : '—' };
   }
   els.main.innerHTML = `<div class="ws-head">
-      <div><h1 class="ws-title">用户画像</h1><p class="ws-sub">评分摘要、按月多线图与记录；日期筛选只影响本页，不改全局开发窗。</p></div>
+      <div><h1 class="ws-title">用户画像</h1><p class="ws-sub">评分摘要、按月类型占比多线图与记录；日期筛选只影响本页，不改全局开发窗。</p></div>
     </div>${body}`;
   const rs = document.getElementById('rangeStart'); const re = document.getElementById('rangeEnd');
   if (rs && data?.__range) { rs.value = data.__range.start || ''; }
@@ -902,6 +930,59 @@ function currentComparison(s) {
   return comps.find((c) => c.baseline === s.compare.baseline && c.candidate === s.compare.candidate) || null;
 }
 
+function niceDeltaBinWidth(raw) {
+  if (!(raw > 0)) return 0.001;
+  const exp = Math.floor(Math.log10(raw));
+  const base = Math.pow(10, exp);
+  const f = raw / base;
+  const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return nice * base;
+}
+
+function deltaHistogram(users, selectedUid) {
+  const binsPerSide = 4;
+  const deltas = users.map((u) => ({ user: u, d: Number(u.delta) || 0 }));
+  const maxAbs = Math.max(0, ...deltas.map((x) => Math.abs(x.d)));
+  const width = maxAbs > 0 ? niceDeltaBinWidth(maxAbs / binsPerSide) : 0.001;
+  const makeBin = (side, index, from, to) => ({ side, index, from, to, count: 0, uids: [] });
+  const down = Array.from({ length: binsPerSide }, (_, i) => makeBin('down', i, -(i + 1) * width, -i * width));
+  const up = Array.from({ length: binsPerSide }, (_, i) => makeBin('up', i, i * width, (i + 1) * width));
+  const zero = makeBin('zero', 0, 0, 0);
+  for (const { user, d } of deltas) {
+    let bin;
+    if (d === 0) bin = zero;
+    else if (d < 0) {
+      let idx = Math.floor((-d) / width);
+      if (idx >= binsPerSide) idx = binsPerSide - 1;
+      bin = down[idx];
+    } else {
+      let idx = Math.floor(d / width);
+      if (idx >= binsPerSide) idx = binsPerSide - 1;
+      bin = up[idx];
+    }
+    bin.count += 1;
+    bin.uids.push(String(user.uid));
+  }
+  const ordered = [...down.slice().reverse(), zero, ...up];
+  const maxCount = Math.max(0, ...ordered.map((b) => b.count));
+  const digits = Math.max(1, Math.min(4, Math.ceil(-Math.log10(width) || 0)));
+  const fmtBound = (v) => {
+    if (Math.abs(v) < 1e-12) return '0';
+    return `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(digits)}`;
+  };
+  const binHtml = (b) => {
+    const kind = b.side === 'down' ? 'down' : b.side === 'up' ? 'up' : 'flat';
+    const pct = maxCount > 0 ? ((b.count / maxCount) * 100).toFixed(2) : '0';
+    const label = b.side === 'zero' ? '0' : `${fmtBound(b.from)}~${fmtBound(b.to)}`;
+    const selected = selectedUid && b.uids.includes(String(selectedUid));
+    return `<div class="delta-bin ${kind}${selected ? ' is-selected' : ''}" data-histogram-bin data-side="${b.side}" data-bin-index="${b.index}" data-bin-from="${b.from}" data-bin-to="${b.to}" data-count="${b.count}" data-uids="${esc(b.uids.join(','))}" aria-label="${esc(label)} · ${b.count} 人">
+      <span class="delta-plot"><span class="delta-bar ${kind}" style="height:${pct}%" data-bin-bar data-count="${b.count}"></span></span>
+      <span class="delta-range">${esc(label)}</span>
+    </div>`;
+  };
+  return { ordered, maxCount, width, binsPerSide, html: ordered.map(binHtml).join('') };
+}
+
 function renderVersions(s) {
   const versions = snapshot.versions || { items: [], comparisons: [] };
   const items = versions.items || [];
@@ -915,17 +996,7 @@ function renderVersions(s) {
     const down = users.filter((u) => u.delta < 0);
     const flat = users.filter((u) => u.delta === 0);
     const up = users.filter((u) => u.delta > 0);
-    const maxAbs = Math.max(0.001, ...users.map((u) => Math.abs(Number(u.delta) || 0)));
-    const deltaBars = users.map((u) => {
-      const d = Number(u.delta) || 0;
-      const pct = d === 0 ? 2 : Math.max(4, Math.min(48, Math.round((Math.abs(d) / maxAbs) * 48)));
-      const kind = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
-      const style = d > 0 ? `bottom:50%;height:${pct}%` : d < 0 ? `top:50%;height:${pct}%` : 'top:50%;height:3px';
-      return `<button type="button" class="delta-user${s.selection.diffUid === u.uid ? ' is-selected' : ''}" data-action="select-diff-user" data-uid="${esc(u.uid)}" data-delta-bar="${esc(u.delta)}" aria-label="${esc(u.uid)} 变化 ${d > 0 ? '+' : ''}${fmtScore(d)}">
-        <span class="delta-track"><span class="delta-bar ${kind}" style="${style}"></span></span>
-        <span class="delta-uid">${esc(u.uid)}</span>
-      </button>`;
-    }).join('');
+    const hist = deltaHistogram(users, s.selection.diffUid);
     const rows = users.map((u) => {
       const user = userById(u.uid);
       const hasReq = u.requestId && (snapshot.requests || []).some((r) => r.requestId === u.requestId);
@@ -940,11 +1011,12 @@ function renderVersions(s) {
       </tr>`;
     }).join('');
     body = `<div class="panel">
-        <h2 class="panel-title">逐用户 NDCG@10 变化<span class="panel-sub">候选 − 基线；以 0 为中心，向下珊瑚表示下降、灰为持平、向上薄荷表示提升</span></h2>
-        <div class="delta-chart" data-histogram data-delta-chart data-zero-centered="true">
-          <div class="delta-axis" aria-hidden="true"><span>+${maxAbs.toFixed(3)}</span><span>0</span><span>−${maxAbs.toFixed(3)}</span></div>
-          <div class="delta-bars">${deltaBars || '<div class="rb-note">没有逐用户差异记录（不可用）</div>'}</div>
+        <h2 class="panel-title">逐用户 NDCG@10 差值分布<span class="panel-sub">横轴为候选 − 基线的 NDCG@10 差值（0 居中单列），纵轴为人数；左侧珊瑚表示下降、右侧薄荷表示提升、灰色为持平；每侧 ${hist.binsPerSide} 个等宽区间，稀疏样本如实分箱</span></h2>
+        ${users.length ? `<div class="delta-chart" data-histogram data-delta-chart data-zero-centered="true" data-x-axis="delta" data-y-axis="count" data-bin-width="${hist.width}" data-bins-per-side="${hist.binsPerSide}" data-max-count="${hist.maxCount}">
+          <div class="delta-yaxis" aria-hidden="true"><span>${hist.maxCount}</span><span>${hist.maxCount > 1 ? Math.ceil(hist.maxCount / 2) : ''}</span><span>0</span></div>
+          <div class="delta-bars" data-histogram-bins>${hist.html}</div>
         </div>
+        <div class="delta-xnote">横轴：NDCG@10 差值（候选 − 基线）· 区间宽 ${fmtScore(hist.width)} · 纵轴：人数</div>` : '<div class="rb-note">没有逐用户差异记录（不可用）</div>'}
         <div class="delta-summary">
           <span class="delta-chip down" data-version-bucket="down" data-count="${down.length}"><b>${down.length}</b> 人下降</span>
           <span class="delta-chip flat" data-version-bucket="flat" data-count="${flat.length}"><b>${flat.length}</b> 人持平</span>
@@ -1001,11 +1073,57 @@ function waterfallHtml(b) {
   if (!stages.length) {
     return `<div class="empty-state" data-timing="missing-stages">缺少分段计时（不可用）· 总耗时 ${fmtMs(b.timing.totalMs)}</div>`;
   }
-  const total = isNum(b.timing.totalMs) ? b.timing.totalMs : stages.reduce((a, st) => a + (Number(st.ms) || 0), 0);
-  const denom = Math.max(1, total);
-  const rows = stages.map((st) => `<div class="waterfall-row"><span>${esc(st.name)}</span><span class="waterfall-track"><span class="waterfall-fill" style="width:${Math.max(2, Math.round((Number(st.ms) / denom) * 100))}%"></span></span><span class="waterfall-num">${fmtMs(st.ms)}</span></div>`).join('');
-  return `<div class="waterfall-box" data-waterfall-request="${esc(b.requestId)}">${rows}
-    <div class="waterfall-row" style="margin-top:10px"><span><b>总耗时</b></span><span class="waterfall-track"><span class="waterfall-fill is-total" style="width:100%"></span></span><span class="waterfall-num">${fmtMs(b.timing.totalMs)}</span></div>
+  const stageStart = (st) => {
+    for (const key of ['startMs', 'offsetMs', 'start']) {
+      if (isNum(st[key])) return Number(st[key]);
+    }
+    return null;
+  };
+  const recordedStarts = stages.map(stageStart);
+  const anyExplicitStart = recordedStarts.some((v) => v !== null);
+  const allMs = stages.every((st) => isNum(st.ms) && Number(st.ms) >= 0);
+  const allStarts = recordedStarts.every((v) => v !== null && v >= 0);
+  const totalRecorded = isNum(b.timing.totalMs) ? Number(b.timing.totalMs) : null;
+  let mode = null;
+  let positions = [];
+  if (anyExplicitStart) {
+    if (allStarts && allMs) {
+      mode = 'explicit-start';
+      positions = stages.map((st, i) => ({ start: recordedStarts[i], ms: Number(st.ms) }));
+    }
+  } else if (allMs) {
+    mode = 'cumulative';
+    let cursor = 0;
+    positions = stages.map((st) => {
+      const p = { start: cursor, ms: Number(st.ms) };
+      cursor += p.ms;
+      return p;
+    });
+  }
+  if (!mode) {
+    return `<div class="waterfall-box" data-waterfall-request="${esc(b.requestId)}" data-waterfall-mode="unavailable">
+      <div class="empty-state" data-timing="indeterminate">分段时间或起点记录不足，无法在共用毫秒刻度上定位（不编造）· 总耗时 ${fmtMs(b.timing.totalMs)}</div>
+    </div>`;
+  }
+  const sumEnd = Math.max(0, ...positions.map((p) => p.start + p.ms));
+  const total = totalRecorded !== null ? totalRecorded : sumEnd;
+  const scale = Math.max(1, total, sumEnd);
+  const pct = (v) => ((v / scale) * 100).toFixed(3);
+  const rows = stages.map((st, i) => {
+    const p = positions[i];
+    return `<div class="waterfall-row" data-stage-index="${i}" data-stage-name="${esc(st.name)}" data-start-ms="${p.start}" data-ms="${p.ms}">
+      <span>${esc(st.name)}</span>
+      <span class="waterfall-track"><span class="waterfall-fill" data-stage-fill data-start-ms="${p.start}" data-ms="${p.ms}" style="left:${pct(p.start)}%;width:${pct(p.ms)}%"></span></span>
+      <span class="waterfall-num">${fmtMs(p.ms)}</span>
+    </div>`;
+  }).join('');
+  const diffNote = totalRecorded !== null && Math.abs(totalRecorded - sumEnd) > 1e-9
+    ? '；记录总耗时与分段终点的差异如实保留'
+    : '';
+  return `<div class="waterfall-box" data-waterfall-request="${esc(b.requestId)}" data-waterfall-mode="${mode}" data-scale-total-ms="${scale}">${rows}
+    <div class="waterfall-axis-row" aria-hidden="true"><span></span><span class="waterfall-ticks"><span>0 ms</span><span>${fmtMs(scale / 2)}</span><span>${fmtMs(scale)}</span></span><span></span></div>
+    <div class="waterfall-row waterfall-total" data-waterfall-total><span><b>总耗时</b></span><span class="waterfall-track"><span class="waterfall-fill is-total" data-total-fill style="left:0%;width:${pct(total)}%"></span></span><span class="waterfall-num">${fmtMs(total)}</span></div>
+    <div class="waterfall-note">共用毫秒刻度 0–${esc(fmtMs(scale))}；${mode === 'explicit-start' ? '阶段起点使用记录的实值' : '阶段起点按记录顺序与分段耗时累积'}${diffNote}。</div>
   </div>`;
 }
 
