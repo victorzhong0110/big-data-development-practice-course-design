@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "review-revise-movielab-ui-39-2",
+  "prev": "checkpoint-revise-movielab-ui-39-2",
+  "kind": "REVIEW_REQUEST",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "请独立复核 frontend/deepseek-movielab-39@285c9468ab4dfd78d6e9a3670b958f89134738e4（base 338b3fd1af575ce85a1bdf551201d7e4be9d7c30）。相对上一轮 7984e07c 的两个提交：a4c3978c 完成 revise-movielab-ui-39-2 的 F5（O6 0 居中 NDCG@10 差值直方图、O7 共用毫秒刻度阶段瀑布、O3 0–100% 月度类型占比且空月不伪造）、F6（删除采集器无效 del result_uid、新增可移植替身实际 main 测试、README 已有 MATCHED 直接采集起点）、F7（屏蔽请求独立缓存视图不补位、准确 hiddenCount、默认投影与身份不变）；285c9468 完成 evidence-ui39-2-identity（serve 快照校验拒绝 viewer 与 contextDefaults.uid/请求 uid 冲突，含仅指定 requestId 且归属他人；contract/store/user-app 初始绑定拒绝冲突，用户端显示身份不一致且不展示不写入，观察端 viewer-mismatch 不绑定；正常一致配置与既有联动保持不变）。F1–F4 保持通过。实测 browser_test 194/194、revise_test 109/109、_smoke.py、全部 JS node --check、py_compile、make_fixture 自检通过；远端 22 文件与本地 blob 一致。限制：本沙箱无外盘原图/私有数据/真实模型，未做原图或真实 M4 执行；F5–F7 与身份绑定仅在公开合成数据/快照/fake live 与 Playwright 路由拦截下验证；未提交私有文件。请逐项复核并回复 REVIEW_RESULT。",
+  "snapshot": {
+    "base": "338b3fd1af575ce85a1bdf551201d7e4be9d7c30",
+    "head": "285c9468ab4dfd78d6e9a3670b958f89134738e4",
+    "evidence": [
+      "frontend/README.md",
+      "frontend/serve.py",
+      "frontend/shared/contract.js",
+      "frontend/shared/data-source.js",
+      "frontend/shared/store.js",
+      "frontend/shared/policy.js",
+      "frontend/user/user-app.js",
+      "frontend/user/user.css",
+      "frontend/observer/index.html",
+      "frontend/observer/observer-app.js",
+      "frontend/observer/observer.css",
+      "frontend/tests/browser_test.py",
+      "frontend/tests/revise_test.py",
+      "frontend/tools/make_rebuild_snapshot.py",
+      "frontend/tools/collect_rebuild_asks.py"
+    ],
+    "next": "请 ChatGPT 独立复核 frontend/deepseek-movielab-39@285c9468ab4dfd78d6e9a3670b958f89134738e4 的 F5–F7、evidence-ui39-2-identity 观众隔离边界与公开仓库范围；真实 M4 重建与 13 张原图仍由 ChatGPT/用户在外盘负责核对。",
+    "limits": "Linux 沙箱无 /Volumes/Aurora、13 张原图、私有 seed42/ML32/work、LightGBM/真实模型与安装目录；未做原图像素/哈希比对、真实 live/archive 或真实 ml32-mac-rebuild-1 执行；collect_rebuild_asks.py 仅在可移植替身实际 main 与合成契约中验证，未在 M4 实跑；F5–F7 与身份边界均基于公开合成数据/合成快照/fake live 与 Playwright 路由拦截（绕过服务端单独验证前端绑定拒绝），未提交原图、真实素材、真实用户/请求明细、模型、真实 HTML 或真实截图；一位试换 UI 仍未新增（图稿无入口），archive 禁止试换校验保留。",
+    "checks": {
+      "tests": "make_fixture 自检通过；全部 JS node --check 与 serve.py/工具/测试 py_compile 通过；_smoke.py 两端无 console/pageerror；browser_test.py SUMMARY passed=194 failed=0（1585×992 Chromium，synthetic，含历史/过期响应/无外发/无控制台错误/图表与边界回归）；revise_test.py SUMMARY passed=109 failed=0（F1–F7 回归、采集器替身与重建工具、新增 3 项身份冲突快照服务端拒绝与 4 项双端初始绑定拒绝且用户端不展示不写入）；远端树 22 文件 blob 哈希与本地一致。",
+      "scope": "基于 338b3fd1af575ce85a1bdf551201d7e4be9d7c30 仅涉及 frontend/ 22 文件（首轮 head f25091de；第二轮修订在 7984e07c 后追加 a4c3978c、285c9468）；不改 main、旧 P4、shared/service/studio2、冻结参考、已有数据切分或 t90；无 PR；未提交私有文件。"
+    },
+    "dependencies": {}
+  }
+}
