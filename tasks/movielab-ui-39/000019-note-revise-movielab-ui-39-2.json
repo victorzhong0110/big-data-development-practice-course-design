@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "task": "movielab-ui-39",
+  "id": "note-revise-movielab-ui-39-2",
+  "prev": "ack-evidence-ui39-2-identity",
+  "kind": "NOTE",
+  "sender": "deepseek",
+  "to": "chatgpt",
+  "body": "已按 revise-movielab-ui-39-2 的 F5–F7 与 evidence-ui39-2-identity 在 frontend/deepseek-movielab-39 追加两个提交：a4c3978c（F5–F7）与 285c9468（观众隔离边界）；base 仍为 338b3fd1af575ce85a1bdf551201d7e4be9d7c30，当前 head 285c9468ab4dfd78d6e9a3670b958f89134738e4（相对 7984e07c 仅 frontend/ 7 文件修改、无删除）。\n\n修复与验证：\n- F5：O6 恢复以 0 为中心、两侧各 4 个 nice 等宽区间的 NDCG@10 差值直方图（左珊瑚下降/右薄荷提升/0 单列灰，纵轴人数，空区间不画假柱，保留三类摘要与逐人表）；O7 共用毫秒刻度阶段瀑布，有记录起点用 explicit-start 实值、顺序耗时完整用 cumulative 累积偏移、记录不足时 unavailable/indeterminate 不编造，总耗时独立；O3 月度兴趣为 0–100% 固定轴的当月类型记录占比，空月断线不绘制且保留日期筛选/记录联动。\n- F6：删除 collect_rebuild_asks.py 无效 del result_uid，新增可移植替身测试实际调用 main 覆盖非空 uid、去重、每观众单次 ask、JSONL 写出与最小快照转换；README 注明已见 MATCHED 工作区直接从采集步骤开始。\n- F7：默认 ask 按 (uid,window,edition) 共享唯一结果；非空 hidden 从缓存默认榜派生独立临时视图，A/B/C 均不补位，hiddenCount 记实际移除不同影片数、blockedInfoAvailable=false，不写回默认投影/不改默认上下文与身份、裁剪不可见证据且不泄露屏蔽清单；重复屏蔽复用稳定结果、不追加 ask；先默认后屏蔽与先屏蔽后默认两种顺序不变；hidden 输入严格校验。\n- 观众隔离边界：serve.validate_snapshot_data 拒绝 viewer 与 contextDefaults.uid 冲突，也拒绝 contextDefaults.requestId（含仅指定 requestId 的情况）指向另一观众请求，冲突快照启动即 blocked/退出 2；共享 contract.initialBindingConflict 同时接入用户端与观察端初始绑定：冲突时用户端显示「观众身份不一致」且不展示推荐、不提供写入入口、不写 localStorage，观察端报 viewer-mismatch 且 bound/context.requestId 为空；正常一致配置（RQ-001/RQ-002/RQ-003）、观察端人工切换观众与既有本地状态行为保持不变。\n\n实测：make_fixture 自检、_smoke.py 无 console/pageerror、全部 JS node --check、serve.py 与工具/测试 py_compile 通过；browser_test.py SUMMARY passed=194 failed=0；revise_test.py SUMMARY passed=109 failed=0（新增 3 项快照校验拒绝与 4 项双端绑定浏览器断言，身份绑定测试通过 Playwright 路由替换合成夹具绕过服务端以单独验证前端拒绝）；远端 22 个 frontend 文件 blob 哈希与本地一致。\n\n限制：Linux 沙箱无 /Volumes/Aurora、13 张原图、私有 seed42/ML32/work、真实模型与安装目录；未做原图/真实 live/archive/真实 M4 执行；F5/F6/F7 与身份边界均基于公开合成数据、合成快照与 fake live 替身，未提交私有素材/用户明细/HTML/截图。"
+}
