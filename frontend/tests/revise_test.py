@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent regression checks for revisions F1-F7 and viewer identity boundary.
+"""Independent regression checks for revisions F1-F8 and viewer identity boundary.
 
 Covers: strict data-source failure (no synthetic fallback), shared snapshot
 context binding and ambiguity, local-state persistence with missing catalogue
@@ -414,6 +414,76 @@ def main():
                       and o_page.locator('[data-no-match="viewer-mismatch"]').count() == 1
                       and state_ok, f"attrs={o_attrs} state_ok={state_ok}")
                 ctx_i.close()
+
+            # ---------------- F8: error/loading pages cannot navigate or persist ----------------
+            f8_original = '{"want":["M007"],"watched":{},"playlists":[],"seq":1}'
+            f8_conflict = copy.deepcopy(FIXTURE)
+            f8_conflict["viewer"] = "U1001"
+            f8_conflict["contextDefaults"] = {"uid": "U1002", "requestId": "RQ-003", "window": 80, "edition": "ml32-display-1", "source": "live"}
+            f8_body = json.dumps(f8_conflict, ensure_ascii=False)
+            ctx_f8 = browser.new_context(viewport={"width": 1585, "height": 992})
+            ctx_f8.add_init_script("try { if (localStorage.getItem('movielab.user.v1.U1001') === null) { localStorage.setItem('movielab.user.v1.U1001', " + json.dumps(f8_original) + "); } } catch (e) {}")
+            f8_page = ctx_f8.new_page()
+            f8_errors = []
+            f8_page.on("pageerror", lambda err: f8_errors.append(str(err)))
+            f8_page.route("**/fixtures/synthetic-snapshot.json", lambda route, _request=None: route.fulfill(status=200, content_type="application/json", body=f8_body))
+            f8_page.goto(s_syn["base"] + "/user/", wait_until="networkidle")
+            f8_page.wait_for_selector(".error-card")
+            f8_before = f8_page.evaluate("() => localStorage.getItem('movielab.user.v1.U1001')")
+            for sel in ('.nav-item[data-nav="explore"]', '.nav-item[data-nav="library"]', '.icon-btn[data-action="search-focus"]', '.nav-item[data-nav="home"]'):
+                if f8_page.locator(sel).count():
+                    f8_page.locator(sel).click()
+                    f8_page.wait_for_timeout(60)
+            f8_after = f8_page.evaluate("() => localStorage.getItem('movielab.user.v1.U1001')")
+            f8_keys = f8_page.evaluate("() => Object.keys(localStorage).sort()")
+            check("f8: identity error page ignores topbar nav/search and keeps original key byte-for-byte",
+                  f8_before == f8_original and f8_after == f8_before
+                  and f8_keys == ["movielab.user.v1.U1001"]
+                  and f8_page.locator(".error-card").count() == 1
+                  and f8_page.locator(".library-body").count() == 0
+                  and f8_page.locator(".tab-btn").count() == 0
+                  and f8_errors == [],
+                  f"before={f8_before!r} after={f8_after!r} keys={f8_keys} errors={f8_errors}")
+            ctx_f8.close()
+
+            ctx_f8b = browser.new_context(viewport={"width": 1585, "height": 992})
+            f8b_page = ctx_f8b.new_page()
+            f8b_errors = []
+            f8b_page.on("pageerror", lambda err: f8b_errors.append(str(err)))
+            f8b_page.route("**/api/info", lambda route, _request=None: route.fulfill(status=503, content_type="text/plain", body="down"))
+            f8b_page.goto(s_syn["base"] + "/user/", wait_until="networkidle")
+            f8b_page.wait_for_selector(".error-card")
+            for sel in ('.nav-item[data-nav="explore"]', '.nav-item[data-nav="library"]', '.icon-btn[data-action="search-focus"]'):
+                if f8b_page.locator(sel).count():
+                    f8b_page.locator(sel).click()
+                    f8b_page.wait_for_timeout(60)
+            f8b_keys = f8b_page.evaluate("() => Object.keys(localStorage).sort()")
+            check("f8: /api/info 503 error page ignores nav/search without null key or exceptions",
+                  "HTTP 503" in f8b_page.locator("body").inner_text()
+                  and f8b_page.locator(".error-card").count() == 1
+                  and f8b_keys == []
+                  and f8b_errors == [],
+                  f"keys={f8b_keys} errors={f8b_errors}")
+            ctx_f8b.close()
+
+            ctx_f8c = browser.new_context(viewport={"width": 1585, "height": 992})
+            f8c_page = ctx_f8c.new_page()
+            f8c_errors = []
+            f8c_page.on("pageerror", lambda err: f8c_errors.append(str(err)))
+            f8c_page.goto(s_syn["base"] + "/user/", wait_until="networkidle")
+            f8c_page.wait_for_selector('#app[data-page="home"]')
+            f8c_page.locator(".rec-card").first.click()
+            f8c_page.wait_for_selector('#app[data-page="detail"]')
+            f8c_page.locator('.detail-actions [data-action="toggle-want"]').click()
+            f8c_saved = f8c_page.evaluate("() => JSON.parse(localStorage.getItem('movielab.user.v1.U1001'))")
+            f8c_page.locator('.nav-item[data-nav="library"]').click()
+            f8c_page.wait_for_selector('#app[data-page="library"]')
+            check("f8: normal startup keeps navigation, local saving and UI interactive",
+                  bool(f8c_saved) and isinstance(f8c_saved.get("want"), list)
+                  and f8c_page.locator(".error-card").count() == 0
+                  and f8c_errors == [],
+                  f"saved={f8c_saved} errors={f8c_errors}")
+            ctx_f8c.close()
 
             # ---------------- F2: explicit contextDefaults and no fallback ----------------
             s_def = start_server(["--engine", "snapshot", "--snapshot-file", str(p_defaults)])

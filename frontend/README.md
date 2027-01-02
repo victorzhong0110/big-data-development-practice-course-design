@@ -2,7 +2,7 @@
 
 本目录是本轮 `movielab-ui-39` 的独立前端实现，基线为 `integration/movielab-unified-39 @ 338b3fd1af575ce85a1bdf551201d7e4be9d7c30`，设计说明来自 `design/movielab-ui-39 @ b0b8af944cbb30db6d1cc6b227c4790513050fd1`。旧 P4、`shared/`、`service/`、`studio2/`、`adaptive/`、`stability/`、已有数据切分与 `t90` 均未改动。
 
-## 修订记录（revise-movielab-ui-39-1 · F1–F6；revise-movielab-ui-39-2 · F5–F7；观众身份边界）
+## 修订记录（revise-movielab-ui-39-1 · F1–F6；revise-movielab-ui-39-2 · F5–F7；观众身份边界；revise-movielab-ui-39-3 · F8）
 
 - **F1 错误不回落**：`shared/data-source.js` 仅在 `/api/info` 明确返回 `mode=synthetic` 时加载合成夹具；HTTP 非成功、网络错误、坏 JSON、缺失/未知 mode 一律在页面显示不可用，不请求 `synthetic-snapshot.json`。`serve.py` 的 snapshot 校验要求非空 `requests`、唯一 `requestId`、合法来源/版本与 archive 无画像/试换。
 - **F2 双端同一次结果**：`contextDefaults` 的显式 `requestId`（及 uid/window/edition/source）优先且必须唯一匹配；矛盾或无匹配会报 `default-mismatch` / `ambiguous-request`，不借用其他请求。live/archive 两端初始只读服务端同一份 `/api/projection`，服务端每个 `(uid, window, edition)` 最多执行一次 ask；页面不会各自 ask 后用相同派生 ID 假装共享。
@@ -11,6 +11,7 @@
 - **F5 图稿布局修正**：O1 首屏适配并留边；O5 改为上方宽散点、下方宽表；O6 主体恢复为以 0 为中心的 NDCG@10 差值分布直方图：横轴为候选 − 基线的差值、纵轴为人数、0 固定为居中单列，两侧按等宽区间计数（左珊瑚、右薄荷），保留三类计数摘要与逐用户差异表，稀疏样本按真实人数绘制、空区间不画假柱；O7 改为共用毫秒刻度的阶段瀑布，阶段按记录顺序耗时用累积偏移，存在阶段起点记录时用实值，缺失或部分记录不足以定位时显示不可用且不编造，总耗时独立保留；O3 月度兴趣改为纵轴 0%–100% 的占比折线，按「当月该类型影片记录数 / 当月全部有效影片记录数」计算，允许多类型分别计入，空月不绘制比例，保留日期筛选与评分记录联动；同时保留已通过的侧栏 7 个线性 SVG 图标与清晰激活态、右栏上下文卡两行压缩、U3 竖图标题置底、U4 取消想看圆形图标按钮。
 - **F6 本机素材与重建快照链路**：按 `movieId` 读取显式 manifest 的本地许可图片（card/hero/detail/theme/stills），缺项保留占位，非合成模式绝不使用合成图，服务端只接受位于素材目录内的图片路径。删除 `collect_rebuild_asks.py` 中无效且会触发 `UnboundLocalError` 的 `del result_uid`；新增可移植替身测试实际调用采集器 `main`，覆盖非空 uid、去重、每个观众单次 ask、写出 JSONL 与转换到最小快照。`make_rebuild_snapshot.py` 继续作为纯本地转换并校验最小只读快照，支持 `ml32-mac-rebuild-1` 独立离线进程到双端快照的可执行链路。
 - **观众身份边界（evidence-ui39-2-identity）**：快照校验拒绝 `viewer` 与 `contextDefaults.uid` 冲突，也拒绝 `contextDefaults.requestId`（含仅指定 requestId 的情况）指向另一观众的请求；不一致快照在服务启动时被拒绝（退出 2）。用户端与观察端初始绑定同样检查 viewer 与实际绑定请求/默认上下文归属，冲突时用户端显示「观众身份不一致」且不展示推荐、不提供写入入口、不创建/写入本地状态；观察端报告 `viewer-mismatch` 且不绑定任何请求。正常一致的 `RQ-001`/`RQ-002`/`RQ-003` 等上下文、人工切换观众与既有本地状态行为保持不变。
+- **F8 初始化前/错误页禁用交互与保存守卫**：用户端仅在成功完成初始化（数据源、观众与快照、请求/目录、本地状态与首次渲染）后才开启交互；`renderError` 后统一关闭交互并清空弹窗/更多菜单。未就绪时忽略顶栏导航、搜索、输入/变更与键盘操作；`saveLocal` 额外校验 ready、快照目录、非 null/undefined 观众、声明观众一致与请求归属后才写入，防止覆盖原有 `movielab.user.v1.<uid>` 或产生 `movielab.user.v1.null` 键。身份不一致错误页与 `/api/info` 503 错误页实际点击顶栏不会跳转、不会写入且无页面异常，正常启动路径与已有交互保持。
 - **F7 屏蔽请求缓存隔离**：默认（无 hidden）请求仍按 `(uid, window, edition)` 共享唯一一次 ask 结果并保留在只读投影；非空 hidden 请求从已缓存的默认榜独立过滤，A/B/C 均不补位，`hiddenCount` 记录实际被移除的不同影片数，`blockedInfoAvailable=false`，返回独立的临时视图标识且不写回默认投影、不改变默认上下文与身份，也不返回屏蔽清单（同时裁剪证据中不可见片目的条目）。重复相同屏蔽查询复用稳定结果且不追加 ask；`hidden` 非列表、非正整数、布尔值、越界值或多余字段一律 `invalid-request`；先默认后屏蔽与先屏蔽后默认两种调用顺序都保持默认榜与身份不变。
 
 ## 入口与启动
@@ -130,9 +131,9 @@ python3 frontend/tests/_smoke.py
 # 端到端合成走查（194 项检查：六页、七区、状态机、边界、历史、过期异步、图标/图表几何、F1–F7 回归）
 python3 frontend/tests/browser_test.py
 
-# 独立修订回归（109 项：F1 错误不回落、F2 显式上下文与单次 ask、F3 本地状态与 live 详情、F4 清空详情与屏蔽证据、
+# 独立修订回归（112 项：F1 错误不回落、F2 显式上下文与单次 ask、F3 本地状态与 live 详情、F4 清空详情与屏蔽证据、
 # F5 直方图/阶段瀑布/空月占比、F6 采集器替身与素材/离线重建快照工具、F7 屏蔽请求两种调用顺序与缓存隔离、
-# 观众身份冲突的服务端校验与双端绑定拒绝；含 fake live 服务与真实 Chromium）
+# 观众身份冲突的服务端校验与双端绑定拒绝、F8 错误页交互禁用与原键保护；含 fake live 服务与真实 Chromium）
 python3 frontend/tests/revise_test.py
 ```
 
@@ -143,7 +144,7 @@ python3 frontend/tests/revise_test.py
 - `make_fixture.py` 自检通过；
 - `_smoke.py`：两端页面加载无 console/pageerror；
 - `browser_test.py`：`SUMMARY passed=194 failed=0`；
-- `revise_test.py`：`SUMMARY passed=109 failed=0`；
+- `revise_test.py`：`SUMMARY passed=112 failed=0`；
 - `node --check`（全部 JS）、`py_compile`（`serve.py` 与工具/测试脚本）通过；
 - 浏览器测试确认无外部请求、无控制台/页面错误，且各历史/筛选/过期响应/错误不回落分支通过。
 

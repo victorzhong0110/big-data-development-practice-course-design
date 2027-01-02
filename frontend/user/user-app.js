@@ -23,6 +23,7 @@ const state = {
   viewerName: '',
   request: null,
   requestError: null,
+  ready: false,
   page: 'home',
   lastPrimaryNav: 'home',
   detailMovieId: null,
@@ -118,16 +119,30 @@ function loadLocal(uid) {
   }
 }
 
+function canPersistLocal() {
+  if (!state.ready) return false;
+  if (!state.snapshot || !Array.isArray(state.snapshot.movies)) return false;
+  const uid = state.viewerId == null ? '' : String(state.viewerId).trim();
+  if (!uid || uid === 'null' || uid === 'undefined') return false;
+  const declared = state.snapshot.viewer ?? state.source?.info?.viewerUid ?? null;
+  if (declared !== null && declared !== undefined && String(declared).trim() && String(declared).trim() !== uid) return false;
+  if (state.request && String(state.request.uid) !== uid) return false;
+  return true;
+}
+
 function saveLocal() {
+  if (!canPersistLocal()) return false;
   try {
     localStorage.setItem(storageKey(state.viewerId), JSON.stringify(state.local));
-  } catch (err) { /* local persistence unavailable: keep in-memory state */ }
+    return true;
+  } catch (err) { return false; /* local persistence unavailable: keep in-memory state */ }
 }
 
 const isWanted = (id) => state.local.want.includes(String(id));
 const isWatched = (id) => Object.prototype.hasOwnProperty.call(state.local.watched, String(id));
 
 function toggleWant(id) {
+  if (!state.ready) return;
   const key = String(id);
   const idx = state.local.want.indexOf(key);
   if (idx >= 0) {
@@ -141,6 +156,7 @@ function toggleWant(id) {
 }
 
 function removeWant(id) {
+  if (!state.ready) return;
   const idx = state.local.want.indexOf(String(id));
   if (idx >= 0) { state.local.want.splice(idx, 1); saveLocal(); showToast('已取消想看'); }
 }
@@ -808,6 +824,7 @@ function openWatchedModal(movieId, { editing = false, allowMoviePick = false } =
 
 /* ---------- click / input handlers ---------- */
 function onClick(e) {
+  if (!state.ready) return;
   const actionEl = e.target.closest('[data-action]');
   const ds = actionEl?.dataset || {};
   const action = ds.action;
@@ -1056,6 +1073,7 @@ function onClick(e) {
 }
 
 function onInput(e) {
+  if (!state.ready) return;
   const target = e.target;
   if (!target) return;
   if (target.id === 'exploreSearch') {
@@ -1073,6 +1091,7 @@ function onInput(e) {
 }
 
 function onChange(e) {
+  if (!state.ready) return;
   const target = e.target;
   if (!target) return;
   if (target.id === 'genreFilter') {
@@ -1088,6 +1107,7 @@ function onChange(e) {
 }
 
 function onKeydown(e) {
+  if (!state.ready) return;
   if (e.key === 'Escape') {
     if (state.ui.modal) closeModal();
     else if (state.ui.moreMovie) { state.ui.moreMovie = null; renderCurrent(); }
@@ -1096,11 +1116,16 @@ function onKeydown(e) {
 
 /* ---------- boot ---------- */
 function renderError(title, detail) {
+  state.ready = false;
+  state.ui.modal = null;
+  state.ui.moreMovie = null;
+  if (els.dialogRoot) els.dialogRoot.innerHTML = '';
   updateTopbar();
   els.view.innerHTML = `<div class="error-screen"><div class="error-card"><h1>${esc(title)}</h1><div>${esc(detail)}</div></div></div>`;
 }
 
 async function boot() {
+  state.ready = false;
   els.view.innerHTML = '<div class="loading-screen">载入中…</div>';
   try {
     state.source = await createDataSource();
@@ -1154,6 +1179,7 @@ async function boot() {
     rebuildMovieMap();
     state.local = loadLocal(state.viewerId);
     render();
+    state.ready = true;
   } catch (err) {
     renderError('页面载入失败', err.message || '请通过 python3 frontend/serve.py 启动本地页面。');
   }
